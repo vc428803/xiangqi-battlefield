@@ -1,5 +1,7 @@
 # 戰場架構
 
+Phase 05.2 的 unitStats.ts 統一提供最大 HP、攻防與傷害公式。對局單位保存現有 HP 和存活旗標。round.ts 處理 MOVE／ATTACK 的共用指令額度、快照驗證與移動；combat.ts 只讀移動後快照，重新驗證敵軍 ID 並彙總傷害，再建立陣亡狀態。CombatEffects 與 CombatLabel 依預算好的結果呈現移動後攻擊、血條與消失效果。fixtures/combat.html 是獨立 Vite 驗收入口，正式入口與重新開局維持 32 枚滿血單位。
+
 commands/movement.ts 集中定義七兵種策略、共用阻擋與目的地驗證。commands/round.ts 定義純資料 Match、MoveOrder 與純狀態轉換。部署只更新 orders，因此 pieces 就是回合起始快照；resolveRound 先驗證全體指令，再判重疊目的地，最後一次產生新棋盤。這兩個模組不依賴渲染器。
 
 Zustand 持有 match、交接與動畫起始時間。CommandPanel 控制部署／提交／下一回合，OrderMarkers 將同一策略的合法目標投影到場景。Battlefield 只對成功移動插值；RESOLVING 階段已持有最終棋位。動畫與結束計時共用 monotonic 時間，背景分頁恢復後以經過時間對齊。地圖、棋型及 Gallery 使用獨立的展示狀態。

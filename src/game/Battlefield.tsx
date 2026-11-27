@@ -3,22 +3,24 @@ import { useThree,useFrame } from '@react-three/fiber'
 import { useLayoutEffect,useRef } from 'react'
 import type { Group } from 'three'
 import { pieceSize, toWorld, width, depth } from './board'
-import type { Piece } from './pieces'
+import type { Unit as CombatUnit } from './commands/unitStats'
+import { CombatEffects } from './commands/CombatEffects'
+import { deployAttack } from './commands/round'
 import { OrderMarkers } from './commands/OrderMarkers'
 import { PieceModel } from './PieceModel'
 import { Surface } from './Surface'
 import { Terrain } from './terrain/Terrain'
 import { valley } from './terrain/map'
-import { ANIMATION_MS,useGameStore } from '../store/gameStore'
+import { MOVE_MS,useGameStore } from '../store/gameStore'
 
-function Unit({piece, classic}: {piece: Piece; classic: boolean}) {
+function Unit({piece, classic}: {piece: CombatUnit; classic: boolean}) {
   const selected = useGameStore(s => s.selectedUnitId === piece.id)
-  const move=useGameStore(s=>s.match.phase==='RESOLVING' ? s.match.resolutionResults.find(r=>!r.error && r.order.pieceId===piece.id)?.order : undefined)
+  const move=useGameStore(s=>s.match.phase==='RESOLVING' ? s.match.resolutionResults.find(r=>!r.error && r.order.type==='MOVE' && r.order.pieceId===piece.id)?.order : undefined)
   const ref=useRef<Group>(null)
   const end=toWorld(piece.position), start=move ? toWorld(move.from) : end
   useFrame(()=>{
     if(!ref.current || !move) return
-    const t=Math.min(1,(performance.now()-useGameStore.getState().animationStart)/ANIMATION_MS)
+    const t=Math.min(1,(performance.now()-useGameStore.getState().animationStart)/MOVE_MS)
     const k=t*t*(3-2*t)
     ref.current.position.set(start[0]+(end[0]-start[0])*k,0,start[2]+(end[2]-start[2])*k)
   })
@@ -27,9 +29,13 @@ function Unit({piece, classic}: {piece: Piece; classic: boolean}) {
   },[move,piece.position])
   return <group ref={ref} position={start} onClick={event => {
     event.stopPropagation()
-    useGameStore.getState().selectUnit(piece.id)
+    const s=useGameStore.getState()
+    if(!piece.alive) return
+    if(s.mode==='ATTACK' && s.selectedUnitId && deployAttack(s.match,s.selectedUnitId,piece.id)!==s.match)
+      s.strike(s.selectedUnitId,piece.id)
+    else s.selectUnit(piece.id)
   }}>
-    <PieceModel piece={piece} classic={classic}/>
+    <CombatEffects piece={piece}><PieceModel piece={piece} classic={classic}/></CombatEffects>
     {selected && <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.018,0]}>
       <ringGeometry args={[pieceSize.radius,pieceSize.ringRadius,48]}/>
       <meshBasicMaterial color="#ffdc63" toneMapped={false}/>
@@ -50,7 +56,8 @@ function Camera({reset,valleyMap}: {reset: number; valleyMap:boolean}) {
 }
 
 export function Battlefield({debug,reset,classic,valleyMap}: {debug: boolean; reset: number; classic: boolean; valleyMap:boolean}) {
-  const pieces=useGameStore(s=>s.match.pieces)
+  const m=useGameStore(s=>s.match)
+  const pieces=m.pieces.filter(p=>p.alive || (m.phase==='RESOLVING' && m.resolutionResults.some(r=>r.damage && r.order.type==='ATTACK' && r.order.targetId===p.id)))
   return <>
     {valleyMap && <fog attach="fog" args={['#333d39',52,98]}/>}
     <hemisphereLight args={['#fff2db','#9baf93',1.45]}/>

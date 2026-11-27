@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { ANIMATION_MS,useGameStore } from '../../store/gameStore'
 import { factionNames,labels } from '../pieces'
 import { ORDER_LIMIT,planner } from './round'
+import { attackError } from './combat'
+import { stats,damage,maxHP } from './unitStats'
 import { destinations } from './movement'
 import type { Position } from '../board'
 
@@ -25,17 +27,25 @@ export function CommandPanel({gallery}:{gallery:boolean}) {
   const canPlan=f && selected?.faction===f && (own.length<ORDER_LIMIT || own.some(o=>o.pieceId===selected.id))
   return <aside className="command-panel" aria-label="作戰指令">
     <strong>第 {m.roundNumber} 回合 · {f ? factionNames[f]+'部署' : m.phase==='RESOLVING'?'同步結算中':'結算完成'}</strong>
+    <div>存活 · 紅 {m.pieces.filter(p=>p.alive && p.faction==='red').length} ／ 黑 {m.pieces.filter(p=>p.alive && p.faction==='black').length}</div>
+    {selected && <div>HP {selected.hp}/{maxHP(selected)} · ATK {stats[selected.type].attack} · DEF {stats[selected.type].defense}</div>}
+    {m.pieces.some(p=>!p.alive) && <details><summary>陣亡紀錄</summary>{m.pieces.filter(p=>!p.alive).map(p=><div key={p.id}>{name(p.id)} {coord(p.position)}</div>)}</details>}
     {f ? <>
       <p>剩餘 {ORDER_LIMIT-own.length} 道指令</p>
-      {canPlan && selected && <label>目的地 <select value="" onChange={e=>{
+      {canPlan && selected && <div><button aria-pressed={s.mode==='MOVE'} onClick={()=>s.setMode('MOVE')}>移動</button>
+        <button aria-pressed={s.mode==='ATTACK'} onClick={()=>s.setMode('ATTACK')}>攻擊</button></div>}
+      {canPlan && selected && s.mode==='ATTACK' && <label>攻擊目標 <select value="" onChange={e=>s.strike(selected.id,e.target.value)}>
+        <option value="">點選敵軍</option>{m.pieces.filter(p=>!attackError(m.pieces,selected,p)).map(p=><option key={p.id} value={p.id}>{name(p.id)} {coord(p.position)} · 預估 {damage(selected,p)}</option>)}
+      </select><small> 目標移動可能落空</small></label>}
+      {canPlan && selected && s.mode==='MOVE' && <label>目的地 <select value="" onChange={e=>{
         const target=destinations(m.pieces,selected).find(p=>coord(p)===e.target.value)
         if(target) s.plan(selected.id,target)
       }}><option value="">選擇交叉點</option>{destinations(m.pieces,selected).map(p=><option key={coord(p)}>{coord(p)}</option>)}</select></label>}
-      {own.map(o=><div key={o.id}>{name(o.pieceId)} {coord(o.from)} → {coord(o.to)} <button onClick={()=>s.revoke(o.id)}>取消</button></div>)}
+      {own.map(o=><div key={o.id}>{name(o.pieceId)} {o.type==='MOVE'?'移動':'攻擊 '+name(o.targetId)} {coord(o.from)} → {coord(o.to)} {o.type==='ATTACK' && '預估 '+damage(m.pieces.find(p=>p.id===o.pieceId)!,m.pieces.find(p=>p.id===o.targetId)!)} <button onClick={()=>s.revoke(o.id)}>取消</button></div>)}
       <button onClick={()=>s.commitOrders(f)}>提交{factionNames[f]}指令</button>
     </> : <>
       {m.resolutionResults.length===0 && <p>雙方待命</p>}
-      {m.resolutionResults.map(({order:o,error})=><div key={o.id}>{name(o.pieceId)} {coord(o.from)} → {coord(o.to)} · {error ?? '移動成功'}</div>)}
+      {m.resolutionResults.map(({order:o,error,damage:hit})=><div key={o.id}>{name(o.pieceId)} {coord(o.from)} → {coord(o.to)} · {o.type==='ATTACK'?name(o.targetId)+' · '+(error??'傷害 '+hit):(error??'移動成功')}</div>)}
       {m.phase==='ROUND_COMPLETE' && <button onClick={s.advance}>下一回合</button>}
     </>}
     <button disabled={m.phase==='RESOLVING'} onClick={()=>{if(window.confirm('重新開始對局並清除目前指令？')) s.restart()}}>重新開局</button>

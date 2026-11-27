@@ -1,9 +1,19 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 
+import { useGameStore } from '../store/gameStore'
+
 export function RenderSample() {
   const sample = useRef({ frames: 0, elapsed: 0, warmup: 0 })
+  const battle=useRef({frames:0,seconds:0})
   useFrame(({ gl }, delta) => {
+    if(useGameStore.getState().match.phase==='RESOLVING') {
+      battle.current.frames++
+      battle.current.seconds+=delta
+    } else if(battle.current.frames) {
+      console.info('Resolution sample',JSON.stringify(battle.current))
+      battle.current={frames:0,seconds:0}
+    }
     const data = sample.current
     if (data.warmup < 1) { data.warmup += delta; return }
     data.frames++

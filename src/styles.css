@@ -166,3 +166,4 @@ h1 {
 .command-panel p { margin:.25rem 0; }
 .command-panel button,.command-panel select,.handoff button { color:#ffedca; background:#394438; border:1px solid #8b8063; border-radius:.3rem; padding:.35rem .5rem; margin:.25rem; cursor:pointer; }
 .handoff { position:absolute; z-index:10; inset:0; background:#202720; display:grid; align-content:center; justify-items:center; }
+.command-panel button[aria-pressed=true] { background:#655235; border-color:#d7bc8b; }
