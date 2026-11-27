@@ -5,6 +5,8 @@ import { pieceSize, toWorld, width, depth } from './board'
 import { initialPieces, type Piece } from './pieces'
 import { PieceModel } from './PieceModel'
 import { Surface } from './Surface'
+import { Terrain } from './terrain/Terrain'
+import { valley } from './terrain/map'
 import { useGameStore } from '../store/gameStore'
 
 function Unit({piece, classic}: {piece: Piece; classic: boolean}) {
@@ -21,9 +23,10 @@ function Unit({piece, classic}: {piece: Piece; classic: boolean}) {
   </group>
 }
 
-function Camera({reset}: {reset: number}) {
+function Camera({reset,valleyMap}: {reset: number; valleyMap:boolean}) {
   const {camera,size} = useThree()
-  const distance = Math.max(depth*1.16,width*1.42*size.height/size.width)
+  const distance = valleyMap ? Math.max(valley.depth*1.46,valley.width*1.43*size.height/size.width)
+    : Math.max(depth*1.16,width*1.42*size.height/size.width)
   useLayoutEffect(() => {
     camera.position.set(0,distance*0.86,distance*0.52)
     camera.lookAt(0,0,0)
@@ -32,14 +35,17 @@ function Camera({reset}: {reset: number}) {
     minDistance={5} maxDistance={distance*2} maxPolarAngle={1.32}/>
 }
 
-export function Battlefield({debug,reset,classic}: {debug: boolean; reset: number; classic: boolean}) {
+export function Battlefield({debug,reset,classic,valleyMap}: {debug: boolean; reset: number; classic: boolean; valleyMap:boolean}) {
   return <>
-    <ambientLight intensity={1.5}/>
-    <directionalLight position={[3,12,5]} intensity={2} castShadow/>
+    {valleyMap && <fog attach="fog" args={['#333d39',52,98]}/>}
+    <hemisphereLight args={['#fff2db','#9baf93',1.45]}/>
+    <directionalLight position={[-5,11,4]} color="#fff0d4" intensity={2} castShadow
+      shadow-camera-left={-10} shadow-camera-right={10} shadow-camera-top={10} shadow-camera-bottom={-10}
+      shadow-mapSize={[1024,1024]} shadow-normalBias={.018}/>
     <group onClick={() => useGameStore.getState().clearSelection()}>
-      <Surface debug={debug}/>
+      {valleyMap ? <Terrain debug={debug}/> : <Surface debug={debug}/>}
     </group>
     {initialPieces.map(piece => <Unit key={piece.id} piece={piece} classic={classic}/>)}
-    <Camera reset={reset}/>
+    <Camera reset={reset} valleyMap={valleyMap}/>
   </>
 }

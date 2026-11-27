@@ -1,5 +1,7 @@
 # 戰場架構
 
+Phase 04 的地圖選擇是 App 的視覺狀態。Battlefield 切換 Surface 或 Terrain，持續使用同一個 Unit 清單與 Zustand 選取 ID。terrain/map.ts 集中管理地圖尺寸、河槽、橋位、城防與固定種子的植被配置；Ground.tsx 以 toWorld 對齊草地紋理、交叉點與九宮。Terrain.tsx 以五組 InstancedMesh 共用裝飾幾何，獨立水面材質逐幀更新時間。卸載時由 R3F 釋放宣告式場景資源，兩岸 CanvasTexture 另外透過 effect 清理。
+
 棋盤與兵種展示共用 PieceModel。立體模式透過 sculpt.ts 的七個具名兵種配方使用 sculptKit.ts 的幾何與裝備工具。每顆棋子將雕塑部件合併為一個具有頂點色的網格，底座與字牌另行繪製。同型同陣營的多顆棋子目前各自持有幾何。傳統模式使用 Phase 02 的 ClassicPiece。展示頁只傳入兵種與陣營，沒有開局位置或選取狀態的相依性。
 
 - `src/game/board.ts` 定義棋盤尺寸及 90 個整數交叉點。世界原點位於河心，欄向右增加（+X），列往紅方增加（+Z），棋盤表面為 Y=0。反向轉換取最近交叉點，超出半格邊界回傳 null。

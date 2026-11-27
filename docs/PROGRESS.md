@@ -1,5 +1,13 @@
 # 開發進度
 
+## Phase 04 戰爭沙盤
+
+完成雙地圖、草地與石板路、分層底座、下切河槽、動態水面、雙橋、林丘、河岸石及陣營城防。瀏覽器驗證紅帥（4, 9）在兩圖往返後維持選取，另操作棋型、座標顯示、展示頁、鏡頭旋轉縮放與重設。地形目前僅供顯示。
+
+Windows x64 / Chromium 158 / WebGL 2 / DPR 1，Vite 開發模式、預設視角、32 顆立體棋子、陰影開啟。以 ?profile 的約三秒區間量測。390 × 840 為 59.7–60 FPS、177 calls、43,646 triangles。1440 × 900 調整視窗後首個區間 55.9 FPS，穩定區間 60 FPS，177 calls、43,646 triangles。Console Error 0，取樣 WebGL Error 0。PCF 陰影回退警告已消除；Clock 棄用訊息來自 R3F store 的 new THREE.Clock()，保留現有相依版本。
+
+實景截圖：[全景](phase04-battlefield.jpg)、[河橋](phase04-river.jpg)、[紅方城防](phase04-fort.jpg)。
+
 ## Phase 03 立體兵種
 
 補充驗收已完成。瀏覽器逐一切換兩個陣營各七種展示選項，並驗證正式棋盤可在傳統與立體外觀間往返。

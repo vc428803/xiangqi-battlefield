@@ -152,5 +152,12 @@ h1 {
 }
 
 .tools { pointer-events: auto; text-align: right; }
+.map-picker { display: inline-block; margin-left: .4rem; font-size: .78rem; }
+.tools select { padding: .38rem; background: #272d27; color: #ead7b5; border: 1px solid #635743; border-radius: .3rem; }
+@media (max-width: 640px) {
+  .hud { align-items: flex-start; gap: .5rem; padding: .9rem; }
+  .hud h1 { font-size: 1.45rem; white-space: nowrap; }
+  .tools { max-width: 70%; }
+}
 .tools button { margin: .45rem 0 0 .4rem; padding: .45rem .65rem; cursor: pointer; color: #ead7b5; background: #24231f; border: 1px solid #635743; border-radius: .3rem; }
 .tools button[aria-pressed="true"] { background: #665332; }
