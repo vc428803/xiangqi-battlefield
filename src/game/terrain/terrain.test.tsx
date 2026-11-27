@@ -22,6 +22,8 @@ it('rebuilds the same scenery and keeps props off initial intersections',()=>{
 it('preserves selection, army and grid through map, appearance and gallery controls',()=>{
   const army=structuredClone(initialPieces), grid=structuredClone(positions)
   useGameStore.getState().selectUnit('red-GENERAL-4')
+  useGameStore.getState().plan('red-SOLDIER-0',{column:0,row:5})
+  const planned=useGameStore.getState().match
   render(<App/>)
   const maps=screen.getByRole('combobox',{name:'地圖'})
   fireEvent.change(maps,{target:{value:'classic'}})
@@ -38,5 +40,9 @@ it('preserves selection, army and grid through map, appearance and gallery contr
   expect(initialPieces).toHaveLength(32)
   expect(positions).toEqual(grid)
   expect(initialPieces).toEqual(army)
+  expect(useGameStore.getState().match).toBe(planned)
+  expect(planned.orders).toHaveLength(1)
+  useGameStore.getState().restart()
+  expect(useGameStore.getState().match.orders).toEqual([])
   useGameStore.getState().clearSelection()
 })

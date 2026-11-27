@@ -5,7 +5,8 @@ import { PieceModel } from './game/PieceModel'
 import { RenderSample } from './game/RenderSample'
 import type { Faction, PieceType } from './game/pieces'
 import { Battlefield } from './game/Battlefield'
-import { factionNames, initialPieces, labels } from './game/pieces'
+import { factionNames, labels } from './game/pieces'
+import { CommandPanel } from './game/commands/CommandPanel'
 import { useGameStore } from './store/gameStore'
 
 export default function App() {
@@ -17,9 +18,10 @@ export default function App() {
   const [type,setType] = useState<PieceType>('GENERAL')
   const [faction,setFaction] = useState<Faction>('red')
   const id = useGameStore(s => s.selectedUnitId)
-  const piece = initialPieces.find(p => p.id === id)
+  const piece = useGameStore(s=>s.match.pieces.find(p=>p.id===id))
+  const handoff=useGameStore(s=>s.handoff)
   return <main className="app-shell">
-    <header className="hud">
+    <header className="hud" inert={handoff}>
       <div><h1>{gallery ? '兵種展示' : '象棋戰場'}</h1><p className="subtitle">Xiangqi Battlefield</p></div>
       <div className="tools">
         <button onClick={() => setGallery(v => !v)}>{gallery ? '返回棋盤' : '兵種展示'}</button>
@@ -40,7 +42,8 @@ export default function App() {
         <button aria-pressed={debug} onClick={() => setDebug(v => !v)}>座標 {debug ? '開' : '關'}</button></>}
       </div>
     </header>
-    <section className="viewport" aria-label="3D 象棋戰場">
+    <CommandPanel gallery={gallery}/>
+    <section className="viewport" inert={handoff} aria-label="3D 象棋戰場">
       <Canvas key={gallery ? 'gallery' : 'board'} camera={{fov:48, position:[1.25,1,1.7]}} shadows="percentage" dpr={[1,2]} onPointerMissed={() => useGameStore.getState().clearSelection()}>
         <color attach="background" args={[valleyMap && !gallery ? '#333d39' : '#151713']}/>
         {gallery ? <>

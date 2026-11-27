@@ -1,17 +1,31 @@
 import { OrbitControls } from '@react-three/drei'
-import { useThree } from '@react-three/fiber'
-import { useLayoutEffect } from 'react'
+import { useThree,useFrame } from '@react-three/fiber'
+import { useLayoutEffect,useRef } from 'react'
+import type { Group } from 'three'
 import { pieceSize, toWorld, width, depth } from './board'
-import { initialPieces, type Piece } from './pieces'
+import type { Piece } from './pieces'
+import { OrderMarkers } from './commands/OrderMarkers'
 import { PieceModel } from './PieceModel'
 import { Surface } from './Surface'
 import { Terrain } from './terrain/Terrain'
 import { valley } from './terrain/map'
-import { useGameStore } from '../store/gameStore'
+import { ANIMATION_MS,useGameStore } from '../store/gameStore'
 
 function Unit({piece, classic}: {piece: Piece; classic: boolean}) {
   const selected = useGameStore(s => s.selectedUnitId === piece.id)
-  return <group position={toWorld(piece.position)} onClick={event => {
+  const move=useGameStore(s=>s.match.phase==='RESOLVING' ? s.match.resolutionResults.find(r=>!r.error && r.order.pieceId===piece.id)?.order : undefined)
+  const ref=useRef<Group>(null)
+  const end=toWorld(piece.position), start=move ? toWorld(move.from) : end
+  useFrame(()=>{
+    if(!ref.current || !move) return
+    const t=Math.min(1,(performance.now()-useGameStore.getState().animationStart)/ANIMATION_MS)
+    const k=t*t*(3-2*t)
+    ref.current.position.set(start[0]+(end[0]-start[0])*k,0,start[2]+(end[2]-start[2])*k)
+  })
+  useLayoutEffect(()=>{
+    if(!move) ref.current?.position.set(...toWorld(piece.position))
+  },[move,piece.position])
+  return <group ref={ref} position={start} onClick={event => {
     event.stopPropagation()
     useGameStore.getState().selectUnit(piece.id)
   }}>
@@ -36,6 +50,7 @@ function Camera({reset,valleyMap}: {reset: number; valleyMap:boolean}) {
 }
 
 export function Battlefield({debug,reset,classic,valleyMap}: {debug: boolean; reset: number; classic: boolean; valleyMap:boolean}) {
+  const pieces=useGameStore(s=>s.match.pieces)
   return <>
     {valleyMap && <fog attach="fog" args={['#333d39',52,98]}/>}
     <hemisphereLight args={['#fff2db','#9baf93',1.45]}/>
@@ -45,7 +60,8 @@ export function Battlefield({debug,reset,classic,valleyMap}: {debug: boolean; re
     <group onClick={() => useGameStore.getState().clearSelection()}>
       {valleyMap ? <Terrain debug={debug}/> : <Surface debug={debug}/>}
     </group>
-    {initialPieces.map(piece => <Unit key={piece.id} piece={piece} classic={classic}/>)}
+    {pieces.map(piece => <Unit key={piece.id} piece={piece} classic={classic}/>)}
+    <OrderMarkers/>
     <Camera reset={reset} valleyMap={valleyMap}/>
   </>
 }

@@ -1,5 +1,9 @@
 # 戰場架構
 
+commands/movement.ts 集中定義七兵種策略、共用阻擋與目的地驗證。commands/round.ts 定義純資料 Match、MoveOrder 與純狀態轉換。部署只更新 orders，因此 pieces 就是回合起始快照；resolveRound 先驗證全體指令，再判重疊目的地，最後一次產生新棋盤。這兩個模組不依賴渲染器。
+
+Zustand 持有 match、交接與動畫起始時間。CommandPanel 控制部署／提交／下一回合，OrderMarkers 將同一策略的合法目標投影到場景。Battlefield 只對成功移動插值；RESOLVING 階段已持有最終棋位。動畫與結束計時共用 monotonic 時間，背景分頁恢復後以經過時間對齊。地圖、棋型及 Gallery 使用獨立的展示狀態。
+
 Phase 04 的地圖選擇是 App 的視覺狀態。Battlefield 切換 Surface 或 Terrain，持續使用同一個 Unit 清單與 Zustand 選取 ID。terrain/map.ts 集中管理地圖尺寸、河槽、橋位、城防與固定種子的植被配置；Ground.tsx 以 toWorld 對齊草地紋理、交叉點與九宮。Terrain.tsx 以五組 InstancedMesh 共用裝飾幾何，獨立水面材質逐幀更新時間。卸載時由 R3F 釋放宣告式場景資源，兩岸 CanvasTexture 另外透過 effect 清理。
 
 棋盤與兵種展示共用 PieceModel。立體模式透過 sculpt.ts 的七個具名兵種配方使用 sculptKit.ts 的幾何與裝備工具。每顆棋子將雕塑部件合併為一個具有頂點色的網格，底座與字牌另行繪製。同型同陣營的多顆棋子目前各自持有幾何。傳統模式使用 Phase 02 的 ClassicPiece。展示頁只傳入兵種與陣營，沒有開局位置或選取狀態的相依性。
