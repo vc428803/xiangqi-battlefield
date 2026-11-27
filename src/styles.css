@@ -151,3 +151,6 @@ h1 {
   }
 }
 
+.tools { pointer-events: auto; text-align: right; }
+.tools button { margin: .45rem 0 0 .4rem; padding: .45rem .65rem; cursor: pointer; color: #ead7b5; background: #24231f; border: 1px solid #635743; border-radius: .3rem; }
+.tools button[aria-pressed="true"] { background: #665332; }
