@@ -2,8 +2,16 @@ import { useEffect, useMemo } from 'react'
 import { pieceSize } from './board'
 import { labels, type Piece } from './pieces'
 import { makeTexture } from './texture'
+import { ClassicPiece } from './ClassicPiece'
+import { sculpt } from './sculpt'
 
-export function PieceModel({piece}: {piece: Piece}) {
+type Appearance = Pick<Piece, 'type' | 'faction'>
+
+export function PieceModel({piece, classic = false}: {piece: Appearance; classic?: boolean}) {
+  return classic ? <ClassicPiece piece={piece}/> : <Miniature piece={piece}/>
+}
+
+function Miniature({piece}: {piece: Appearance}) {
   const red = piece.faction === 'red'
   const ink = red ? '#8d2f25' : '#202523'
   const cap = red ? '#efb86b' : '#b7c0a8'
@@ -18,18 +26,21 @@ export function PieceModel({piece}: {piece: Piece}) {
     ctx.fillText(label,128,134)
   }),[cap,ink,label])
   useEffect(() => () => texture.dispose(),[texture])
-  const {radius,height,capHeight} = pieceSize
+  const geometry = useMemo(() => sculpt(piece.type, piece.faction), [piece.type, piece.faction])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  const {radius} = pieceSize
+  const baseHeight = 0.065
   return <group>
-    <mesh position={[0,height/2,0]} castShadow>
-      <cylinderGeometry args={[radius*0.92,radius,height,40]}/>
+    <mesh position={[0,baseHeight/2,0]} castShadow>
+      <cylinderGeometry args={[radius*0.95,radius,baseHeight,12]}/>
       <meshStandardMaterial color={ink}/>
     </mesh>
-    <mesh position={[0,height+capHeight/2,0]} castShadow>
-      <cylinderGeometry args={[radius*0.85,radius*0.92,capHeight,40]}/>
-      <meshStandardMaterial color={cap}/>
+    <mesh geometry={geometry} position={[0,baseHeight,0]}
+      rotation={[0, red ? Math.PI + 0.28 : 0.28, 0]} castShadow>
+      <meshStandardMaterial vertexColors flatShading roughness={0.72}/>
     </mesh>
-    <mesh position={[0,height+capHeight+0.001,0]} rotation={[-Math.PI/2,0,0]}>
-      <circleGeometry args={[radius*0.85,40]}/>
+    <mesh position={[0,baseHeight+0.002,radius*0.70]} rotation={[-Math.PI/2,0,0]}>
+      <circleGeometry args={[radius*0.22,20]}/>
       <meshStandardMaterial map={texture}/>
     </mesh>
   </group>

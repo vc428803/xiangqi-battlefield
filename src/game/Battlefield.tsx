@@ -7,13 +7,13 @@ import { PieceModel } from './PieceModel'
 import { Surface } from './Surface'
 import { useGameStore } from '../store/gameStore'
 
-function Unit({piece}: {piece: Piece}) {
+function Unit({piece, classic}: {piece: Piece; classic: boolean}) {
   const selected = useGameStore(s => s.selectedUnitId === piece.id)
   return <group position={toWorld(piece.position)} onClick={event => {
     event.stopPropagation()
     useGameStore.getState().selectUnit(piece.id)
   }}>
-    <PieceModel piece={piece}/>
+    <PieceModel piece={piece} classic={classic}/>
     {selected && <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.018,0]}>
       <ringGeometry args={[pieceSize.radius,pieceSize.ringRadius,48]}/>
       <meshBasicMaterial color="#ffdc63" toneMapped={false}/>
@@ -32,14 +32,14 @@ function Camera({reset}: {reset: number}) {
     minDistance={5} maxDistance={distance*2} maxPolarAngle={1.32}/>
 }
 
-export function Battlefield({debug,reset}: {debug: boolean; reset: number}) {
+export function Battlefield({debug,reset,classic}: {debug: boolean; reset: number; classic: boolean}) {
   return <>
     <ambientLight intensity={1.5}/>
     <directionalLight position={[3,12,5]} intensity={2} castShadow/>
     <group onClick={() => useGameStore.getState().clearSelection()}>
       <Surface debug={debug}/>
     </group>
-    {initialPieces.map(piece => <Unit key={piece.id} piece={piece}/>)}
+    {initialPieces.map(piece => <Unit key={piece.id} piece={piece} classic={classic}/>)}
     <Camera reset={reset}/>
   </>
 }
