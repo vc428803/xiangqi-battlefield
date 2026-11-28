@@ -1,5 +1,13 @@
 # 仙域宗門演武場美術指南
 
+## Phase 07.1C.2 兩件 Blender 驗證資產
+
+以同機位、同光影比較 [原棋盤](phase071c2/board-procedural.jpg) 與 [標準 GLB 棋盤](phase071c2/board-standard.jpg)。新山門的月洞、三開間主從比例與挑簷比舊版清楚，實體瓦當和斗拱在近景可辨。前後宗門仍沿用既有掛點，側亭沿用原模型。參考圖的石雕風化、金屬磨耗與門洞的霧光深度仍較豐富。見[山門斜側](phase071c2/blender-gate-oblique.jpg)與[斗拱近景](phase071c2/blender-gate-brackets.jpg)。
+
+對照 [舊黑方掌門](phase071c2/gallery-procedural.jpg)、[新黑方掌門](phase071c2/gallery-black.jpg)及[紅方掌門](phase071c2/gallery-red.jpg)。新模型有分離袖口、垂地外袍、束髮冠、交領、佩玉與背光環。全盤較容易讀到長袍剪影，近景仍可見肩肘姿勢偏僵，手部、髮束與五官較概括。兩色共享立體網格，服裝遮色及原有名牌區分陣營。
+
+此流程值得保留作為製作和交付基礎。下一件人物宜先驗證手工調姿、低面數衣褶與布料烘焙，再評估擴至全軍。現有高畫質在僅替換兩類資產後已達每幀 904,391 個繪製三角面。未以面數或桌面短樣本認定已達正式圖的終稿水準。[原始檔、全景、載入與效能](ASSET_PIPELINE.md)
+
 修仙戰略的長期構圖、建築比例、色彩和材質以[正式美術參考](art-reference/dao-battlefield-art-reference.png)與本文件為準。以下為 Phase 07.1B 實際瀏覽器渲染。[高畫質全景](phase071b/panorama.jpg) · [標準畫質開局](phase071b/F-standard.jpg)
 
 ## Phase 07.1C.1 對圖精修

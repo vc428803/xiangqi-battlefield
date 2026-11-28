@@ -2,6 +2,8 @@ import {createContext,useContext,useEffect,useLayoutEffect,useMemo,useRef} from 
 import type {ReactNode} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {Group,MeshStandardMaterial,PlaneGeometry} from 'three'
+import {useAsset} from '../assets/useAsset'
+import {AssetModel} from '../assets/AssetModel'
 import {classes} from './classes'
 import {cultivatorModel} from './cultivatorModels'
 import type {Piece} from '../pieces'
@@ -39,13 +41,18 @@ export function CultivatorStudio({idle,children}:{idle:boolean;children:ReactNod
   useLayoutEffect(()=>{if(!idle)resources.animations.forEach(fn=>fn(0))},[idle,resources])
   return <Studio.Provider value={resources}>{children}</Studio.Provider>
 }
+function Master({faction,children}:{faction:Piece['faction'];children:ReactNode}){
+  const scene=useAsset('master')
+  return scene?<group position={[0,.085,0]}><AssetModel scene={scene} faction={faction}/></group>:children
+}
 export function Cultivator({piece,portrait=false}:{piece:Appearance;portrait?:boolean}){
   const resources=useContext(Studio)!
   const model=resources.get(piece),moving=useRef<Group>(null)
   useLayoutEffect(()=>{
-    if(!moving.current)return
-    const group=moving.current,type=piece.type
+    const type=piece.type
     const animate=(t:number)=>{
+      const group=moving.current
+      if(!group)return
       group.position.y=.015*Math.sin(t*1.65)
       if(type==='GENERAL' || type==='ADVISOR')group.rotation.z=.07*Math.sin(t)
     }
@@ -53,11 +60,12 @@ export function Cultivator({piece,portrait=false}:{piece:Appearance;portrait?:bo
     return ()=>{resources.animations.delete(animate)}
   },[piece.type,resources])
   const hover=piece.type==='HORSE'
+  const figure=<><group ref={hover?moving:undefined}><mesh geometry={model.body} material={resources.finish} castShadow/></group>
+    {model.ornament && <group ref={moving}><mesh geometry={model.ornament} material={resources.finish}/></group>}</>
   return <group dispose={null}>
     {model.base && <mesh geometry={model.base} material={resources.finish} castShadow/>}
     <group rotation={[0,portrait?.10:piece.faction==='red'?Math.PI+.22:.22,0]}>
-      <group ref={hover?moving:undefined}><mesh geometry={model.body} material={resources.finish} castShadow/></group>
-      {model.ornament && <group ref={moving}><mesh geometry={model.ornament} material={resources.finish}/></group>}
+      {piece.type==='GENERAL'?<Master faction={piece.faction}>{figure}</Master>:figure}
     </group>
     <mesh position={[0,.099,.276]} rotation={[-Math.PI*.39,0,0]} geometry={resources.plaque} material={model.inscription}/>
   </group>

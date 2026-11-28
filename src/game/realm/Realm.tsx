@@ -1,6 +1,8 @@
 import {useMemo,useEffect} from 'react'
 import {DoubleSide,type BufferGeometry} from 'three'
-import {palaces} from './Palaces'
+import {useAsset} from '../assets/useAsset'
+import {AssetModel} from '../assets/AssetModel'
+import {palaces,sectGates} from './Palaces'
 import {GateSeals} from './SectArchitecture'
 import {gardens} from './Trees'
 import {Falls,Steles} from './Gardens'
@@ -20,13 +22,16 @@ function Scenery({geometry,shadows=false}:{geometry:BufferGeometry;shadows?:bool
 }
 export function Realm({debug,hints,quality}:{debug:boolean;hints:boolean;quality:Quality}){
  const q=presets[quality]
- const landscape=useMemo(()=>({island:island(q.cliffs),palace:palaces(q.tiles),groves:gardens(q.leaves)}),[q])
+ const gate=useAsset('gate')
+ const palace=useMemo(()=>palaces(q.tiles,!gate),[q.tiles,gate])
+ useEffect(()=>()=>palace.dispose(),[palace])
+ const landscape=useMemo(()=>({island:island(q.cliffs),groves:gardens(q.leaves)}),[q])
  const distant=useMemo(()=>peaks(q.peaks),[q])
  useEffect(()=>()=>{distant.geometry.dispose();distant.water.dispose()},[distant])
  const bridge=useMemo(()=>waterways(),[])
  useEffect(()=>()=>Object.values(landscape).forEach(g=>g.dispose()),[landscape])
  useEffect(()=>()=>bridge.dispose(),[bridge])
  return <><Atmosphere layers={q.clouds}/><Scenery geometry={landscape.island}/><Courtyard debug={debug} hints={hints}/>
-   <River/><Scenery geometry={bridge} shadows/><Scenery geometry={landscape.palace} shadows={quality!=='low'}/><GateSeals/>
+   <River/><Scenery geometry={bridge} shadows/><Scenery geometry={palace} shadows={quality!=='low'}/>{gate && sectGates.map(({z,scale})=><group key={z} position={[0,0,z]} scale={scale}><AssetModel scene={gate}/></group>)}<GateSeals blender={!!gate}/>
    <Scenery geometry={landscape.groves} shadows={quality!=='low'}/><Steles/><Falls/><Scenery geometry={distant.geometry}/><mesh geometry={distant.water} raycast={()=>null}><Stream fall/></mesh></>
 }

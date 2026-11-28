@@ -51,13 +51,13 @@ function hall(m:Mason,x:number,z:number,s:number,main:boolean,red:boolean,tiles:
   }
 }
 export const sectGates=[{z:-6.26,scale:1.17,red:false},{z:6.40,scale:.77,red:true}]
-export function palaces(tiles:number){
+export function palaces(tiles:number,includeMain=true){
   const m=masonry()
   for(const {z,scale:s,red} of sectGates){
     for(let course=0;course<3;course++){
       m.box([0,-.22+course*.075,z],[8.55-course*.19,.08,1.38-course*.085],course===1?edge:stone)
     }
-    hall(m,0,z,s,true,red,tiles)
+    if(includeMain)hall(m,0,z,s,true,red,tiles)
     for(const side of [-1,1]){
       hall(m,side*3.78,z*.90,.97,false,red,tiles)
       lantern(m,side*2.67,0,z*.90,.89)

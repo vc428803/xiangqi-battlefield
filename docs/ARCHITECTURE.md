@@ -1,5 +1,9 @@
 # 戰場架構
 
+## Phase 07.1C.2 外觀資產
+
+App 持有美術開關與畫質；Canvas 內 ArtContext 供 Realm 和 Cultivator 選取 GLB。useAsset 透過 useSyncExternalStore 訂閱 URL 快取，AssetModel 負責實例化與陣營衣色。棋盤與 Gallery 皆使用原 PieceModel，保留程序化備援。Blender 原件、網頁輸出與遊戲狀態分開管理。[製作與生命週期](ASSET_PIPELINE.md)
+
 ## Phase 07.1B 仙域場景
 
 Battlefield 依規則模式與視覺地圖選擇地表。只有修仙戰略搭配 Battlefield 時掛載 realm/Realm。畫質由 App 持有，與 Zustand 對局狀態分開。realm/quality 集中定義畫質與視覺橋面弧度，橋位取自既有地形資料。

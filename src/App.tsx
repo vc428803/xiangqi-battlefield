@@ -20,6 +20,8 @@ import {presets,type Quality} from './game/realm/quality'
 import {CultivatorStudio} from './game/cultivation/CultivatorStudio'
 import {CultivationGallery} from './game/cultivation/Gallery'
 
+import {ArtContext} from './game/assets/catalog'
+
 export default function App() {
   const [terrainInfo,setTerrainInfo]=useState(true)
   const [debug,setDebug] = useState(false)
@@ -27,6 +29,7 @@ export default function App() {
   const [gallery,setGallery] = useState(false)
   const [draft,setDraft]=useState<SkillDraft>(null)
   const [quality,setQuality]=useState<Quality>('standard')
+  const [master,setMaster]=useState(true),[gate,setGate]=useState(true)
   const [idle,setIdle]=useState(true)
   const [lineup,setLineup]=useState(false)
   const [classic,setClassic] = useState(false)
@@ -49,6 +52,11 @@ export default function App() {
         <MatchDesk key={match.phase==='GAME_OVER'?'ended':'playing'} match={match}/>
         <button onClick={() => setGallery(v => !v)}>{gallery ? '返回棋盤' : '兵種展示'}</button>
         {cultivation && <button aria-pressed={idle} onClick={()=>setIdle(v=>!v)}>待機靈氣 {idle?'開':'關'}</button>}
+        {import.meta.env.DEV && cultivation && <details className="art-review"><summary>美術比較</summary>
+          <label><input type="checkbox" checked={gate} onChange={e=>setGate(e.target.checked)}/>Blender 山門</label>
+          <label><input type="checkbox" checked={master} onChange={e=>setMaster(e.target.checked)}/>Blender 掌門</label>
+          {quality==='low' && <small>低畫質使用程序化模型</small>}
+        </details>}
         {gallery ? <>
           {cultivation && <button aria-pressed={lineup} onClick={()=>setLineup(v=>!v)}>{lineup?'單人檢視':'七職業並列'}</button>}
           <select disabled={cultivation && lineup} aria-label="兵種" value={type} onChange={e => setType(e.target.value as PieceType)}>
@@ -75,14 +83,14 @@ export default function App() {
     <section className="viewport" inert={handoff} aria-label="3D 象棋戰場">
       <Canvas key={gallery ? 'gallery' : 'board'} camera={{fov:48, position:[1.25,1,1.7]}} shadows="percentage" dpr={[1,2]} onPointerMissed={() => useGameStore.getState().clearSelection()}>
         {!(cultivation && valleyMap && !gallery) && <color attach="background" args={[valleyMap && !gallery ? '#333d39' : '#151713']}/>}
-        <CultivatorStudio idle={cultivation && idle}>
+        <ArtContext.Provider value={{quality,gate,master}}><CultivatorStudio idle={cultivation && idle}>
         {gallery && cultivation?<CultivationGallery type={type} faction={faction} lineup={lineup}/>:gallery ? <>
           <ambientLight intensity={1.5}/>
           <directionalLight position={[3,12,5]} intensity={2}/>
           <group rotation={[0, faction === 'red' ? Math.PI : 0, 0]}><PieceModel piece={{type,faction}}/></group>
           <OrbitControls makeDefault target={[0,.35,0]} enablePan={false} minDistance={1.1} maxDistance={4}/>
         </> : <Battlefield quality={quality} terrainInfo={terrainInfo} debug={debug} reset={reset} classic={classic} valleyMap={valleyMap}/>}
-        </CultivatorStudio>
+        </CultivatorStudio></ArtContext.Provider>
         {import.meta.env.DEV && !gallery && !classic && (location.search === '?profile' || location.search === '?profile=orbit') && <RenderSample/>}
       </Canvas>
       <div className="controls-hint">拖曳旋轉 · 滾輪縮放</div>

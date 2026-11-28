@@ -1,5 +1,7 @@
 # 弈道：修仙戰場 · Dao Battlefield
 
+Phase 07.1C.2 的仙域山門與掌門已接入本地 Blender GLB，標準／高畫質可見。開發模式展開「美術比較」可在同一鏡位切回程序化外觀。[資產製作、實景與量測](docs/ASSET_PIPELINE.md)
+
 Phase 07.1B 在「修仙戰略」搭配 Battlefield 時顯示雲海上的宗門演武場。可切換低、標準、高畫質，也可改回 Classic Board 繼續同一局。[實際全景](docs/phase071b/panorama.jpg) · [美術指南與效能實測](docs/ART_DIRECTION.md)
 
 Phase 07.1A 為修仙模式提供七款程式化人形棋子。選「修仙戰略」可在棋盤檢視修士、玉石職業底座與靈紋。「兵種展示」支援紅黑切換、單人旋轉縮放及七職業並列。「待機靈氣」可暫停法器和御劍浮動。見[並列實景](docs/phase071a-lineup.jpg)及[驗收與效能紀錄](docs/PROGRESS.md)。

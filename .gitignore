@@ -6,4 +6,6 @@ coverage
 *.log
 .DS_Store
 Thumbs.db
+*.blend[0-9]*
+/tools/blender/__pycache__/
 
