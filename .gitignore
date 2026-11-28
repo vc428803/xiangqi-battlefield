@@ -15,3 +15,7 @@ Thumbs.db
 /tools/art02/__pycache__/
 /art/reference/art02/sect-master/*.png
 
+
+# Art03 local review edition contains detail derived from a private ImageGen study.
+/art/source/art03/hybrid-sect-master.blend
+/docs/art03/*.jpg

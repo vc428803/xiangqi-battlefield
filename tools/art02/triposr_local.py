@@ -80,8 +80,12 @@ def run(subject):
         with (BASE / "model" / name).open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != expected:
                 raise ValueError(f"Integrity check failed for {name}")
-    path = (SOURCE / "examples/chair.png" if subject == "example" else
-            ROOT / "art/reference/art02/sect-master/front.png")
+    paths = {
+        "example": SOURCE / "examples/chair.png",
+        "master": ROOT / "art/reference/art02/sect-master/front.png",
+        "head-study": ROOT / ".local-ai/art03/head-cutout.png",
+    }
+    path = paths[subject]
     image = Image.open(path).convert("RGBA")
     # Composite existing alpha and pad to square without stretching the subject.
     side = max(image.size)
@@ -135,7 +139,7 @@ def run(subject):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["prepare", "check", "example", "master"])
+    parser.add_argument("action", choices=["prepare", "check", "example", "master", "head-study"])
     action = parser.parse_args().action
     if action == "prepare":
         prepare()

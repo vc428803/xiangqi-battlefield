@@ -17,3 +17,7 @@
 | Art01.1 衍生作品 | `art/source/art01/sect-master-v2.blend`，由第一版另存。人體新增可調整的臉部與手部形態鍵，更新肩肘骨架姿態、皮膚與眼部，另製髮束、肩袖與袍襬塑形。沿用上列來源、署名及 CC BY 4.0。 |
 
 發布衍生作品時請隨附署名「Human base mesh — Blender Studio, Project Heist. Course by Julien Kaspar. Adapted for Dao Battlefield」，並保留來源、授權連結、已提供的權利聲明及修改說明。CC BY 4.0 允許重製及改作，包括商業用途，須合理署名、標示修改，且不得暗示背書或施加額外授權限制。[完整授權](https://creativecommons.org/licenses/by/4.0/)
+
+## Art03 掌門混合式母模
+
+Art03 沿用 Art01.1 已署名的 Blender Studio 人體拓撲，新增臉部形態鍵、眉鬚及膚色調整、衣片裁製、局部避碰、頭髮、玉佩及刺繡。兩個 Blender 版本均在場景內保留原作者及修改紀錄。可保存的 portable 版只內嵌專案原創花紋。私人驗收版另內嵌從 ImageGen 近照分離出的局部皮膚明暗殘差，與原始設定圖及渲染一併留在本機。兩版皆未使用 Hunyuan 或 TripoSR 生成幾何。
