@@ -2,11 +2,11 @@ import {createContext} from 'react'
 import type {Quality} from '../realm/quality'
 
 import type {DetailLevel} from './lod'
-export type AssetKind='master'|'gate'|'advisor'
-export interface ArtSettings {quality:Quality; master:boolean; gate:boolean; advisor?:boolean; detail?:DetailLevel; legacy?:boolean}
+export type AssetKind='master'|'gate'|'advisor'|'wanderer'
+export interface ArtSettings {quality:Quality; master:boolean; gate:boolean; advisor?:boolean; wanderer?:boolean; detail?:DetailLevel; legacy?:boolean}
 export const ArtContext=createContext<ArtSettings>({quality:'standard',master:true,gate:true})
 export function assetUrl(kind:AssetKind,settings:ArtSettings){
-  if(kind==='advisor' && (settings.legacy || settings.detail===undefined))return null
+  if((kind==='advisor' || kind==='wanderer') && (settings.legacy || settings.detail===undefined))return null
   if(settings[kind]===false)return null
   if(!settings.legacy && settings.detail!==undefined)return import.meta.env.BASE_URL+'models/cultivation/lod/'+kind+'-'+settings.detail+'.glb'
   if(settings.quality==='low')return null

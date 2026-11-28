@@ -99,7 +99,7 @@ export function cultivatorModel(type:PieceType,faction:Faction){
   const decoration=ornaments[type],prop=artisan(faction)
   decoration?.(prop)
   const pedestal=base.finish(),figure=body.finish(),ornament=decoration?prop.finish():null
-  if(type==='HORSE' || type==='GENERAL' || type==='ADVISOR')return {base:pedestal,body:figure,ornament}
+  if(type==='HORSE' || type==='GENERAL' || type==='ADVISOR' || type==='SOLDIER')return {base:pedestal,body:figure,ornament}
   const merged=mergeGeometries([pedestal,figure])
   pedestal.dispose();figure.dispose()
   return {base:null,body:merged,ornament}

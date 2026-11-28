@@ -106,3 +106,17 @@ Base Color 採 sRGB JPEG。LOD 1 與 2 的披肩及屋面另用第二套 UV、25
 | 2 | 3,899 | 679 | 302,360 |
 
 四個 GLB 節點為 Scholar、DivinationWheel、PaperSeals、ShadowProxy。陣盤原點置於軸心，可獨立旋轉。數據取自實際 GLB 索引，不含遊戲另畫的共用底座與名牌。
+
+## Phase 07.1C.2C 材質批次與散修
+
+從專案根目錄執行 `blender -b --factory-startup --python-exit-code 1 -P tools/blender/build_wanderer.py`。腳本重建 art/source/wanderer.blend（888,599 bytes）、圖集、三個 GLB 與四張 Cycles 檢視圖。陣法師可在 build_advisor.py 後傳入 `-- --web-only` 重建網頁資產；build_lods.py 的 `-- --master-only` 只更新掌門網頁資產。原掌門與陣法師的高精度來源保留。
+
+散修使用 512² 布料色圖（91,233 bytes），另有共用的 6 × 1 線性粗糙度與金屬度圖（265 bytes）。棋盤兩層另外烘焙 256² 切線法線（29,095 bytes）與 256² ORM（44,922 bytes）。色圖與資料圖分開取樣。竹帽、草鞋、木劍、葫蘆、膚色與繫繩的底色以頂點色入批。雙方共用相同 GLB。編織、木劍尖端及分衩剪影留在幾何中。
+
+| LOD | 散修可見面數 | 陰影外殼面數 | GLB bytes | 網格／primitive／材質數（含外殼） |
+|---|---:|---:|---:|---:|
+| 0 | 40,999 | 494 | 508,960 | 2／4／4 |
+| 1 | 6,499 | 494 | 294,000 | 2／5／5 |
+| 2 | 2,349 | 494 | 234,980 | 2／5／5 |
+
+掌門 LOD 0/1/2 分別為 610,336／325,472／243,664 bytes，陣法師為 522,660／369,608／294,748 bytes。陣法師近景較舊版多 6,296 bytes，棋盤 LOD 1 少 5,416 bytes。所有 GLB 的前後材質名、透明模式、每個網格的 primitive、面數及貼圖大小均可逐項查閱。[GLB 清單](phase071c2c/assets.json)

@@ -93,3 +93,9 @@ Windows x64、Chromium 158、WebGL 2、Vite 開發模式、1280 × 720、DPR 1�
 陣法師用窄肩、側垂髮束、長幅交領道袍與胸前偏側的青玉盤區分掌門的金色背環及張袖。盤上八組實線、斷線卦象、雙層輪緣及中央靈石在近景可讀。三張符籙共用紙材。預設棋盤視角以輪廓、陣營底座及法器的位置辨識人物；背向鏡頭時，盤面刻紋和腰佩縮成數個像素。臉部仍偏平面，衣褶的垂重感與參考圖有差距。
 
 [Blender 正面](phase071c2b/blender-front.jpg) · [側面](phase071c2b/blender-side.jpg) · [陣盤](phase071c2b/blender-wheel.jpg) · [衣袍與符籙](phase071c2b/blender-silk.jpg) · [舊版黑方](phase071c2b/original.jpg) · [新版黑方](phase071c2b/black.jpg) · [紅方](phase071c2b/red.jpg) · [職業並列](phase071c2b/lineup.jpg)
+
+## Phase 07.1C.2C 材質批次與散修
+
+散修採行腳採藥人的外形。傾斜編竹斗笠、及膝分衩短褐、綁腿草鞋與朝下握持的木劍形成剪影；木葫蘆、藥囊與符袋繫於腰側。暖赭與青灰衣料搭配暖金、冷銀扣件。底座與銘牌沿用原陣營設計。對照正式圖，斗笠在整盤比髮冠或臉部五官容易辨識，近景仍可看出袖肘轉折、交領平整及布料磨損過於均勻。木劍和葫蘆在預設鏡位的背面較難辨識。
+
+[Blender 正面](phase071c2c/blender-front.jpg) · [側面](phase071c2c/blender-side.jpg) · [竹編與臉部](phase071c2c/blender-hat.jpg) · [衣料與隨身物件](phase071c2c/blender-cloth.jpg) · [原版黑方](phase071c2c/original.jpg) · [同鏡位新版黑方](phase071c2c/black.jpg) · [紅方](phase071c2c/red.jpg) · [三種精修職業並列](phase071c2c/lineup.jpg)

@@ -12,6 +12,7 @@ export function RenderSample() {
   useEffect(()=>{const observer=watchPasses(renderer);passes.current=observer;return ()=>observer.dispose()},[renderer])
   const sample = useRef({ frames: 0, elapsed: 0, warmup: 0 })
   const battle=useRef({frames:0,seconds:0,peakCalls:0,peakTriangles:0})
+  const resolutionTimes=useRef<number[]>([])
   const orientation=useRef(new Quaternion()),orbit=useRef({frames:0,seconds:0})
   useFrame(({gl,camera},delta)=>{
     if(orientation.current.angleTo(camera.quaternion)>.0001){
@@ -22,12 +23,15 @@ export function RenderSample() {
       orbit.current={frames:0,seconds:0}
     }
     if(useGameStore.getState().match.phase==='RESOLVING') {
+      resolutionTimes.current.push(delta*1000)
       battle.current.frames++
       battle.current.seconds+=delta
       battle.current.peakCalls=Math.max(battle.current.peakCalls,gl.info.render.calls)
       battle.current.peakTriangles=Math.max(battle.current.peakTriangles,gl.info.render.triangles)
     } else if(battle.current.frames) {
-      console.info('Resolution sample',JSON.stringify(battle.current))
+      const sorted=resolutionTimes.current.sort((a,b)=>a-b)
+      console.info('Resolution sample',JSON.stringify({...battle.current,p95Ms:sorted[Math.ceil(sorted.length*.95)-1],p99Ms:sorted[Math.ceil(sorted.length*.99)-1]}))
+      resolutionTimes.current=[]
       battle.current={frames:0,seconds:0,peakCalls:0,peakTriangles:0}
     }
     const data = sample.current

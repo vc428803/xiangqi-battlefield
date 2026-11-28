@@ -17,9 +17,9 @@ dest.mkdir(parents=True,exist_ok=True);maps.mkdir(parents=True,exist_ok=True)
 from lod_mesh import duplicate, batch, triangles
 
 def batch_palette(obj,kind):
-    # Preserve gold, emissive jade and faction dye as independent PBR treatments.
+    # Preserve gold and faction dye. Board-scale jade joins the neutral pigment batch.
     # Flat pigments with similar surface response share one draw on the board.
-    tones=({'InkHair','WarmSkin','Lips','MoonSilk'} if kind=='master' else {'NightTile','TileLip'})
+    tones=({'InkHair','WarmSkin','Lips','MoonSilk','Celadon'} if kind=='master' else {'NightTile','TileLip'})
     palette=bpy.data.materials.new('Painted porcelain' if kind=='master' else 'Glazed ceramic')
     palette.use_nodes=True
     tree=palette.node_tree;bsdf=tree.nodes.get('Principled BSDF')
@@ -39,12 +39,12 @@ def export(kind,level):
     bpy.ops.export_scene.gltf(filepath=str(dest/f'{kind}-{level}.glb'),use_selection=True,
         export_format='GLB',export_yup=True,export_meshopt_compression_enable=True,export_meshopt_extension='EXT_meshopt_compression',export_image_format='AUTO',export_jpeg_quality=82)
 scratch=tempfile.TemporaryDirectory(dir=maps)
-for kind in ['master','gate']:
+for kind in (['master'] if '--master-only' in sys.argv else ['master','gate']):
     bpy.ops.wm.open_mainfile(filepath=str(root/'art/source'/f'{kind}.blend'))
     bpy.context.preferences.filepaths.save_version=0
     if kind=='master':
         refine()
-        bpy.ops.wm.save_as_mainfile(filepath=str(root/'art/source/master-refined.blend'),compress=True)
+        if '--master-only' not in sys.argv:bpy.ops.wm.save_as_mainfile(filepath=str(root/'art/source/master-refined.blend'),compress=True)
     original=list(bpy.context.scene.objects)
     shadow_names=({'Inner gown','Brocade mantle','Left sleeve','Right sleeve','Face','Long hair'} if kind=='master'
                   else {'Stone terrace','Stone pillars','Glazed tile fields','Carved lintel','Pierced lattice','Moon portal'})

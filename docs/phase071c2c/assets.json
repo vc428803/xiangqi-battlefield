@@ -1,0 +1,2541 @@
+{
+  "public/models/cultivation/gate-high.glb": {
+    "current": {
+      "bytes": 3737964,
+      "materials": [
+        [
+          "CloudStone",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "VermilionWood",
+          "OPAQUE"
+        ],
+        [
+          "NightTile",
+          "OPAQUE"
+        ],
+        [
+          "TileLip",
+          "OPAQUE"
+        ],
+        [
+          "SpiritGlass",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Gate",
+          "primitives": [
+            {
+              "material": "CloudStone",
+              "triangles": 10576
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 31920
+            },
+            {
+              "material": "VermilionWood",
+              "triangles": 10688
+            },
+            {
+              "material": "NightTile",
+              "triangles": 16000
+            },
+            {
+              "material": "TileLip",
+              "triangles": 41760
+            },
+            {
+              "material": "SpiritGlass",
+              "triangles": 2496
+            },
+            {
+              "material": "Celadon",
+              "triangles": 6400
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "CloudStone",
+          "bytes": 306420
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 3737964,
+      "materials": [
+        [
+          "CloudStone",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "VermilionWood",
+          "OPAQUE"
+        ],
+        [
+          "NightTile",
+          "OPAQUE"
+        ],
+        [
+          "TileLip",
+          "OPAQUE"
+        ],
+        [
+          "SpiritGlass",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Gate",
+          "primitives": [
+            {
+              "material": "CloudStone",
+              "triangles": 10576
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 31920
+            },
+            {
+              "material": "VermilionWood",
+              "triangles": 10688
+            },
+            {
+              "material": "NightTile",
+              "triangles": 16000
+            },
+            {
+              "material": "TileLip",
+              "triangles": 41760
+            },
+            {
+              "material": "SpiritGlass",
+              "triangles": 2496
+            },
+            {
+              "material": "Celadon",
+              "triangles": 6400
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "CloudStone",
+          "bytes": 306420
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/gate-standard.glb": {
+    "current": {
+      "bytes": 1804196,
+      "materials": [
+        [
+          "CloudStone",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "VermilionWood",
+          "OPAQUE"
+        ],
+        [
+          "NightTile",
+          "OPAQUE"
+        ],
+        [
+          "TileLip",
+          "OPAQUE"
+        ],
+        [
+          "SpiritGlass",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Gate",
+          "primitives": [
+            {
+              "material": "CloudStone",
+              "triangles": 4079
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 18594
+            },
+            {
+              "material": "VermilionWood",
+              "triangles": 4831
+            },
+            {
+              "material": "NightTile",
+              "triangles": 5290
+            },
+            {
+              "material": "TileLip",
+              "triangles": 10680
+            },
+            {
+              "material": "SpiritGlass",
+              "triangles": 1726
+            },
+            {
+              "material": "Celadon",
+              "triangles": 878
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "CloudStone",
+          "bytes": 306420
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 1804196,
+      "materials": [
+        [
+          "CloudStone",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "VermilionWood",
+          "OPAQUE"
+        ],
+        [
+          "NightTile",
+          "OPAQUE"
+        ],
+        [
+          "TileLip",
+          "OPAQUE"
+        ],
+        [
+          "SpiritGlass",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Gate",
+          "primitives": [
+            {
+              "material": "CloudStone",
+              "triangles": 4079
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 18594
+            },
+            {
+              "material": "VermilionWood",
+              "triangles": 4831
+            },
+            {
+              "material": "NightTile",
+              "triangles": 5290
+            },
+            {
+              "material": "TileLip",
+              "triangles": 10680
+            },
+            {
+              "material": "SpiritGlass",
+              "triangles": 1726
+            },
+            {
+              "material": "Celadon",
+              "triangles": 878
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "CloudStone",
+          "bytes": 306420
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/master-high.glb": {
+    "current": {
+      "bytes": 1365848,
+      "materials": [
+        [
+          "InkHair",
+          "OPAQUE"
+        ],
+        [
+          "MoonSilk",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "FactionSilk",
+          "OPAQUE"
+        ],
+        [
+          "WarmSkin",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "Lips",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Master",
+          "primitives": [
+            {
+              "material": "InkHair",
+              "triangles": 12256
+            },
+            {
+              "material": "MoonSilk",
+              "triangles": 5000
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 16032
+            },
+            {
+              "material": "FactionSilk",
+              "triangles": 6624
+            },
+            {
+              "material": "WarmSkin",
+              "triangles": 8272
+            },
+            {
+              "material": "Celadon",
+              "triangles": 3200
+            },
+            {
+              "material": "Lips",
+              "triangles": 384
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "FactionSilk",
+          "bytes": 100353
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 1365848,
+      "materials": [
+        [
+          "InkHair",
+          "OPAQUE"
+        ],
+        [
+          "MoonSilk",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "FactionSilk",
+          "OPAQUE"
+        ],
+        [
+          "WarmSkin",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "Lips",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Master",
+          "primitives": [
+            {
+              "material": "InkHair",
+              "triangles": 12256
+            },
+            {
+              "material": "MoonSilk",
+              "triangles": 5000
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 16032
+            },
+            {
+              "material": "FactionSilk",
+              "triangles": 6624
+            },
+            {
+              "material": "WarmSkin",
+              "triangles": 8272
+            },
+            {
+              "material": "Celadon",
+              "triangles": 3200
+            },
+            {
+              "material": "Lips",
+              "triangles": 384
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "FactionSilk",
+          "bytes": 100353
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/master-standard.glb": {
+    "current": {
+      "bytes": 665388,
+      "materials": [
+        [
+          "InkHair",
+          "OPAQUE"
+        ],
+        [
+          "MoonSilk",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "FactionSilk",
+          "OPAQUE"
+        ],
+        [
+          "WarmSkin",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "Lips",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Master",
+          "primitives": [
+            {
+              "material": "InkHair",
+              "triangles": 3360
+            },
+            {
+              "material": "MoonSilk",
+              "triangles": 2876
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 10495
+            },
+            {
+              "material": "FactionSilk",
+              "triangles": 2541
+            },
+            {
+              "material": "WarmSkin",
+              "triangles": 1666
+            },
+            {
+              "material": "Celadon",
+              "triangles": 514
+            },
+            {
+              "material": "Lips",
+              "triangles": 106
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "FactionSilk",
+          "bytes": 100353
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 665388,
+      "materials": [
+        [
+          "InkHair",
+          "OPAQUE"
+        ],
+        [
+          "MoonSilk",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "FactionSilk",
+          "OPAQUE"
+        ],
+        [
+          "WarmSkin",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "Lips",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Master",
+          "primitives": [
+            {
+              "material": "InkHair",
+              "triangles": 3360
+            },
+            {
+              "material": "MoonSilk",
+              "triangles": 2876
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 10495
+            },
+            {
+              "material": "FactionSilk",
+              "triangles": 2541
+            },
+            {
+              "material": "WarmSkin",
+              "triangles": 1666
+            },
+            {
+              "material": "Celadon",
+              "triangles": 514
+            },
+            {
+              "material": "Lips",
+              "triangles": 106
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "FactionSilk",
+          "bytes": 100353
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/advisor-0.glb": {
+    "current": {
+      "bytes": 522660,
+      "materials": [
+        [
+          "SealLight",
+          "OPAQUE"
+        ],
+        [
+          "EnamelPalette",
+          "OPAQUE"
+        ],
+        [
+          "ScholarSilk",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "DivinationWheel",
+          "primitives": [
+            {
+              "material": "SealLight",
+              "triangles": 80
+            },
+            {
+              "material": "EnamelPalette",
+              "triangles": 6784
+            }
+          ]
+        },
+        {
+          "name": "PaperSeals",
+          "primitives": [
+            {
+              "material": "EnamelPalette",
+              "triangles": 576
+            }
+          ]
+        },
+        {
+          "name": "Scholar",
+          "primitives": [
+            {
+              "material": "ScholarSilk",
+              "triangles": 9488
+            },
+            {
+              "material": "EnamelPalette",
+              "triangles": 26688
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 679
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "SurfaceResponse",
+          "bytes": 265
+        },
+        {
+          "name": "ScholarSilk",
+          "bytes": 91361
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 516364,
+      "materials": [
+        [
+          "Verdigris",
+          "OPAQUE"
+        ],
+        [
+          "EtchedBrass",
+          "OPAQUE"
+        ],
+        [
+          "Vellum",
+          "OPAQUE"
+        ],
+        [
+          "SealLight",
+          "OPAQUE"
+        ],
+        [
+          "Lacquer",
+          "OPAQUE"
+        ],
+        [
+          "ScholarSilk",
+          "OPAQUE"
+        ],
+        [
+          "Ochre",
+          "OPAQUE"
+        ],
+        [
+          "Rosewood",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "DivinationWheel",
+          "primitives": [
+            {
+              "material": "Verdigris",
+              "triangles": 960
+            },
+            {
+              "material": "EtchedBrass",
+              "triangles": 5248
+            },
+            {
+              "material": "Vellum",
+              "triangles": 576
+            },
+            {
+              "material": "SealLight",
+              "triangles": 80
+            }
+          ]
+        },
+        {
+          "name": "PaperSeals",
+          "primitives": [
+            {
+              "material": "Vellum",
+              "triangles": 288
+            },
+            {
+              "material": "EtchedBrass",
+              "triangles": 288
+            }
+          ]
+        },
+        {
+          "name": "Scholar",
+          "primitives": [
+            {
+              "material": "Verdigris",
+              "triangles": 5472
+            },
+            {
+              "material": "EtchedBrass",
+              "triangles": 5504
+            },
+            {
+              "material": "Vellum",
+              "triangles": 768
+            },
+            {
+              "material": "Lacquer",
+              "triangles": 8656
+            },
+            {
+              "material": "ScholarSilk",
+              "triangles": 9488
+            },
+            {
+              "material": "Ochre",
+              "triangles": 6256
+            },
+            {
+              "material": "Rosewood",
+              "triangles": 32
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 679
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "ScholarSilk",
+          "bytes": 91361
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/advisor-1.glb": {
+    "current": {
+      "bytes": 369608,
+      "materials": [
+        [
+          "SealLight",
+          "OPAQUE"
+        ],
+        [
+          "EnamelPalette",
+          "OPAQUE"
+        ],
+        [
+          "ScholarSilk",
+          "OPAQUE"
+        ],
+        [
+          "ScholarBrocade",
+          "OPAQUE"
+        ],
+        [
+          "EnamelPalette",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "DivinationWheel",
+          "primitives": [
+            {
+              "material": "SealLight",
+              "triangles": 40
+            },
+            {
+              "material": "EnamelPalette",
+              "triangles": 1560
+            }
+          ]
+        },
+        {
+          "name": "PaperSeals",
+          "primitives": [
+            {
+              "material": "EnamelPalette",
+              "triangles": 200
+            }
+          ]
+        },
+        {
+          "name": "Scholar",
+          "primitives": [
+            {
+              "material": "ScholarSilk",
+              "triangles": 1060
+            },
+            {
+              "material": "ScholarBrocade",
+              "triangles": 1042
+            },
+            {
+              "material": "EnamelPalette",
+              "triangles": 6097
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 679
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "SurfaceResponse",
+          "bytes": 265
+        },
+        {
+          "name": "ScholarSilk",
+          "bytes": 91361
+        },
+        {
+          "name": "advisor-normal",
+          "bytes": 50377
+        },
+        {
+          "name": "advisor-orm",
+          "bytes": 52814
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 375024,
+      "materials": [
+        [
+          "Verdigris",
+          "OPAQUE"
+        ],
+        [
+          "EtchedBrass",
+          "OPAQUE"
+        ],
+        [
+          "Vellum",
+          "OPAQUE"
+        ],
+        [
+          "SealLight",
+          "OPAQUE"
+        ],
+        [
+          "Lacquer",
+          "OPAQUE"
+        ],
+        [
+          "ScholarSilk",
+          "OPAQUE"
+        ],
+        [
+          "Ochre",
+          "OPAQUE"
+        ],
+        [
+          "Rosewood",
+          "OPAQUE"
+        ],
+        [
+          "ScholarBrocade",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "DivinationWheel",
+          "primitives": [
+            {
+              "material": "Verdigris",
+              "triangles": 2
+            },
+            {
+              "material": "EtchedBrass",
+              "triangles": 1274
+            },
+            {
+              "material": "Vellum",
+              "triangles": 284
+            },
+            {
+              "material": "SealLight",
+              "triangles": 40
+            }
+          ]
+        },
+        {
+          "name": "PaperSeals",
+          "primitives": [
+            {
+              "material": "Vellum",
+              "triangles": 62
+            },
+            {
+              "material": "EtchedBrass",
+              "triangles": 138
+            }
+          ]
+        },
+        {
+          "name": "Scholar",
+          "primitives": [
+            {
+              "material": "Verdigris",
+              "triangles": 732
+            },
+            {
+              "material": "EtchedBrass",
+              "triangles": 2015
+            },
+            {
+              "material": "Vellum",
+              "triangles": 32
+            },
+            {
+              "material": "Lacquer",
+              "triangles": 1953
+            },
+            {
+              "material": "ScholarSilk",
+              "triangles": 1060
+            },
+            {
+              "material": "Ochre",
+              "triangles": 1345
+            },
+            {
+              "material": "Rosewood",
+              "triangles": 20
+            },
+            {
+              "material": "ScholarBrocade",
+              "triangles": 1042
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 679
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "ScholarSilk",
+          "bytes": 91361
+        },
+        {
+          "name": "advisor-normal",
+          "bytes": 50377
+        },
+        {
+          "name": "advisor-orm",
+          "bytes": 52814
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/advisor-2.glb": {
+    "current": {
+      "bytes": 294748,
+      "materials": [
+        [
+          "SealLight",
+          "OPAQUE"
+        ],
+        [
+          "EnamelPalette",
+          "OPAQUE"
+        ],
+        [
+          "ScholarSilk",
+          "OPAQUE"
+        ],
+        [
+          "ScholarBrocade",
+          "OPAQUE"
+        ],
+        [
+          "EnamelPalette",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "DivinationWheel",
+          "primitives": [
+            {
+              "material": "SealLight",
+              "triangles": 16
+            },
+            {
+              "material": "EnamelPalette",
+              "triangles": 607
+            }
+          ]
+        },
+        {
+          "name": "PaperSeals",
+          "primitives": [
+            {
+              "material": "EnamelPalette",
+              "triangles": 78
+            }
+          ]
+        },
+        {
+          "name": "Scholar",
+          "primitives": [
+            {
+              "material": "ScholarSilk",
+              "triangles": 383
+            },
+            {
+              "material": "ScholarBrocade",
+              "triangles": 529
+            },
+            {
+              "material": "EnamelPalette",
+              "triangles": 2286
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 679
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "SurfaceResponse",
+          "bytes": 265
+        },
+        {
+          "name": "ScholarSilk",
+          "bytes": 91361
+        },
+        {
+          "name": "advisor-normal",
+          "bytes": 50377
+        },
+        {
+          "name": "advisor-orm",
+          "bytes": 52814
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 302360,
+      "materials": [
+        [
+          "Verdigris",
+          "OPAQUE"
+        ],
+        [
+          "EtchedBrass",
+          "OPAQUE"
+        ],
+        [
+          "Vellum",
+          "OPAQUE"
+        ],
+        [
+          "SealLight",
+          "OPAQUE"
+        ],
+        [
+          "Lacquer",
+          "OPAQUE"
+        ],
+        [
+          "ScholarSilk",
+          "OPAQUE"
+        ],
+        [
+          "Ochre",
+          "OPAQUE"
+        ],
+        [
+          "Rosewood",
+          "OPAQUE"
+        ],
+        [
+          "ScholarBrocade",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "DivinationWheel",
+          "primitives": [
+            {
+              "material": "Verdigris",
+              "triangles": 1
+            },
+            {
+              "material": "EtchedBrass",
+              "triangles": 512
+            },
+            {
+              "material": "Vellum",
+              "triangles": 94
+            },
+            {
+              "material": "SealLight",
+              "triangles": 16
+            }
+          ]
+        },
+        {
+          "name": "PaperSeals",
+          "primitives": [
+            {
+              "material": "Vellum",
+              "triangles": 40
+            },
+            {
+              "material": "EtchedBrass",
+              "triangles": 38
+            }
+          ]
+        },
+        {
+          "name": "Scholar",
+          "primitives": [
+            {
+              "material": "Verdigris",
+              "triangles": 264
+            },
+            {
+              "material": "EtchedBrass",
+              "triangles": 712
+            },
+            {
+              "material": "Vellum",
+              "triangles": 17
+            },
+            {
+              "material": "Lacquer",
+              "triangles": 761
+            },
+            {
+              "material": "ScholarSilk",
+              "triangles": 383
+            },
+            {
+              "material": "Ochre",
+              "triangles": 524
+            },
+            {
+              "material": "Rosewood",
+              "triangles": 8
+            },
+            {
+              "material": "ScholarBrocade",
+              "triangles": 529
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 679
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "ScholarSilk",
+          "bytes": 91361
+        },
+        {
+          "name": "advisor-normal",
+          "bytes": 50377
+        },
+        {
+          "name": "advisor-orm",
+          "bytes": 52814
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/gate-0.glb": {
+    "current": {
+      "bytes": 1644228,
+      "materials": [
+        [
+          "CloudStone",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "VermilionWood",
+          "OPAQUE"
+        ],
+        [
+          "NightTile",
+          "OPAQUE"
+        ],
+        [
+          "TileLip",
+          "OPAQUE"
+        ],
+        [
+          "SpiritGlass",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "CloudStone",
+              "triangles": 10576
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 31920
+            },
+            {
+              "material": "VermilionWood",
+              "triangles": 10688
+            },
+            {
+              "material": "NightTile",
+              "triangles": 16000
+            },
+            {
+              "material": "TileLip",
+              "triangles": 41760
+            },
+            {
+              "material": "SpiritGlass",
+              "triangles": 2496
+            },
+            {
+              "material": "Celadon",
+              "triangles": 6400
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 1200
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "gate-base",
+          "bytes": 306420
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 1644228,
+      "materials": [
+        [
+          "CloudStone",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "VermilionWood",
+          "OPAQUE"
+        ],
+        [
+          "NightTile",
+          "OPAQUE"
+        ],
+        [
+          "TileLip",
+          "OPAQUE"
+        ],
+        [
+          "SpiritGlass",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "CloudStone",
+              "triangles": 10576
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 31920
+            },
+            {
+              "material": "VermilionWood",
+              "triangles": 10688
+            },
+            {
+              "material": "NightTile",
+              "triangles": 16000
+            },
+            {
+              "material": "TileLip",
+              "triangles": 41760
+            },
+            {
+              "material": "SpiritGlass",
+              "triangles": 2496
+            },
+            {
+              "material": "Celadon",
+              "triangles": 6400
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 1200
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "gate-base",
+          "bytes": 306420
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/gate-1.glb": {
+    "current": {
+      "bytes": 650932,
+      "materials": [
+        [
+          "CloudStone",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "VermilionWood",
+          "OPAQUE"
+        ],
+        [
+          "SpiritGlass",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "PatinatedTile",
+          "OPAQUE"
+        ],
+        [
+          "Glazed ceramic",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "CloudStone",
+              "triangles": 3582
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 11604
+            },
+            {
+              "material": "VermilionWood",
+              "triangles": 2942
+            },
+            {
+              "material": "SpiritGlass",
+              "triangles": 996
+            },
+            {
+              "material": "Celadon",
+              "triangles": 676
+            },
+            {
+              "material": "PatinatedTile",
+              "triangles": 751
+            },
+            {
+              "material": "Glazed ceramic",
+              "triangles": 3449
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 1200
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "gate-base-1024",
+          "bytes": 43089
+        },
+        {
+          "name": "gate-normal",
+          "bytes": 114922
+        },
+        {
+          "name": "gate-orm",
+          "bytes": 30710
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 650932,
+      "materials": [
+        [
+          "CloudStone",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "VermilionWood",
+          "OPAQUE"
+        ],
+        [
+          "SpiritGlass",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "PatinatedTile",
+          "OPAQUE"
+        ],
+        [
+          "Glazed ceramic",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "CloudStone",
+              "triangles": 3582
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 11604
+            },
+            {
+              "material": "VermilionWood",
+              "triangles": 2942
+            },
+            {
+              "material": "SpiritGlass",
+              "triangles": 996
+            },
+            {
+              "material": "Celadon",
+              "triangles": 676
+            },
+            {
+              "material": "PatinatedTile",
+              "triangles": 751
+            },
+            {
+              "material": "Glazed ceramic",
+              "triangles": 3449
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 1200
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "gate-base-1024",
+          "bytes": 43089
+        },
+        {
+          "name": "gate-normal",
+          "bytes": 114922
+        },
+        {
+          "name": "gate-orm",
+          "bytes": 30710
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/gate-2.glb": {
+    "current": {
+      "bytes": 394992,
+      "materials": [
+        [
+          "CloudStone",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "VermilionWood",
+          "OPAQUE"
+        ],
+        [
+          "SpiritGlass",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "PatinatedTile",
+          "OPAQUE"
+        ],
+        [
+          "Glazed ceramic.001",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "CloudStone",
+              "triangles": 2296
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 4962
+            },
+            {
+              "material": "VermilionWood",
+              "triangles": 1947
+            },
+            {
+              "material": "SpiritGlass",
+              "triangles": 687
+            },
+            {
+              "material": "Celadon",
+              "triangles": 414
+            },
+            {
+              "material": "PatinatedTile",
+              "triangles": 481
+            },
+            {
+              "material": "Glazed ceramic.001",
+              "triangles": 12
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 1200
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "gate-base-512",
+          "bytes": 13351
+        },
+        {
+          "name": "gate-normal",
+          "bytes": 114922
+        },
+        {
+          "name": "gate-orm",
+          "bytes": 30710
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 394992,
+      "materials": [
+        [
+          "CloudStone",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "VermilionWood",
+          "OPAQUE"
+        ],
+        [
+          "SpiritGlass",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "PatinatedTile",
+          "OPAQUE"
+        ],
+        [
+          "Glazed ceramic.001",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "CloudStone",
+              "triangles": 2296
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 4962
+            },
+            {
+              "material": "VermilionWood",
+              "triangles": 1947
+            },
+            {
+              "material": "SpiritGlass",
+              "triangles": 687
+            },
+            {
+              "material": "Celadon",
+              "triangles": 414
+            },
+            {
+              "material": "PatinatedTile",
+              "triangles": 481
+            },
+            {
+              "material": "Glazed ceramic.001",
+              "triangles": 12
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 1200
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "gate-base-512",
+          "bytes": 13351
+        },
+        {
+          "name": "gate-normal",
+          "bytes": 114922
+        },
+        {
+          "name": "gate-orm",
+          "bytes": 30710
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/master-0.glb": {
+    "current": {
+      "bytes": 610336,
+      "materials": [
+        [
+          "InkHair",
+          "OPAQUE"
+        ],
+        [
+          "MoonSilk",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "FactionSilk",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "WarmSkin",
+          "OPAQUE"
+        ],
+        [
+          "Lips",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "InkHair",
+              "triangles": 12256
+            },
+            {
+              "material": "MoonSilk",
+              "triangles": 5000
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 18144
+            },
+            {
+              "material": "FactionSilk",
+              "triangles": 6984
+            },
+            {
+              "material": "Celadon",
+              "triangles": 3488
+            },
+            {
+              "material": "WarmSkin",
+              "triangles": 8072
+            },
+            {
+              "material": "Lips",
+              "triangles": 384
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 619
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "master-base",
+          "bytes": 100353
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 610336,
+      "materials": [
+        [
+          "InkHair",
+          "OPAQUE"
+        ],
+        [
+          "MoonSilk",
+          "OPAQUE"
+        ],
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "FactionSilk",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "WarmSkin",
+          "OPAQUE"
+        ],
+        [
+          "Lips",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "InkHair",
+              "triangles": 12256
+            },
+            {
+              "material": "MoonSilk",
+              "triangles": 5000
+            },
+            {
+              "material": "AntiqueGold",
+              "triangles": 18144
+            },
+            {
+              "material": "FactionSilk",
+              "triangles": 6984
+            },
+            {
+              "material": "Celadon",
+              "triangles": 3488
+            },
+            {
+              "material": "WarmSkin",
+              "triangles": 8072
+            },
+            {
+              "material": "Lips",
+              "triangles": 384
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 619
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "master-base",
+          "bytes": 100353
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/master-1.glb": {
+    "current": {
+      "bytes": 325472,
+      "materials": [
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "FactionSilk",
+          "OPAQUE"
+        ],
+        [
+          "WovenMantle",
+          "OPAQUE"
+        ],
+        [
+          "Painted porcelain",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "AntiqueGold",
+              "triangles": 4007
+            },
+            {
+              "material": "FactionSilk",
+              "triangles": 799
+            },
+            {
+              "material": "WovenMantle",
+              "triangles": 809
+            },
+            {
+              "material": "Painted porcelain",
+              "triangles": 3984
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 619
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "master-base-512",
+          "bytes": 18036
+        },
+        {
+          "name": "master-normal",
+          "bytes": 73805
+        },
+        {
+          "name": "master-orm",
+          "bytes": 58525
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 327764,
+      "materials": [
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "FactionSilk",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "WovenMantle",
+          "OPAQUE"
+        ],
+        [
+          "Painted porcelain",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "AntiqueGold",
+              "triangles": 4007
+            },
+            {
+              "material": "FactionSilk",
+              "triangles": 799
+            },
+            {
+              "material": "Celadon",
+              "triangles": 192
+            },
+            {
+              "material": "WovenMantle",
+              "triangles": 809
+            },
+            {
+              "material": "Painted porcelain",
+              "triangles": 3792
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 619
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "master-base-512",
+          "bytes": 18036
+        },
+        {
+          "name": "master-normal",
+          "bytes": 73805
+        },
+        {
+          "name": "master-orm",
+          "bytes": 58525
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/master-2.glb": {
+    "current": {
+      "bytes": 243664,
+      "materials": [
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "FactionSilk",
+          "OPAQUE"
+        ],
+        [
+          "WovenMantle",
+          "OPAQUE"
+        ],
+        [
+          "Painted porcelain.001",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "AntiqueGold",
+              "triangles": 1432
+            },
+            {
+              "material": "FactionSilk",
+              "triangles": 381
+            },
+            {
+              "material": "WovenMantle",
+              "triangles": 338
+            },
+            {
+              "material": "Painted porcelain.001",
+              "triangles": 1647
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 619
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "master-base-512",
+          "bytes": 18036
+        },
+        {
+          "name": "master-normal",
+          "bytes": 73805
+        },
+        {
+          "name": "master-orm",
+          "bytes": 58525
+        }
+      ]
+    },
+    "baseline": {
+      "bytes": 245924,
+      "materials": [
+        [
+          "AntiqueGold",
+          "OPAQUE"
+        ],
+        [
+          "FactionSilk",
+          "OPAQUE"
+        ],
+        [
+          "Celadon",
+          "OPAQUE"
+        ],
+        [
+          "WovenMantle",
+          "OPAQUE"
+        ],
+        [
+          "Painted porcelain.001",
+          "OPAQUE"
+        ],
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "Appearance",
+          "primitives": [
+            {
+              "material": "AntiqueGold",
+              "triangles": 1432
+            },
+            {
+              "material": "FactionSilk",
+              "triangles": 381
+            },
+            {
+              "material": "Celadon",
+              "triangles": 64
+            },
+            {
+              "material": "WovenMantle",
+              "triangles": 338
+            },
+            {
+              "material": "Painted porcelain.001",
+              "triangles": 1583
+            }
+          ]
+        },
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 619
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "master-base-512",
+          "bytes": 18036
+        },
+        {
+          "name": "master-normal",
+          "bytes": 73805
+        },
+        {
+          "name": "master-orm",
+          "bytes": 58525
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/wanderer-0.glb": {
+    "current": {
+      "bytes": 508960,
+      "materials": [
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ],
+        [
+          "Hemp",
+          "OPAQUE"
+        ],
+        [
+          "PilgrimClasp",
+          "OPAQUE"
+        ],
+        [
+          "EnamelPalette",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 494
+            }
+          ]
+        },
+        {
+          "name": "Wayfarer",
+          "primitives": [
+            {
+              "material": "Hemp",
+              "triangles": 9911
+            },
+            {
+              "material": "PilgrimClasp",
+              "triangles": 336
+            },
+            {
+              "material": "EnamelPalette",
+              "triangles": 30752
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "Hemp",
+          "bytes": 91233
+        },
+        {
+          "name": "SurfaceResponse",
+          "bytes": 265
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/wanderer-1.glb": {
+    "current": {
+      "bytes": 294000,
+      "materials": [
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ],
+        [
+          "Hemp",
+          "OPAQUE"
+        ],
+        [
+          "PilgrimClasp",
+          "OPAQUE"
+        ],
+        [
+          "HempBrocade",
+          "OPAQUE"
+        ],
+        [
+          "EnamelPalette",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 494
+            }
+          ]
+        },
+        {
+          "name": "Wayfarer",
+          "primitives": [
+            {
+              "material": "Hemp",
+              "triangles": 802
+            },
+            {
+              "material": "PilgrimClasp",
+              "triangles": 63
+            },
+            {
+              "material": "HempBrocade",
+              "triangles": 253
+            },
+            {
+              "material": "EnamelPalette",
+              "triangles": 5381
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "Hemp",
+          "bytes": 91233
+        },
+        {
+          "name": "wanderer-normal",
+          "bytes": 29095
+        },
+        {
+          "name": "wanderer-orm",
+          "bytes": 44922
+        },
+        {
+          "name": "SurfaceResponse",
+          "bytes": 265
+        }
+      ]
+    }
+  },
+  "public/models/cultivation/lod/wanderer-2.glb": {
+    "current": {
+      "bytes": 234980,
+      "materials": [
+        [
+          "ShadowHull",
+          "OPAQUE"
+        ],
+        [
+          "Hemp",
+          "OPAQUE"
+        ],
+        [
+          "PilgrimClasp",
+          "OPAQUE"
+        ],
+        [
+          "HempBrocade",
+          "OPAQUE"
+        ],
+        [
+          "EnamelPalette",
+          "OPAQUE"
+        ]
+      ],
+      "nodes": [
+        {
+          "name": "ShadowProxy",
+          "primitives": [
+            {
+              "material": "ShadowHull",
+              "triangles": 494
+            }
+          ]
+        },
+        {
+          "name": "Wayfarer",
+          "primitives": [
+            {
+              "material": "Hemp",
+              "triangles": 370
+            },
+            {
+              "material": "PilgrimClasp",
+              "triangles": 23
+            },
+            {
+              "material": "HempBrocade",
+              "triangles": 100
+            },
+            {
+              "material": "EnamelPalette",
+              "triangles": 1856
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "name": "Hemp",
+          "bytes": 91233
+        },
+        {
+          "name": "wanderer-normal",
+          "bytes": 29095
+        },
+        {
+          "name": "wanderer-orm",
+          "bytes": 44922
+        },
+        {
+          "name": "SurfaceResponse",
+          "bytes": 265
+        }
+      ]
+    }
+  }
+}

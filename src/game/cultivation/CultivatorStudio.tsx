@@ -42,9 +42,12 @@ export function CultivatorStudio({idle,children}:{idle:boolean;children:ReactNod
   useLayoutEffect(()=>{if(!idle)resources.animations.forEach(fn=>fn(0))},[idle,resources])
   return <Studio.Provider value={resources}><Idle.Provider value={idle}>{children}</Idle.Provider></Studio.Provider>
 }
-function Scholar({kind,faction,leading,children}:{kind:'advisor'|'master';faction:Piece['faction'];leading:boolean;children:ReactNode}){
+const sculpted={GENERAL:'master',ADVISOR:'advisor',SOLDIER:'wanderer'} as const
+function Scholar({kind,faction,leading,children}:{kind:typeof sculpted[keyof typeof sculpted];faction:Piece['faction'];leading:boolean;children:ReactNode}){
   const scene=useAsset(kind),idle=useContext(Idle)
-  return scene?<group position={[0,.085,0]}><AssetModel scene={scene} faction={faction} advisor={kind==='advisor'} leading={leading} idle={idle}/></group>:children
+  const posture=useRef<Group>(null)
+  useFrame(()=>{if(posture.current && kind==='wanderer')posture.current.rotation.z=idle?.011*Math.sin(performance.now()*.0016):0})
+  return scene?<group ref={posture} position={[0,.085,0]}><AssetModel scene={scene} faction={faction} advisor={kind==='advisor'} leading={leading} idle={idle}/></group>:children
 }
 export function Cultivator({piece,portrait=false,leading=false}:{piece:Appearance;portrait?:boolean;leading?:boolean}){
   const resources=useContext(Studio)!
@@ -60,13 +63,14 @@ export function Cultivator({piece,portrait=false,leading=false}:{piece:Appearanc
     resources.animations.add(animate)
     return ()=>{resources.animations.delete(animate)}
   },[piece.type,resources])
+  const kind=piece.type==='GENERAL' || piece.type==='ADVISOR' || piece.type==='SOLDIER'?sculpted[piece.type]:null
   const hover=piece.type==='HORSE'
   const figure=<><group ref={hover?moving:undefined}><mesh geometry={model.body} material={resources.finish} castShadow/></group>
     {model.ornament && <group ref={moving}><mesh geometry={model.ornament} material={resources.finish}/></group>}</>
   return <group dispose={null}>
     {model.base && <mesh geometry={model.base} material={resources.finish} castShadow/>}
     <group rotation={[0,portrait?.10:piece.faction==='red'?Math.PI+.22:.22,0]}>
-      {piece.type==='GENERAL' || piece.type==='ADVISOR'?<Scholar kind={piece.type==='GENERAL'?'master':'advisor'} faction={piece.faction} leading={leading}>{figure}</Scholar>:figure}
+      {kind?<Scholar kind={kind} faction={piece.faction} leading={leading}>{figure}</Scholar>:figure}
     </group>
     <mesh position={[0,.099,.276]} rotation={[-Math.PI*.39,0,0]} geometry={resources.plaque} material={model.inscription}/>
   </group>

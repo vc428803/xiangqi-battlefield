@@ -1,4 +1,5 @@
 import {BufferGeometry,Material,Mesh,MeshStandardMaterial,Texture,type Object3D} from 'three'
+import {factionMaterial} from './dyes'
 import {shadowLayer} from './lod'
 import type {Faction} from '../pieces'
 
@@ -82,11 +83,12 @@ export function instantiate(source:Object3D,faction?:Faction){
     node.castShadow=!proxy || hull;node.receiveShadow=!hull
     if(hull){node.layers.set(shadowLayer);node.raycast=()=>{};return}
     if(!faction){node.raycast=()=>{};return}
-    function tint(m:Material){
-      if(!(m instanceof MeshStandardMaterial) || !['FactionSilk','WovenMantle','ScholarSilk','ScholarBrocade','SealLight'].includes(m.name))return m
+    const tint=(m:Material)=>{
+      if(!(m instanceof MeshStandardMaterial))return m
+      if(m.name!=='SealLight')return factionMaterial(m,faction)
       let variant=variants.get(m)
       if(!variant){
-        variant=m.clone();if(m.name!=='SealLight')variant.color.set(faction==='red'?'#943b37':'#344653')
+        variant=m.clone()
         variants.set(m,variant)
       }
       return variant
