@@ -4,6 +4,8 @@ import { factionNames,labels } from '../pieces'
 import { ORDER_LIMIT,planner } from './round'
 import { attackError } from './combat'
 import { stats,damage,maxHP } from './unitStats'
+import { SkillPanel } from './SkillPanel'
+import { skills } from './skills'
 import { destinations } from './movement'
 import type { Position } from '../board'
 
@@ -25,6 +27,8 @@ export function CommandPanel({gallery}:{gallery:boolean}) {
     return p ? factionNames[p.faction]+labels[p.type][p.faction] : id
   }
   const canPlan=f && selected?.faction===f && (own.length<ORDER_LIMIT || own.some(o=>o.pieceId===selected.id))
+  const remaining=selected?Math.max(0,(m.nextAvailableRound[selected.id]??0)-m.roundNumber):0
+  const skillName=(id:string)=>skills[m.pieces.find(p=>p.id===id)!.type].name
   return <aside className="command-panel" aria-label="作戰指令">
     <strong>第 {m.roundNumber} 回合 · {f ? factionNames[f]+'部署' : m.phase==='RESOLVING'?'同步結算中':'結算完成'}</strong>
     <div>存活 · 紅 {m.pieces.filter(p=>p.alive && p.faction==='red').length} ／ 黑 {m.pieces.filter(p=>p.alive && p.faction==='black').length}</div>
@@ -33,7 +37,10 @@ export function CommandPanel({gallery}:{gallery:boolean}) {
     {f ? <>
       <p>剩餘 {ORDER_LIMIT-own.length} 道指令</p>
       {canPlan && selected && <div><button aria-pressed={s.mode==='MOVE'} onClick={()=>s.setMode('MOVE')}>移動</button>
-        <button aria-pressed={s.mode==='ATTACK'} onClick={()=>s.setMode('ATTACK')}>攻擊</button></div>}
+        <button aria-pressed={s.mode==='ATTACK'} onClick={()=>s.setMode('ATTACK')}>攻擊</button>
+        <button disabled={remaining>0} aria-pressed={s.mode==='SKILL'} onClick={()=>s.setMode('SKILL')}>{skillName(selected.id)} · {remaining?'冷卻 '+remaining:'可用'}</button></div>}
+      {canPlan && selected && s.mode==='SKILL' && remaining===0 && <SkillPanel key={selected.id} p={selected}/>}
+      {selected && !canPlan && <small>{skillName(selected.id)} · {remaining?'冷卻 '+remaining:'可用'}</small>}
       {canPlan && selected && s.mode==='ATTACK' && <label>攻擊目標 <select value="" onChange={e=>s.strike(selected.id,e.target.value)}>
         <option value="">點選敵軍</option>{m.pieces.filter(p=>!attackError(m.pieces,selected,p)).map(p=><option key={p.id} value={p.id}>{name(p.id)} {coord(p.position)} · 預估 {damage(selected,p)}</option>)}
       </select><small> 目標移動可能落空</small></label>}
@@ -41,11 +48,11 @@ export function CommandPanel({gallery}:{gallery:boolean}) {
         const target=destinations(m.pieces,selected).find(p=>coord(p)===e.target.value)
         if(target) s.plan(selected.id,target)
       }}><option value="">選擇交叉點</option>{destinations(m.pieces,selected).map(p=><option key={coord(p)}>{coord(p)}</option>)}</select></label>}
-      {own.map(o=><div key={o.id}>{name(o.pieceId)} {o.type==='MOVE'?'移動':'攻擊 '+name(o.targetId)} {coord(o.from)} → {coord(o.to)} {o.type==='ATTACK' && '預估 '+damage(m.pieces.find(p=>p.id===o.pieceId)!,m.pieces.find(p=>p.id===o.targetId)!)} <button onClick={()=>s.revoke(o.id)}>取消</button></div>)}
+      {own.map(o=><div key={o.id}>{name(o.pieceId)} {o.type==='MOVE'?'移動':o.type==='ATTACK'?'攻擊 '+name(o.targetId):skillName(o.pieceId)+(o.targetId?' → '+name(o.targetId):'')} {coord(o.from)} → {coord(o.to)} {o.type==='ATTACK' && '預估 '+damage(m.pieces.find(p=>p.id===o.pieceId)!,m.pieces.find(p=>p.id===o.targetId)!)} <button onClick={()=>s.revoke(o.id)}>取消</button></div>)}
       <button onClick={()=>s.commitOrders(f)}>提交{factionNames[f]}指令</button>
     </> : <>
       {m.resolutionResults.length===0 && <p>雙方待命</p>}
-      {m.resolutionResults.map(({order:o,error,damage:hit})=><div key={o.id}>{name(o.pieceId)} {coord(o.from)} → {coord(o.to)} · {o.type==='ATTACK'?name(o.targetId)+' · '+(error??'傷害 '+hit):(error??'移動成功')}</div>)}
+      {m.resolutionResults.map(({order:o,error,damage:hit,hits,affected,moved})=><div key={o.id}>{name(o.pieceId)} {coord(o.from)} → {coord(o.to)} · {o.type==='ATTACK'?name(o.targetId)+' · '+(error??'傷害 '+hit):o.type==='SKILL'?skillName(o.pieceId)+' · '+(error?(moved?'移動成功，':'')+error:(hits?(hits.map(h=>name(h.targetId)+' −'+h.damage).join('、') || '範圍內無敵軍'):(affected?.length??0)+' 名受益')):(error??'移動成功')}</div>)}
       {m.phase==='ROUND_COMPLETE' && <button onClick={s.advance}>下一回合</button>}
     </>}
     <button disabled={m.phase==='RESOLVING'} onClick={()=>{if(window.confirm('重新開始對局並清除目前指令？')) s.restart()}}>重新開局</button>

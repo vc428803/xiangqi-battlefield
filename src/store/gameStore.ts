@@ -1,15 +1,19 @@
 import { create } from 'zustand'
-import { freshMatch,deploy,deployAttack,cancel,submit,finish,nextRound,type Match } from '../game/commands/round'
+import { freshMatch,deploy,deployAttack,deploySkill,cancel,submit,finish,nextRound,type Match } from '../game/commands/round'
 import type { Position } from '../game/board'
 import type { Faction } from '../game/pieces'
 
 export const MOVE_MS=700
 export const ANIMATION_MS=2100
 
+import type { SkillSpec } from '../game/commands/skills'
+
+type Mode='MOVE'|'ATTACK'|'SKILL'
 interface GameState {
   match:Match
-  mode:'MOVE'|'ATTACK'
-  setMode:(mode:'MOVE'|'ATTACK')=>void
+  mode:Mode
+  cast:(id:string,s:SkillSpec,to?:Position)=>void
+  setMode:(mode:Mode)=>void
   strike:(id:string,target:string)=>void
   handoff:boolean
   animationStart:number
@@ -27,6 +31,7 @@ interface GameState {
 
 export const useGameStore = create<GameState>((set) => ({
   match:freshMatch(),handoff:false,animationStart:0,mode:'MOVE',setMode:mode=>set({mode}),
+  cast:(id,spec,to)=>set(s=>s.handoff?s:{match:deploySkill(s.match,id,spec,to)}),
   strike:(id,target)=>set(s=>s.handoff?s:{match:deployAttack(s.match,id,target)}),
   plan:(id,to)=>set(s=>s.handoff?s:{match:deploy(s.match,id,to)}),
   revoke:id=>set(s=>s.handoff?s:{match:cancel(s.match,id)}),

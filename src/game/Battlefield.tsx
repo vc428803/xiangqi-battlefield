@@ -15,7 +15,7 @@ import { MOVE_MS,useGameStore } from '../store/gameStore'
 
 function Unit({piece, classic}: {piece: CombatUnit; classic: boolean}) {
   const selected = useGameStore(s => s.selectedUnitId === piece.id)
-  const move=useGameStore(s=>s.match.phase==='RESOLVING' ? s.match.resolutionResults.find(r=>!r.error && r.order.type==='MOVE' && r.order.pieceId===piece.id)?.order : undefined)
+  const move=useGameStore(s=>s.match.phase==='RESOLVING' ? s.match.resolutionResults.find(r=>r.moved && r.order.pieceId===piece.id)?.order : undefined)
   const ref=useRef<Group>(null)
   const end=toWorld(piece.position), start=move ? toWorld(move.from) : end
   useFrame(()=>{
@@ -57,7 +57,7 @@ function Camera({reset,valleyMap}: {reset: number; valleyMap:boolean}) {
 
 export function Battlefield({debug,reset,classic,valleyMap}: {debug: boolean; reset: number; classic: boolean; valleyMap:boolean}) {
   const m=useGameStore(s=>s.match)
-  const pieces=m.pieces.filter(p=>p.alive || (m.phase==='RESOLVING' && m.resolutionResults.some(r=>r.damage && r.order.type==='ATTACK' && r.order.targetId===p.id)))
+  const pieces=m.pieces.filter(p=>p.alive || (m.phase==='RESOLVING' && m.resolutionResults.some(r=>r.hits?.some(h=>h.targetId===p.id && h.damage>0))))
   return <>
     {valleyMap && <fog attach="fog" args={['#333d39',52,98]}/>}
     <hemisphereLight args={['#fff2db','#9baf93',1.45]}/>

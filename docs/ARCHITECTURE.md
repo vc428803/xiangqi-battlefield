@@ -1,5 +1,9 @@
 # 戰場架構
 
+Phase 05.3 的 `commands/skills.ts` 集中技能參數、目標類型與部署／結算驗證，`skillResolution.ts` 以技能 ID 對應處理器。round.ts 將 MOVE 與衝鋒納入同一次目的地碰撞判定。combat.ts 先收集支援效果，再以同一份移動後快照計算每次命中。各效果集合僅存在於本次呼叫。Match 以棋子 ID 保存下次可用回合，Result 分別保存移動結果、受益者及逐目標傷害。
+
+SkillPanel 以同一套規則預覽技能。SkillEffects 與 CombatEffects 讀取結果播放動畫。開發入口 `fixtures/skills.html` 載入獨立測試盤。正式入口沒有測試盤控制項。
+
 Phase 05.2 的 unitStats.ts 統一提供最大 HP、攻防與傷害公式。對局單位保存現有 HP 和存活旗標。round.ts 處理 MOVE／ATTACK 的共用指令額度、快照驗證與移動；combat.ts 只讀移動後快照，重新驗證敵軍 ID 並彙總傷害，再建立陣亡狀態。CombatEffects 與 CombatLabel 依預算好的結果呈現移動後攻擊、血條與消失效果。fixtures/combat.html 是獨立 Vite 驗收入口，正式入口與重新開局維持 32 枚滿血單位。
 
 commands/movement.ts 集中定義七兵種策略、共用阻擋與目的地驗證。commands/round.ts 定義純資料 Match、MoveOrder 與純狀態轉換。部署只更新 orders，因此 pieces 就是回合起始快照；resolveRound 先驗證全體指令，再判重疊目的地，最後一次產生新棋盤。這兩個模組不依賴渲染器。

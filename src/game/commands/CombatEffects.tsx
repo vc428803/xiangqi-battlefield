@@ -1,3 +1,4 @@
+import { SkillEffects } from './SkillEffects'
 import { CombatLabel } from './CombatLabel'
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
@@ -12,10 +13,10 @@ export function CombatEffects({piece,children}:{piece:Unit;children:ReactNode}) 
   const prior=useRef<Group>(null), current=useRef<Group>(null)
   const m=useGameStore(s=>s.match)
   const resolving=m.phase==='RESOLVING'
-  const hits=resolving ? m.resolutionResults.filter(r=>r.order.type==='ATTACK' && r.order.targetId===piece.id && r.damage):[]
+  const hits=resolving ? m.resolutionResults.flatMap(r=>r.hits??[]).filter(h=>h.targetId===piece.id):[]
   const amount=hits.reduce((n,r)=>n+(r.damage??0),0)
   const attack=resolving && m.resolutionResults.find(r=>r.damage && r.order.pieceId===piece.id)?.order
-  const target=attack && attack.type==='ATTACK' && m.pieces.find(p=>p.id===attack.targetId)
+  const target=attack && attack.type!=='MOVE' && m.pieces.find(p=>p.id===attack.targetId)
   const cannon=piece.type==='CANNON'
   const [x,,z]=toWorld(piece.position)
   const [tx,,tz]=target?toWorld(target.position):[x,0,z]
@@ -41,6 +42,7 @@ export function CombatEffects({piece,children}:{piece:Unit;children:ReactNode}) 
     }
   })
   return <>
+    {resolving && <SkillEffects piece={piece}/>}
     <group ref={body}>{children}
       <group position={[0,.9,0]} ref={current}><CombatLabel ratio={piece.hp/maxHP(piece)}/></group>
       {amount>0 && <group position={[0,.9,0]} ref={prior}><CombatLabel ratio={(hits[0]?.previousHP??piece.hp)/maxHP(piece)}/></group>}

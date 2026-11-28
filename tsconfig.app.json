@@ -22,6 +22,6 @@
     "noUncheckedIndexedAccess": true,
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", "fixtures/combat.ts"]
+  "include": ["src", "fixtures/*.ts"]
 }
 
