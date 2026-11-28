@@ -13,6 +13,8 @@ import { Terrain } from './terrain/Terrain'
 import { valley } from './terrain/map'
 import { MOVE_MS,useGameStore } from '../store/gameStore'
 
+import {TerrainOverlay} from './terrain/TerrainOverlay'
+
 function Unit({piece, classic}: {piece: CombatUnit; classic: boolean}) {
   const selected = useGameStore(s => s.selectedUnitId === piece.id)
   const move=useGameStore(s=>s.match.phase==='RESOLVING' ? s.match.resolutionResults.find(r=>r.moved && r.order.pieceId===piece.id)?.order : undefined)
@@ -55,7 +57,7 @@ function Camera({reset,valleyMap}: {reset: number; valleyMap:boolean}) {
     minDistance={5} maxDistance={distance*2} maxPolarAngle={1.32}/>
 }
 
-export function Battlefield({debug,reset,classic,valleyMap}: {debug: boolean; reset: number; classic: boolean; valleyMap:boolean}) {
+export function Battlefield({debug,reset,classic,valleyMap,terrainInfo}: {terrainInfo:boolean;debug: boolean; reset: number; classic: boolean; valleyMap:boolean}) {
   const m=useGameStore(s=>s.match)
   const pieces=m.pieces.filter(p=>p.alive || (m.phase==='RESOLVING' && m.resolutionResults.some(r=>r.hits?.some(h=>h.targetId===p.id && h.damage>0))))
   return <>
@@ -68,6 +70,7 @@ export function Battlefield({debug,reset,classic,valleyMap}: {debug: boolean; re
       {valleyMap ? <Terrain debug={debug}/> : <Surface debug={debug}/>}
     </group>
     {pieces.map(piece => <Unit key={piece.id} piece={piece} classic={classic}/>)}
+    <TerrainOverlay visible={terrainInfo}/>
     <OrderMarkers/>
     <Camera reset={reset} valleyMap={valleyMap}/>
   </>

@@ -1,5 +1,9 @@
 # 戰場架構
 
+Phase 05.4 的 `terrain/strategy.ts` 定義主要地形、雙橋、河界與馬腿折線。裝飾地圖與 TerrainOverlay 取用同一份橋位。區域色塊與橋頭框合併成一張透明紋理，旗幟僅讀取已結算的控制權。切換視覺模式只更換底圖。
+
+movementError 同時服務部署、目的地與衝鋒。hitList 由移動後各單位位置取用地形攻防，套用技能後逐目標計傷。preview.ts 使用規則引擎預演己方已知指令，先濾除另一方指令。scoreObjectives 在 combat 回傳最終存活盤面後更新 Match.strategy，包含累積分、最近一輪得分、橋位控制、變更紀錄與已計分回合。動畫迴圈只讀資料。
+
 Phase 05.3 的 `commands/skills.ts` 集中技能參數、目標類型與部署／結算驗證，`skillResolution.ts` 以技能 ID 對應處理器。round.ts 將 MOVE 與衝鋒納入同一次目的地碰撞判定。combat.ts 先收集支援效果，再以同一份移動後快照計算每次命中。各效果集合僅存在於本次呼叫。Match 以棋子 ID 保存下次可用回合，Result 分別保存移動結果、受益者及逐目標傷害。
 
 SkillPanel 以同一套規則預覽技能。SkillEffects 與 CombatEffects 讀取結果播放動畫。開發入口 `fixtures/skills.html` 載入獨立測試盤。正式入口沒有測試盤控制項。

@@ -6,6 +6,8 @@ import { balance,skillError,type SkillSpec } from './skills'
 import { enlist,type Unit } from './unitStats'
 import { attackError,combat } from './combat'
 
+import {initialStrategy,scoreObjectives} from '../terrain/objectives'
+
 export const ORDER_LIMIT=3
 export type Phase='RED_PLANNING'|'BLACK_PLANNING'|'RESOLVING'|'ROUND_COMPLETE'
 interface BaseOrder {
@@ -19,11 +21,12 @@ export interface Hit {targetId:string; damage:number; previousHP:number}
 export interface Result { order:Order; error:string|null; moved?:boolean; affected?:string[]; hits?:Hit[]; previousHP?:number; damage?:number }
 export interface Match {
   phase:Phase; roundNumber:number; pieces:readonly Unit[]; orders:Order[]
+  strategy:ReturnType<typeof initialStrategy>
   nextAvailableRound:Record<string,number>
   submittedFactions:Faction[]; resolutionResults:Result[]
 }
 export const freshMatch=():Match=>({phase:'RED_PLANNING',roundNumber:1,pieces:initialPieces.map(enlist),
-  nextAvailableRound:{},orders:[],submittedFactions:[],resolutionResults:[]})
+  strategy:initialStrategy(),nextAvailableRound:{},orders:[],submittedFactions:[],resolutionResults:[]})
 export const planner=(m:Match):Faction|null=>m.phase==='RED_PLANNING'?'red':m.phase==='BLACK_PLANNING'?'black':null
 
 function validate(m:Match,o:Order) {
@@ -79,7 +82,8 @@ export function resolveRound(m:Match):Match {
     if(move) move.moved=true
     return move ? {...p,position:move.order.to} : p
   })
-  return {...m,phase:'RESOLVING',nextAvailableRound,...combat(pieces,results)}
+  const outcome=combat(pieces,results)
+  return {...m,phase:'RESOLVING',nextAvailableRound,...outcome,strategy:scoreObjectives(m.strategy,outcome.pieces,m.roundNumber)}
 }
 export function submit(m:Match,faction:Faction):Match {
   if(planner(m)!==faction || m.submittedFactions.includes(faction)) return m
@@ -88,4 +92,4 @@ export function submit(m:Match,faction:Faction):Match {
 }
 export const finish=(m:Match):Match=>m.phase==='RESOLVING'?{...m,phase:'ROUND_COMPLETE'}:m
 export const nextRound=(m:Match):Match=>m.phase==='ROUND_COMPLETE'
-  ? {...freshMatch(),pieces:m.pieces,nextAvailableRound:m.nextAvailableRound,roundNumber:m.roundNumber+1}:m
+  ? {...freshMatch(),pieces:m.pieces,strategy:m.strategy,nextAvailableRound:m.nextAvailableRound,roundNumber:m.roundNumber+1}:m

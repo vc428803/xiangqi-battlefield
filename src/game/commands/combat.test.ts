@@ -8,7 +8,7 @@ function unit(id:string,type:PieceType,column:number,row:number,faction:Faction=
   return enlist({id,type,faction,position:{column,row}})
 }
 const board=(...pieces:Unit[])=>({...freshMatch(),pieces})
-const a=unit('a','CHARIOT',0,0), b=unit('b','CHARIOT',0,3,'black')
+const a=unit('a','CHARIOT',0,0), b=unit('b','CHARIOT',0,4,'black')
 const end=(m:ReturnType<typeof freshMatch>)=>submit(m,'black')
 it('uses identical faction stats for all seven types',()=>{
   expect(Object.values(stats).map(s=>[s.hp,s.attack,s.defense])).toEqual([
@@ -38,7 +38,7 @@ it('blocks elephant eyes, horse legs and chariot lines; counts exactly one live 
   expect(attackError([gun,b,{...screen,alive:false}],gun,b)).toBeTruthy()
 })
 it('aggregates focus fire and allows mutual kills on the same snapshot',()=>{
-  const flank=unit('f','CHARIOT',4,3)
+  const flank=unit('f','CHARIOT',4,4)
   const m=board({...a,hp:20},{...b,hp:45},flank)
   const snapshot=structuredClone(m)
   const red=deployAttack(deployAttack(m,'a','b'),'f','b')
@@ -55,8 +55,8 @@ it('aggregates focus fire and allows mutual kills on the same snapshot',()=>{
 })
 it('revalidates by ID, including target escape, continued range and newly blocked path',()=>{
   const red=submit(deployAttack(board(a,b),'a','b'),'red')
-  expect(end(deploy(red,'b',{column:2,row:3})).pieces[1]?.hp).toBe(140)
-  expect(end(deploy(red,'b',{column:0,row:5})).pieces[1]?.hp).toBe(115)
+  expect(end(deploy(red,'b',{column:2,row:4})).pieces[1]?.hp).toBe(140)
+  expect(end(deploy(red,'b',{column:0,row:1})).pieces[1]?.hp).toBe(115)
   const m=submit(deployAttack(board(a,b,unit('q','CHARIOT',1,2,'black')),'a','b'),'red')
   const blocked=end(deploy(m,'q',{column:0,row:2}))
   expect(blocked.resolutionResults.find(r=>r.order.type==='ATTACK')?.error).toBeTruthy()

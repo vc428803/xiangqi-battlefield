@@ -3,11 +3,14 @@ import { ANIMATION_MS,useGameStore } from '../../store/gameStore'
 import { factionNames,labels } from '../pieces'
 import { ORDER_LIMIT,planner } from './round'
 import { attackError } from './combat'
-import { stats,damage,maxHP } from './unitStats'
+import { stats,maxHP } from './unitStats'
 import { SkillPanel } from './SkillPanel'
-import { skills } from './skills'
-import { destinations } from './movement'
+import { balance,skills } from './skills'
+import {MovePicker} from './MovePicker'
 import type { Position } from '../board'
+
+import {bonusAt} from '../terrain/strategy'
+import {previewOrder,projectedSupport} from './preview'
 
 const coord=(p:Position)=>`(${p.column}, ${p.row})`
 export function CommandPanel({gallery}:{gallery:boolean}) {
@@ -27,12 +30,18 @@ export function CommandPanel({gallery}:{gallery:boolean}) {
     return p ? factionNames[p.faction]+labels[p.type][p.faction] : id
   }
   const canPlan=f && selected?.faction===f && (own.length<ORDER_LIMIT || own.some(o=>o.pieceId===selected.id))
+  const tile=selected && bonusAt(selected.position)
+  const effects=selected && f===selected.faction?projectedSupport(m,f).filter(r=>r.affected?.includes(selected.id)).map(r=>r.order):[]
+  const skillAtk=effects.some(o=>o.type==='SKILL' && o.skillId==='COMMAND_AURA')?balance.attackBonus:0
+  const skillDef=effects.some(o=>o.type==='SKILL' && o.skillId==='DEFENSIVE_FORMATION')?balance.defenseBonus:0
+  const estimate=(id:string,target:string)=>previewOrder(m,m.pieces.find(p=>p.id===id)!,target)?.damage??'—'
   const remaining=selected?Math.max(0,(m.nextAvailableRound[selected.id]??0)-m.roundNumber):0
   const skillName=(id:string)=>skills[m.pieces.find(p=>p.id===id)!.type].name
   return <aside className="command-panel" aria-label="作戰指令">
     <strong>第 {m.roundNumber} 回合 · {f ? factionNames[f]+'部署' : m.phase==='RESOLVING'?'同步結算中':'結算完成'}</strong>
     <div>存活 · 紅 {m.pieces.filter(p=>p.alive && p.faction==='red').length} ／ 黑 {m.pieces.filter(p=>p.alive && p.faction==='black').length}</div>
     {selected && <div>HP {selected.hp}/{maxHP(selected)} · ATK {stats[selected.type].attack} · DEF {stats[selected.type].defense}</div>}
+    {selected && tile && <div>{tile.name} · 地形 ATK +{tile.attack} ／ DEF +{tile.defense}<br/>己方預定技能 ATK +{skillAtk} ／ DEF +{skillDef}<br/>預估有效 ATK {stats[selected.type].attack+tile.attack+skillAtk} ／ DEF {stats[selected.type].defense+tile.defense+skillDef}</div>}
     {m.pieces.some(p=>!p.alive) && <details><summary>陣亡紀錄</summary>{m.pieces.filter(p=>!p.alive).map(p=><div key={p.id}>{name(p.id)} {coord(p.position)}</div>)}</details>}
     {f ? <>
       <p>剩餘 {ORDER_LIMIT-own.length} 道指令</p>
@@ -42,13 +51,10 @@ export function CommandPanel({gallery}:{gallery:boolean}) {
       {canPlan && selected && s.mode==='SKILL' && remaining===0 && <SkillPanel key={selected.id} p={selected}/>}
       {selected && !canPlan && <small>{skillName(selected.id)} · {remaining?'冷卻 '+remaining:'可用'}</small>}
       {canPlan && selected && s.mode==='ATTACK' && <label>攻擊目標 <select value="" onChange={e=>s.strike(selected.id,e.target.value)}>
-        <option value="">點選敵軍</option>{m.pieces.filter(p=>!attackError(m.pieces,selected,p)).map(p=><option key={p.id} value={p.id}>{name(p.id)} {coord(p.position)} · 預估 {damage(selected,p)}</option>)}
-      </select><small> 目標移動可能落空</small></label>}
-      {canPlan && selected && s.mode==='MOVE' && <label>目的地 <select value="" onChange={e=>{
-        const target=destinations(m.pieces,selected).find(p=>coord(p)===e.target.value)
-        if(target) s.plan(selected.id,target)
-      }}><option value="">選擇交叉點</option>{destinations(m.pieces,selected).map(p=><option key={coord(p)}>{coord(p)}</option>)}</select></label>}
-      {own.map(o=><div key={o.id}>{name(o.pieceId)} {o.type==='MOVE'?'移動':o.type==='ATTACK'?'攻擊 '+name(o.targetId):skillName(o.pieceId)+(o.targetId?' → '+name(o.targetId):'')} {coord(o.from)} → {coord(o.to)} {o.type==='ATTACK' && '預估 '+damage(m.pieces.find(p=>p.id===o.pieceId)!,m.pieces.find(p=>p.id===o.targetId)!)} <button onClick={()=>s.revoke(o.id)}>取消</button></div>)}
+        <option value="">點選敵軍</option>{m.pieces.filter(p=>!attackError(m.pieces,selected,p)).map(p=><option key={p.id} value={p.id}>{name(p.id)} {coord(p.position)} · 預估 {estimate(selected.id,p.id)}</option>)}
+      </select><small> 含己方已部署效果，敵方指令與同步移動可能改變結果</small></label>}
+      {canPlan && selected && s.mode==='MOVE' && <MovePicker key={selected.id} piece={selected}/>}
+      {own.map(o=><div key={o.id}>{name(o.pieceId)} {o.type==='MOVE'?'移動':o.type==='ATTACK'?'攻擊 '+name(o.targetId):skillName(o.pieceId)+(o.targetId?' → '+name(o.targetId):'')} {coord(o.from)} → {coord(o.to)} {o.type==='ATTACK' && '預估 '+estimate(o.pieceId,o.targetId)} <button onClick={()=>s.revoke(o.id)}>取消</button></div>)}
       <button onClick={()=>s.commitOrders(f)}>提交{factionNames[f]}指令</button>
     </> : <>
       {m.resolutionResults.length===0 && <p>雙方待命</p>}

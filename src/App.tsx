@@ -9,7 +9,10 @@ import { factionNames, labels } from './game/pieces'
 import { CommandPanel } from './game/commands/CommandPanel'
 import { useGameStore } from './store/gameStore'
 
+import {ObjectivePanel} from './game/terrain/ObjectivePanel'
+
 export default function App() {
+  const [terrainInfo,setTerrainInfo]=useState(true)
   const [debug,setDebug] = useState(false)
   const [reset,setReset] = useState(0)
   const [gallery,setGallery] = useState(false)
@@ -39,9 +42,11 @@ export default function App() {
           ? `${factionNames[piece.faction]} · ${labels[piece.type][piece.faction]}（${piece.position.column}, ${piece.position.row}）`
           : '點擊棋子以選取'}</div>
         <button onClick={() => setReset(v => v+1)}>恢復鏡頭</button>
+        <button aria-pressed={terrainInfo} onClick={()=>setTerrainInfo(v=>!v)}>地形提示 {terrainInfo?'開':'關'}</button>
         <button aria-pressed={debug} onClick={() => setDebug(v => !v)}>座標 {debug ? '開' : '關'}</button></>}
       </div>
     </header>
+    {!gallery && !handoff && <ObjectivePanel inspect={terrainInfo}/>}
     <CommandPanel gallery={gallery}/>
     <section className="viewport" inert={handoff} aria-label="3D 象棋戰場">
       <Canvas key={gallery ? 'gallery' : 'board'} camera={{fov:48, position:[1.25,1,1.7]}} shadows="percentage" dpr={[1,2]} onPointerMissed={() => useGameStore.getState().clearSelection()}>
@@ -51,7 +56,7 @@ export default function App() {
           <directionalLight position={[3,12,5]} intensity={2}/>
           <group rotation={[0, faction === 'red' ? Math.PI : 0, 0]}><PieceModel piece={{type,faction}}/></group>
           <OrbitControls makeDefault target={[0,.35,0]} enablePan={false} minDistance={1.1} maxDistance={4}/>
-        </> : <Battlefield debug={debug} reset={reset} classic={classic} valleyMap={valleyMap}/>}
+        </> : <Battlefield terrainInfo={terrainInfo} debug={debug} reset={reset} classic={classic} valleyMap={valleyMap}/>}
         {import.meta.env.DEV && !gallery && !classic && location.search === '?profile' && <RenderSample/>}
       </Canvas>
       <div className="controls-hint">拖曳旋轉 · 滾輪縮放</div>

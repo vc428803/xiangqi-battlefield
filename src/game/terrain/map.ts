@@ -1,3 +1,5 @@
+import {bridgeWorldX,river} from './strategy'
+
 interface TerrainLayout {
   width: number
   depth: number
@@ -11,7 +13,7 @@ interface TerrainLayout {
 
 export const valley: TerrainLayout = {
   width: 12.6, depth: 13.6, channel: .78, waterY: -.16,
-  bridges: [-3, 3], forts: [-5.95, 5.95], seed: 4137,
+  bridges: bridgeWorldX, forts: [-5.95, 5.95], seed: 4137,
   groves: [[-5.4,-4.6],[5.45,-3.5],[-5.35,2.9],[5.35,4.5]],
 } as const
 
@@ -37,7 +39,7 @@ export function valleyProps(map = valley) {
       add('block','#af8251',[x+offset,.19,0],[.04,.05,1.27])
       for (const z of [-.57,0,.57]) add('post','#755236',[x+offset,.04,z],[.07,.42,.07])
     }
-    for(let i=-4;i<=4;i++) add('block',i%2 ? '#b99664':'#c3a579',[x,.025,i*.14],[.53,.07,.132])
+    for(let i=-4;i<=4;i++) add('block',i%2 ? '#b99664':'#c3a579',[x,.025,i*.14],[river.halfWidth*2,.07,.132])
   }
   function fortress(z: number) {
     const cloth = z > 0 ? '#a33a2a' : '#263d4c'
