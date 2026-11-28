@@ -79,3 +79,18 @@ Windows x64、Chromium 158、WebGL 2、1280 × 720、DPR 1、開發模式、正�
 | [gate-new.jpg](../docs/phase071c2/gate-new.jpg) | 6,754 |
 | [gate-old.jpg](../docs/phase071c2/gate-old.jpg) | 6,739 |
 | [orbit-view.jpg](../docs/phase071c2/orbit-view.jpg) | 158,229 |
+
+## Phase 07.1C.2A 重建三檔 LOD
+
+於專案根目錄使用本機 Blender 5.2.2 LTS 執行 `blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_lods.py`。未設定 PATH 時可使用 Blender 執行檔絕對路徑。腳本讀取原版 gate.blend 與 master.blend，另存 master-refined.blend、烘焙圖及六件網頁資產。LOD 0 保留近景幾何。較低層級移除微小裝飾、簡化幾何並將相容材質合併。每件 GLB 自帶共用投影外殼及 meshopt 壓縮資訊。
+
+| 資產 | 可見三角面 | 投影三角面 | GLB bytes | 材質含外殼 | Base Color |
+|---|---:|---:|---:|---:|---:|
+| 掌門 0 | 54,328 | 619 | 610,336 | 8 | 1024² |
+| 掌門 1 | 9,599 | 619 | 327,764 | 6 | 512² |
+| 掌門 2 | 3,798 | 619 | 245,924 | 6 | 512² |
+| 山門 0 | 119,840 | 1,200 | 1,644,228 | 8 | 2048² |
+| 山門 1 | 24,000 | 1,200 | 650,932 | 8 | 1024² |
+| 山門 2 | 10,799 | 1,200 | 394,992 | 8 | 512² |
+
+Base Color 採 sRGB JPEG。LOD 1 與 2 的披肩及屋面另用第二套 UV、256² 切線空間 Normal，以及 256² 線性 ORM PNG（R 為 AO、G 為粗糙度、B 為金屬度）。法線及遮蔽以 Cycles 烘焙，粗糙度與金屬度使用材質參數。重複部件共用材質。每層以 GLB 合約測試核對三角面、投影外殼及貼圖引用，再由瀏覽器同光照比對。開發用 fixtures/lod-review.html 支援 kind=master 或 gate、lod=0 或 1，以及 close 特寫參數。

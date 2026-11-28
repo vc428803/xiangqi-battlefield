@@ -1,4 +1,5 @@
 import {BufferGeometry,Material,Mesh,MeshStandardMaterial,Texture,type Object3D} from 'three'
+import {shadowLayer} from './lod'
 import type {Faction} from '../pieces'
 
 type Snapshot={status:'loading'|'failed'}|{status:'ready';scene:Object3D}
@@ -54,18 +55,35 @@ export function createAssetCache(load:(url:string)=>Promise<Object3D>){
 }
 export const assetCache=createAssetCache(async url=>{
   const {GLTFLoader}=await import('three/examples/jsm/loaders/GLTFLoader.js')
-  return (await new GLTFLoader().loadAsync(url)).scene
+  const loader=new GLTFLoader()
+  if(url.includes('/lod/')){
+    const {MeshoptDecoder}=await import('three/examples/jsm/libs/meshopt_decoder.module.js')
+    loader.setMeshoptDecoder(MeshoptDecoder)
+  }
+  // Identical cache policy for baseline and LOD profiling runs.
+  if(import.meta.env.DEV && new URLSearchParams(location.search).has('cold')){
+    const start=performance.now(),response=await fetch(url,{cache:'no-store'})
+    if(!response.ok)throw Error('Asset request failed: '+response.status)
+    const bytes=await response.arrayBuffer(),downloaded=performance.now()
+    const result=await loader.parseAsync(bytes,'')
+    console.info('Cold GLB',url,JSON.stringify({bytes:bytes.byteLength,transferMs:Math.round(downloaded-start),parseMs:Math.round(performance.now()-downloaded)}))
+    return result.scene
+  }
+  return (await loader.loadAsync(url)).scene
 })
 
 export function instantiate(source:Object3D,faction?:Faction){
   const object=source.clone(true)
+  const proxy=object.getObjectByName('ShadowProxy')
   const variants=new Map<MeshStandardMaterial,MeshStandardMaterial>()
   object.traverse(node=>{
     if(!isMesh(node))return
-    node.castShadow=true;node.receiveShadow=true
+    const hull=node===proxy || node.parent===proxy
+    node.castShadow=!proxy || hull;node.receiveShadow=!hull
+    if(hull){node.layers.set(shadowLayer);node.raycast=()=>{};return}
     if(!faction){node.raycast=()=>{};return}
     function tint(m:Material){
-      if(!(m instanceof MeshStandardMaterial) || m.name!=='FactionSilk')return m
+      if(!(m instanceof MeshStandardMaterial) || !['FactionSilk','WovenMantle'].includes(m.name))return m
       let variant=variants.get(m)
       if(!variant){
         variant=m.clone();variant.color.set(faction==='red'?'#943b37':'#344653')

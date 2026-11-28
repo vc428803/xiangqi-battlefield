@@ -81,7 +81,7 @@ function Camera({reset,valleyMap,realm}: {reset: number; valleyMap:boolean;realm
       camera.lookAt(0,0,0)
     }
   },[camera,distance,reset,realm,size.height,size.width])
-  return <OrbitControls key={reset} autoRotate={realm && import.meta.env.DEV && location.search==='?profile=orbit'} autoRotateSpeed={2.6} target={realm?[0,.35,.85]:[0,0,0]} makeDefault enableDamping={false} enablePan={false}
+  return <OrbitControls key={reset} autoRotate={realm && import.meta.env.DEV && new URLSearchParams(location.search).get('profile')==='orbit'} autoRotateSpeed={2.6} target={realm?[0,.35,.85]:[0,0,0]} makeDefault enableDamping={false} enablePan={false}
     minDistance={5} maxDistance={distance*2} maxPolarAngle={1.32}/>
 }
 

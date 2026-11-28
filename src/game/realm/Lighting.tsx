@@ -1,6 +1,7 @@
 import {useLayoutEffect,useRef} from 'react'
 import {applyProps,useFrame,useThree} from '@react-three/fiber'
 import type {DirectionalLight} from 'three'
+import {shadowLayer} from '../assets/lod'
 import {presets,type Quality} from './quality'
 import {useGameStore} from '../../store/gameStore'
 
@@ -15,7 +16,12 @@ export function Lighting({realm,quality}:{realm:boolean;quality:Quality}){
  const ref=useRef<DirectionalLight>(null),elapsed=useRef(0)
  const pieces=useGameStore(s=>s.match.pieces),phase=useGameStore(s=>s.match.phase)
  const cached=realm && quality==='low',resolution=realm?presets[quality].shadow:1024
- useLayoutEffect(()=>{if(ref.current)ref.current.shadow.needsUpdate=true},[pieces,phase,quality,realm])
+ useLayoutEffect(()=>{
+   const shadow=ref.current?.shadow
+   if(!shadow)return
+   if(realm)shadow.camera.layers.enable(shadowLayer)
+   shadow.needsUpdate=true
+ },[pieces,phase,quality,realm])
  useFrame((_,dt)=>{
    if(!cached || phase!=='RESOLVING' || !ref.current)return
    elapsed.current+=dt

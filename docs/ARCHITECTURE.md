@@ -49,3 +49,9 @@ Phase 04 的地圖選擇是 App 的視覺狀態。Battlefield 切換 Surface 或
 - `Surface.tsx` 以相同座標轉換繪製格線、河界、九宮與開發用座標。
 - `Battlefield.tsx` 將棋子定位於交叉點並處理點選；Zustand 保存選取 ID，HUD 依 ID 讀取資料。
 - `PieceModel.tsx` 只負責外觀。新模型沿用棋子位置為局部原點、底部 Y=0 的約定即可替換。中文字標示由瀏覽器本機字型產生。
+
+## Phase 07.1C.2A 資產細節與投影
+
+DetailProvider 依鏡頭至場景中心距離及畫質選擇 GLB。低畫質固定 LOD 2，標準使用 1 或 2，高畫質可進入 0；Gallery 固定 0。近距進入與離開門檻為 7、9 世界單位，遠距為 25、21。載入下一層期間維持目前實例。各實例共用快取幾何與貼圖，陣營材質獨立。載入失敗或關閉 Blender 模型時使用原程序化模型。
+
+可見模型接收陰影，ShadowProxy 專供方向光深度繪製，排除一般鏡頭及點選。開發用 passSample 依實際 renderer 繪製計數區分主畫面、shadow map 與額外 pass。GPU 各 pass 的毫秒耗時尚未量測。此設定屬渲染狀態，不寫入對局。
