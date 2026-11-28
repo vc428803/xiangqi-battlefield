@@ -115,10 +115,12 @@ def run(subject):
     texture.save(out / "color.png")
     mesh = trimesh.Trimesh(mesh.vertices[baked["vmapping"]], baked["indices"], process=False,
                            visual=trimesh.visual.texture.TextureVisuals(uv=baked["uvs"], image=texture))
+    # TripoSR's azimuth-zero view is on +X, with +Z up. glTF uses +Y up.
+    mesh.apply_transform([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0], [0, 0, 0, 1]])
     mesh.export(out / "model.glb")
     # PROCESS_MEMORY_COUNTERS.PeakWorkingSetSize follows the two DWORD header fields.
     counters = ctypes.create_string_buffer(8 + 8 * ctypes.sizeof(ctypes.c_size_t))
-    if not ctypes.windll.psapi.GetProcessMemoryInfo(-1, counters, len(counters)):
+    if not ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.c_void_p(-1), counters, len(counters)):
         raise OSError("Cannot measure process peak working set")
     metrics = dict(seconds=time.perf_counter()-start, triangles=len(mesh.faces),
                    chunk_size=chunk_size, grid_resolution=grid_resolution,
