@@ -55,3 +55,9 @@ Phase 04 的地圖選擇是 App 的視覺狀態。Battlefield 切換 Surface 或
 DetailProvider 依鏡頭至場景中心距離及畫質選擇 GLB。低畫質固定 LOD 2，標準使用 1 或 2，高畫質可進入 0；Gallery 固定 0。近距進入與離開門檻為 7、9 世界單位，遠距為 25、21。載入下一層期間維持目前實例。各實例共用快取幾何與貼圖，陣營材質獨立。載入失敗或關閉 Blender 模型時使用原程序化模型。
 
 可見模型接收陰影，ShadowProxy 專供方向光深度繪製，排除一般鏡頭及點選。開發用 passSample 依實際 renderer 繪製計數區分主畫面、shadow map 與額外 pass。GPU 各 pass 的毫秒耗時尚未量測。此設定屬渲染狀態，不寫入對局。
+
+## Phase 07.1C.2B 陣法師
+
+正式棋盤與 Gallery 共用修仙 ADVISOR 外觀。DetailProvider 提供細節級別；載入中、失敗與開發比較切換均交給既有 useAsset 流程。陣營底座獨立於可替換人物網格。紅黑實例共用幾何及貼圖，染色衣料與靈石材質各自複製及釋放。
+
+棋盤只將存活棋子的 ID 與已公開 ACTIVE 陣法的 casterId 比對。advisorPose 由這個布林值控制符籙高度與靈石亮度；Gallery 使用待機外觀，破陣即回復。顯示層沒有讀取部署指令，也沒有寫入對局。

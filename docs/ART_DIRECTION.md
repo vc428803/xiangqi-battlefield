@@ -87,3 +87,9 @@ Windows x64、Chromium 158、WebGL 2、Vite 開發模式、1280 × 720、DPR 1�
 山門保留屋脊、翹角、拱門與石階剪影。標準模型保留部分立體瓦壟，其餘表面起伏由烘焙法線補足。近景可見新版青瓦細亮點較多，下一次材質調整宜降低法線強度並以斜光重新檢查。遠距縮圖不適合用來驗收屋瓦接縫。
 
 [掌門並列](phase071c2a/master-comparison.jpg) · [衣料近景](phase071c2a/silk-detail.jpg) · [山門並列](phase071c2a/gate-comparison.jpg) · [屋面近景](phase071c2a/roof-detail.jpg) · [標準棋盤](phase071c2a/standard.jpg) · [高畫質棋盤](phase071c2a/high.jpg) · [紅方 Gallery](phase071c2a/gallery.jpg) · [黑方 Gallery](phase071c2a/gallery-black.jpg)
+
+## Phase 07.1C.2B 陣法師
+
+陣法師用窄肩、側垂髮束、長幅交領道袍與胸前偏側的青玉盤區分掌門的金色背環及張袖。盤上八組實線、斷線卦象、雙層輪緣及中央靈石在近景可讀。三張符籙共用紙材。預設棋盤視角以輪廓、陣營底座及法器的位置辨識人物；背向鏡頭時，盤面刻紋和腰佩縮成數個像素。臉部仍偏平面，衣褶的垂重感與參考圖有差距。
+
+[Blender 正面](phase071c2b/blender-front.jpg) · [側面](phase071c2b/blender-side.jpg) · [陣盤](phase071c2b/blender-wheel.jpg) · [衣袍與符籙](phase071c2b/blender-silk.jpg) · [舊版黑方](phase071c2b/original.jpg) · [新版黑方](phase071c2b/black.jpg) · [紅方](phase071c2b/red.jpg) · [職業並列](phase071c2b/lineup.jpg)

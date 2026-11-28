@@ -33,19 +33,20 @@ function studio(){
     return found
   },dispose(){assets.forEach(a=>a.dispose());finish.dispose();plaque.dispose()}}
 }
+const Idle=createContext(true)
 const Studio=createContext<ReturnType<typeof studio>|null>(null)
 export function CultivatorStudio({idle,children}:{idle:boolean;children:ReactNode}){
   const resources=useMemo(()=>studio(),[])
   useEffect(()=>()=>resources.dispose(),[resources])
   useFrame(()=>{if(idle){const t=performance.now()*.001;for(const animate of resources.animations)animate(t)}})
   useLayoutEffect(()=>{if(!idle)resources.animations.forEach(fn=>fn(0))},[idle,resources])
-  return <Studio.Provider value={resources}>{children}</Studio.Provider>
+  return <Studio.Provider value={resources}><Idle.Provider value={idle}>{children}</Idle.Provider></Studio.Provider>
 }
-function Master({faction,children}:{faction:Piece['faction'];children:ReactNode}){
-  const scene=useAsset('master')
-  return scene?<group position={[0,.085,0]}><AssetModel scene={scene} faction={faction}/></group>:children
+function Scholar({kind,faction,leading,children}:{kind:'advisor'|'master';faction:Piece['faction'];leading:boolean;children:ReactNode}){
+  const scene=useAsset(kind),idle=useContext(Idle)
+  return scene?<group position={[0,.085,0]}><AssetModel scene={scene} faction={faction} advisor={kind==='advisor'} leading={leading} idle={idle}/></group>:children
 }
-export function Cultivator({piece,portrait=false}:{piece:Appearance;portrait?:boolean}){
+export function Cultivator({piece,portrait=false,leading=false}:{piece:Appearance;portrait?:boolean;leading?:boolean}){
   const resources=useContext(Studio)!
   const model=resources.get(piece),moving=useRef<Group>(null)
   useLayoutEffect(()=>{
@@ -65,7 +66,7 @@ export function Cultivator({piece,portrait=false}:{piece:Appearance;portrait?:bo
   return <group dispose={null}>
     {model.base && <mesh geometry={model.base} material={resources.finish} castShadow/>}
     <group rotation={[0,portrait?.10:piece.faction==='red'?Math.PI+.22:.22,0]}>
-      {piece.type==='GENERAL'?<Master faction={piece.faction}>{figure}</Master>:figure}
+      {piece.type==='GENERAL' || piece.type==='ADVISOR'?<Scholar kind={piece.type==='GENERAL'?'master':'advisor'} faction={piece.faction} leading={leading}>{figure}</Scholar>:figure}
     </group>
     <mesh position={[0,.099,.276]} rotation={[-Math.PI*.39,0,0]} geometry={resources.plaque} material={model.inscription}/>
   </group>

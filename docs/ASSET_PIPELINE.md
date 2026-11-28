@@ -94,3 +94,15 @@ Windows x64、Chromium 158、WebGL 2、1280 × 720、DPR 1、開發模式、正�
 | 山門 2 | 10,799 | 1,200 | 394,992 | 8 | 512² |
 
 Base Color 採 sRGB JPEG。LOD 1 與 2 的披肩及屋面另用第二套 UV、256² 切線空間 Normal，以及 256² 線性 ORM PNG（R 為 AO、G 為粗糙度、B 為金屬度）。法線及遮蔽以 Cycles 烘焙，粗糙度與金屬度使用材質參數。重複部件共用材質。每層以 GLB 合約測試核對三角面、投影外殼及貼圖引用，再由瀏覽器同光照比對。開發用 fixtures/lod-review.html 支援 kind=master 或 gate、lod=0 或 1，以及 close 特寫參數。
+
+## Phase 07.1C.2B 陣法師
+
+在 repository 根目錄執行 `blender -b --factory-startup --python-exit-code 1 -P tools/blender/build_advisor.py`。Blender 5.2.2 LTS 依 advisor.py 的參數生成分件可編輯的 art/source/advisor.blend（683,057 bytes）、三個 meshopt GLB、烘焙圖與四張 Cycles 檢視圖。重建會覆寫這些生成物。布料共用 512² sRGB 色圖，棋盤兩層使用 256² 非色彩切線法線與 ORM 圖。符籙與卦象共用材質，靈石使用 emissive。
+
+| LOD | 可見三角面 | 投影三角面 | GLB bytes |
+|---|---:|---:|---:|
+| 0 | 43,616 | 679 | 516,364 |
+| 1 | 9,999 | 679 | 375,024 |
+| 2 | 3,899 | 679 | 302,360 |
+
+四個 GLB 節點為 Scholar、DivinationWheel、PaperSeals、ShadowProxy。陣盤原點置於軸心，可獨立旋轉。數據取自實際 GLB 索引，不含遊戲另畫的共用底座與名牌。

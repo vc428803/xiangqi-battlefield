@@ -14,21 +14,7 @@ dest=root/'public/models/cultivation/lod'
 maps=root/'art/materials/lod'
 dest.mkdir(parents=True,exist_ok=True);maps.mkdir(parents=True,exist_ok=True)
 
-def duplicate(obj):
-    d=obj.copy();d.data=obj.data.copy()
-    bpy.context.collection.objects.link(d)
-    return d
-
-def batch(objects,name):
-    activate(objects[0])
-    for obj in objects:obj.select_set(True)
-    bpy.ops.object.join()
-    objects[0].name=name
-    return objects[0]
-
-def triangles(obj):
-    obj.data.calc_loop_triangles()
-    return len(obj.data.loop_triangles)
+from lod_mesh import duplicate, batch, triangles
 
 def batch_palette(obj,kind):
     # Preserve gold, emissive jade and faction dye as independent PBR treatments.

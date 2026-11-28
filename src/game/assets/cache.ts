@@ -83,10 +83,10 @@ export function instantiate(source:Object3D,faction?:Faction){
     if(hull){node.layers.set(shadowLayer);node.raycast=()=>{};return}
     if(!faction){node.raycast=()=>{};return}
     function tint(m:Material){
-      if(!(m instanceof MeshStandardMaterial) || !['FactionSilk','WovenMantle'].includes(m.name))return m
+      if(!(m instanceof MeshStandardMaterial) || !['FactionSilk','WovenMantle','ScholarSilk','ScholarBrocade','SealLight'].includes(m.name))return m
       let variant=variants.get(m)
       if(!variant){
-        variant=m.clone();variant.color.set(faction==='red'?'#943b37':'#344653')
+        variant=m.clone();if(m.name!=='SealLight')variant.color.set(faction==='red'?'#943b37':'#344653')
         variants.set(m,variant)
       }
       return variant

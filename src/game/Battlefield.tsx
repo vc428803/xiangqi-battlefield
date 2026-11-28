@@ -22,6 +22,7 @@ import {TerrainOverlay} from './terrain/TerrainOverlay'
 
 function Unit({piece, classic,realm}: {realm:boolean;piece: CombatUnit; classic: boolean}) {
   const rules=useGameStore(s=>s.match.rules)
+  const leading=useGameStore(s=>piece.type==='ADVISOR' && piece.alive && s.match.formations.some(f=>f.status==='ACTIVE' && f.casterId===piece.id))
   const selected = useGameStore(s => s.selectedUnitId === piece.id)
   const move=useGameStore(s=>s.match.phase==='RESOLVING' ? s.match.resolutionResults.find(r=>r.moved && r.order.pieceId===piece.id)?.order : undefined)
   const ref=useRef<Group>(null)
@@ -44,7 +45,7 @@ function Unit({piece, classic,realm}: {realm:boolean;piece: CombatUnit; classic:
       s.strike(s.selectedUnitId,piece.id)
     else s.selectUnit(piece.id)
   }}>
-    <CombatEffects piece={piece}><PieceModel piece={piece} rules={rules} classic={classic}/></CombatEffects>
+    <CombatEffects piece={piece}><PieceModel piece={piece} rules={rules} leading={leading} classic={classic}/></CombatEffects>
     {rules==='CULTIVATION' && <StatusIndicators piece={piece} selected={selected}/>}
     {selected && rules==='CULTIVATION' && <Rune kind="select" radius={.50}/>}
     {selected && rules==='CLASSIC_WAR' && <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.018,0]}>

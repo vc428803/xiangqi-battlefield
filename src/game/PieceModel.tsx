@@ -10,9 +10,9 @@ import type {RulesMode} from './cultivation/classes'
 
 type Appearance = Pick<Piece, 'type' | 'faction'>
 
-export function PieceModel({piece, classic = false,rules='CLASSIC_WAR',portrait=false}: {piece: Appearance; classic?: boolean;rules?:RulesMode;portrait?:boolean}) {
+export function PieceModel({piece, classic = false,rules='CLASSIC_WAR',portrait=false,leading=false}: {piece: Appearance; classic?: boolean;rules?:RulesMode;portrait?:boolean;leading?:boolean}) {
   if(classic)return <ClassicPiece piece={piece}/>
-  return rules==='CULTIVATION'?<Cultivator piece={piece} portrait={portrait}/>:<Miniature piece={piece}/>
+  return rules==='CULTIVATION'?<Cultivator piece={piece} portrait={portrait} leading={leading}/>:<Miniature piece={piece}/>
 }
 
 function Miniature({piece}: {piece: Appearance}) {
