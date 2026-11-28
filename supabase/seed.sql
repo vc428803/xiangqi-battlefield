@@ -1,0 +1,2 @@
+-- Local development only. The geography migration contains reference data.
+-- Player, sect and territory test fixtures live inside rollback-only tests.

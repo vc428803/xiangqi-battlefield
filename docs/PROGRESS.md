@@ -1,5 +1,9 @@
 # 開發進度
 
+## Phase 10.1 玩家登入與後端基礎
+
+157 項 Vitest（原 150 項加 7 項帳號測試）及 9 項 Meshy 離線測試通過。獨立 PostgreSQL 18.1 實際執行兩份 migration，測試兩個模擬 Auth 身分的政策與約束。Chromium 驗證訪客搜尋、演練、未設定服務回呼、重新整理及離線建角。尚未連接 Hosted Supabase、完成 Google OAuth 或發布 Pages。[世界地圖](account/world.jpg) · [登入面板](account/login.jpg) · [建角測試畫面](account/profile-mock.jpg)
+
 ## Phase 09.1A 台灣地形精修
 
 五個區域及五座峰頂的地形分塊、九條具名河流、宗門遠近景及地勢倍率已接到首頁。150 項 Vitest 與 9 項離線測試通過。全島靜止 60 FPS，全島飛往玉山的 100 幀樣本為 56.6 FPS、P99 50.1 ms。人工美術與地理驗收待辦。[影片、截圖及量測方法](world-091a/README.md)

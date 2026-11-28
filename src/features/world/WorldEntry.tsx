@@ -1,11 +1,13 @@
 import {lazy,Suspense,useEffect,useState} from 'react'
 
 import {useGameStore} from '../../store/gameStore'
+import {account} from '../../lib/supabase/account'
 import {encounter,mountains,sects,type Mountain} from './catalog'
 import '../../styles.css'
 const World=lazy(()=>import('./World'))
 const Board=lazy(()=>import('../../App'))
 export default function Entry(){
+ useEffect(()=>account.start(),[])
  const [hash,setHash]=useState(location.hash),[selected,select]=useState<Mountain|null>(null)
  useEffect(()=>{const change=()=>setHash(location.hash);window.addEventListener('hashchange',change);return ()=>window.removeEventListener('hashchange',change)},[])
  const board=hash==='#battle'||hash.startsWith('#battle/')

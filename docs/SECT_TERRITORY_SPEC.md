@@ -2,6 +2,6 @@
 
 五個虛構測試宗門透過 sectId 管理宗主、識別紋章、陣營色、成員、主領地與所屬領地。山峰以 OSM ID 建立穩定 territoryId，名稱相似或存在別名時仍指向各自領地。太玄劍宗持有玉山主峰、玉山東峰，兩地讀取同一份宗門資料。
 
-本版地圖資料顯示未佔領或已佔領；發起爭奪建立本機測試遭遇，攜帶 territoryId、mountainId、mountainName、elevationMeters、attackingSectId、defendingSectId。無主領地的守方宗門為空值。戰鬥仍使用原有紅黑本機雙人、32 子開局；宗門名稱只作戰場標頭，尚無登入身分、持久化爭奪狀態或易主。返回世界可查閱原領地。開始另一局前，已有進度會要求確認。
+本版地圖的佔領狀態屬本機演練設定。「發起爭奪演練」建立本機遭遇，攜帶 territoryId、mountainId、mountainName、elevationMeters、attackingSectId、defendingSectId。無主領地的守方宗門為空值。戰鬥使用紅黑本機雙人、32 子開局。訪客與已登入修士都可演練；帳號的正式宗門身分由資料庫決定。勝負只在本機結算。返回世界可查閱原領地，另開新局前會確認已有進度。
 
 品級、產量及戰鬥加乘保留未定義。領地的真實海拔不參與棋子攻防計算。

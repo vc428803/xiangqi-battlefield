@@ -1,5 +1,7 @@
 # 戰場架構
 
+Phase 10.1 將玩家 Auth、profile 與宗門關係接到世界地圖導覽；本機戰場與正式領地資料分離。PostgreSQL 以 RLS、欄位授權及唯一索引控制寫入。[後端架構](BACKEND_ARCHITECTURE.md) · [資料表](DATABASE_SCHEMA.md) · [安全模型](SECURITY_MODEL.md)
+
 世界地圖的島嶼底圖、區域分塊與山頂分塊使用同一經緯度投影。地形資產由離線工具裁切，領地對局只使用既有領地識別及戰鬥入口。[分塊與錨點架構](WORLD_MAP_ARCHITECTURE.md)
 
 ## Phase 09.1 台灣修真界域圖

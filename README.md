@@ -1,5 +1,7 @@
 # 弈道：修仙戰場 · Dao Battlefield
 
+世界地圖提供訪客遊覽與單機演練。修士登入採用 Supabase Google OAuth，須先設定本遊戲專用測試專案；未設定時仍可進入地圖。[帳號設定](docs/SUPABASE_SETUP.md) · [免費部署](docs/CLOUDFLARE_DEPLOYMENT.md)
+
 首頁的「地勢」可切換 1×、4.5×、6.3×。從西部平原、中央山脈或花東縱谷切換區域視角；拉近玉山、雪山、合歡、七星及北大武山，可看按需載入的較細稜線。[Phase 09.1A 實機比較與影片](docs/world-091a/README.md)
 
 執行 `npm run dev`（Windows PowerShell 可用 `npm.cmd run dev`），首頁開啟台灣修真界域圖。搜尋山峰可飛抵實際地形；「發起爭奪」進入領地測試戰，「進入演武場」或 `/#battle` 進入原有 32 子對局。[世界地圖與實機影片](docs/WORLD_DESIGN.md) · [資料與授權](docs/GEOGRAPHIC_DATA_SOURCES.md)

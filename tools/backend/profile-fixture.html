@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>修士建立介面離線驗收</title><body style="background:#162e31;color:#ebddbd"><main id="root"></main><p style="position:fixed;bottom:1rem;left:1rem">離線測試資料 · 尚未進行 Google OAuth</p><script type="module">
+import React from 'react'
+import {createRoot} from 'react-dom/client'
+import {AccountPanel} from '/src/features/auth/AccountPanel.tsx'
+import {accountStore} from '/src/features/auth/account.ts'
+let profile=null
+const model=accountStore({subscribe:()=>()=>{},restore:async()=>'fixture-only',load:async()=>({profile,membership:null}),save:async(_,p)=>{profile=p},logout:async()=>{},login:async()=>{throw Error('Offline fixture')}})
+createRoot(document.querySelector('#root')).render(React.createElement(AccountPanel,{model}))
+model.start()
+</script></body></html>
