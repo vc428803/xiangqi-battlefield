@@ -73,3 +73,9 @@ DetailProvider 依鏡頭至場景中心距離及畫質選擇 GLB。低畫質固�
 修仙立體棋盤以 PieceBatch 註冊每名棋子的視覺錨點。移動與受擊動畫更新後，BoardInstances 同步兩組陣營底座、一組 14 格有效銘牌的圖集及一組鏡頭朝向的 HP 條。角色退場後重新填滿有效實例，點選以同一幀的陣營索引表尋回棋子 ID，並再次查核存活。每個 HP 實例持有獨立比例，編排及點選都不寫入規則狀態。Gallery 沿用獨立底座。選取、冷卻、增減益與陣眼按需繪製，每個可見符號一個 draw，平面、材質與紋理由棋盤資源池共用。
 
 劍修沿用資產註冊、距離 LOD、快取、獨立姿態實例與程序化備援。飛劍僅讀取已結算的破罡劍訣及動畫時鐘。開發取樣器在既有主繪製與 shadow pass 計數，不額外渲染。CPU 時間為 renderer.render 同步呼叫的經過時間，並非 GPU 執行時間。
+
+## Phase 07.1C.2E 御劍表現
+
+修仙模式將 HORSE 映射至 rider 資產，棋盤與 Gallery 共用註冊、LOD、幾何及貼圖快取，分別保有角色場景實例及陣營染色。關閉 Blender 遁修或載入失敗時使用原程序化造型。人物、足下飛劍、衣襬與髮束分別使用 WindRider、CloudSword、FlyingHem、WindLocks 節點。SpiritAnchor、TrailAnchor 與 ImpactAnchor 為未來特效預留，沒有繪製成本。
+
+`riderPose.ts` 讀取已結算的 CAVALRY_CHARGE 結果，區分碰撞停留、抵達後落空、抵達並命中。待機懸浮與傾身只作用於複製的模型；棋子位移、底座、血條和選取仍沿用既有邏輯與批次錨點。獨立測試盤 `fixtures/rider.html` 僅用於開發驗收，正式建置只有遊戲入口。

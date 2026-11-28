@@ -3,6 +3,7 @@ import type {ReactNode} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {Group,MeshStandardMaterial,PlaneGeometry} from 'three'
 import {useGameStore} from '../../store/gameStore'
+import {chargeVisual} from '../assets/riderPose'
 import {swordStrike} from '../assets/swordPose'
 import {useAsset} from '../assets/useAsset'
 import {AssetModel} from '../assets/AssetModel'
@@ -40,13 +41,14 @@ export function CultivatorStudio({idle,children}:{idle:boolean;children:ReactNod
   useLayoutEffect(()=>{if(!idle)resources.animations.forEach(fn=>fn(0))},[idle,resources])
   return <Studio.Provider value={resources}><Idle.Provider value={idle}>{children}</Idle.Provider></Studio.Provider>
 }
-const sculpted={GENERAL:'master',ADVISOR:'advisor',SOLDIER:'wanderer',CHARIOT:'sword'} as const
+const sculpted={GENERAL:'master',ADVISOR:'advisor',SOLDIER:'wanderer',CHARIOT:'sword',HORSE:'rider'} as const
 function Scholar({kind,faction,leading,pieceId,children}:{pieceId?:string;kind:typeof sculpted[keyof typeof sculpted];faction:Piece['faction'];leading:boolean;children:ReactNode}){
   const scene=useAsset(kind),idle=useContext(Idle)
   const strikeStart=useGameStore(s=>kind==='sword' && s.match.phase==='RESOLVING' && swordStrike(s.match.resolutionResults,pieceId)?s.animationStart:null)
+  const charge=useGameStore(s=>kind==='rider' && s.match.phase==='RESOLVING'?chargeVisual(s.match.resolutionResults,pieceId):'idle')
   const posture=useRef<Group>(null)
   useFrame(()=>{if(posture.current && kind==='wanderer')posture.current.rotation.z=idle?.011*Math.sin(performance.now()*.0016):0})
-  return scene?<group ref={posture} position={[0,.085,0]}><AssetModel scene={scene} faction={faction} sword={kind==='sword'} strikeStart={strikeStart} advisor={kind==='advisor'} leading={leading} idle={idle}/></group>:children
+  return scene?<group ref={posture} position={[0,.085,0]}><AssetModel scene={scene} faction={faction} rider={kind==='rider'} charge={charge} sword={kind==='sword'} strikeStart={strikeStart} advisor={kind==='advisor'} leading={leading} idle={idle}/></group>:children
 }
 export function Cultivator({piece,portrait=false,leading=false}:{piece:Appearance;portrait?:boolean;leading?:boolean}){
   const resources=useContext(Studio)!
@@ -63,7 +65,7 @@ export function Cultivator({piece,portrait=false,leading=false}:{piece:Appearanc
     resources.animations.add(animate)
     return ()=>{resources.animations.delete(animate)}
   },[piece.type,resources])
-  const kind=piece.type==='GENERAL' || piece.type==='ADVISOR' || piece.type==='SOLDIER' || piece.type==='CHARIOT'?sculpted[piece.type]:null
+  const kind=piece.type==='GENERAL' || piece.type==='ADVISOR' || piece.type==='SOLDIER' || piece.type==='CHARIOT' || piece.type==='HORSE'?sculpted[piece.type]:null
   const hover=piece.type==='HORSE'
   const figure=<><group ref={hover?moving:undefined}><mesh geometry={model.body} material={resources.finish} castShadow/></group>
     {model.ornament && <group ref={moving}><mesh geometry={model.ornament} material={resources.finish}/></group>}</>

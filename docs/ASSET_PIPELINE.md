@@ -134,3 +134,15 @@ Base Color 採 sRGB JPEG。LOD 1 與 2 的披肩及屋面另用第二套 UV、25
 BladeSilk 為 512²、93,792 bytes。LOD 1/2 的 UV1 法線和 ORM 各為 256²、34,194 和 39,073 bytes，已嵌入 GLB。每檔共用 SurfaceResponse，陣營差異由快取材質套色。標準畫質劍修單一 GLB 冷載入傳輸 10 ms、解析 28 ms，量測來自本機 Vite。
 
 [Blender 正面](phase071c2d/blender-front.jpg) · [側面](phase071c2d/blender-side.jpg) · [背面](phase071c2d/blender-back.jpg) · [衣髮細節](phase071c2d/blender-brocade.jpg) · [劍匣與飛劍](phase071c2d/blender-case.jpg)。
+
+## Phase 07.1C.2E 遁修資產清單
+
+可編輯來源為 `art/source/rider.blend`（951,424 bytes），造型由 `tools/blender/wind_rider.py` 定義。在專案根目錄使用既有 Blender 5.2 執行 `blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/blender/build_rider.py` 可重建來源、烘焙圖、GLB 及六個工作室角度。重建會寫入既有資產路徑，本次保存前僅讀取原檔與 GLB 核對。
+
+| 網頁資產 | 可見三角面 | 陰影代理三角面 | GLB bytes |
+|---|---:|---:|---:|
+| rider-0 · 展示／特寫 | 38,456 | 600 | 506,696 |
+| rider-1 · 標準棋盤 | 7,298 | 600 | 304,484 |
+| rider-2 · 低畫質／遠景 | 2,417 | 600 | 226,380 |
+
+三檔均位於 `public/models/cultivation/lod/`。WindSilk 為 512 × 512（80,723 bytes）；LOD 1、2 使用第二組 UV 的 256 × 256 切線法線（26,545 bytes）及 ORM（39,809 bytes）。材質嵌入 GLB。Blender 原檔內的 WindSilk 已封裝，檢查時沒有連結外部素材庫或內嵌文字腳本。[站姿](phase071c2e/blender-stance.jpg) · [飛劍](phase071c2e/blender-blade.jpg)

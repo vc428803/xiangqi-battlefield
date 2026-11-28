@@ -34,6 +34,7 @@ export default function App() {
     return import.meta.env.DEV && params.has('profile') && (requested==='high' || requested==='low')?requested:'standard'
   })
   const [master,setMaster]=useState(true),[gate,setGate]=useState(true)
+  const [rider,setRider]=useState(true)
   const [sword,setSword]=useState(true)
   const [wanderer,setWanderer]=useState(true)
   const [advisor,setAdvisor]=useState(true)
@@ -65,6 +66,7 @@ export default function App() {
           <label><input type="checkbox" checked={advisor} onChange={e=>setAdvisor(e.target.checked)}/>Blender 陣法師</label>
           <label><input type="checkbox" checked={wanderer} onChange={e=>setWanderer(e.target.checked)}/>Blender 散修</label>
           <label><input type="checkbox" checked={sword} onChange={e=>setSword(e.target.checked)}/>Blender 劍修</label>
+          <label><input type="checkbox" checked={rider} onChange={e=>setRider(e.target.checked)}/>Blender 遁修</label>
           {quality==='low' && <small>棋盤使用遠距模型</small>}
         </details>}
         {gallery ? <>
@@ -93,7 +95,7 @@ export default function App() {
     <section className="viewport" inert={handoff} aria-label="3D 象棋戰場">
       <Canvas key={gallery ? 'gallery' : 'board'} camera={{fov:48, position:[1.25,1,1.7]}} shadows="percentage" dpr={[1,2]} onPointerMissed={() => useGameStore.getState().clearSelection()}>
         {!(cultivation && valleyMap && !gallery) && <color attach="background" args={[valleyMap && !gallery ? '#333d39' : '#151713']}/>}
-        <DetailProvider gallery={gallery} settings={{quality,gate,master,advisor,wanderer,sword,legacy:import.meta.env.DEV && new URLSearchParams(location.search).get('assets')==='legacy'}}><CultivatorStudio idle={cultivation && idle}>
+        <DetailProvider gallery={gallery} settings={{quality,gate,master,advisor,wanderer,sword,rider,legacy:import.meta.env.DEV && new URLSearchParams(location.search).get('assets')==='legacy'}}><CultivatorStudio idle={cultivation && idle}>
         {gallery && cultivation?<CultivationGallery type={type} faction={faction} lineup={lineup}/>:gallery ? <>
           <ambientLight intensity={1.5}/>
           <directionalLight position={[3,12,5]} intensity={2}/>
