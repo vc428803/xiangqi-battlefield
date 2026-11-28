@@ -18,5 +18,6 @@ try{run('initdb',['-D',data,'-U','dao_test_admin','--pwfile='+pw,'--auth=scram-s
 run('pg_ctl',['-D',data,'-l',join(dir,'server.log'),'-o','-h 127.0.0.1 -p '+port,'-w','start'])
 try{
  const files=['supabase/tests/local-auth-stub.sql','supabase/migrations/202611290001_identity.sql','supabase/migrations/202611290002_geography.sql','supabase/tests/policies.sql']
+ files.push('supabase/dev/google-test-access.sql','supabase/tests/google-test-access.sql')
  for(const file of files)run('psql',['-X','-w','-h','127.0.0.1','-p',String(port),'-U','dao_test_admin','-d','postgres','-v','ON_ERROR_STOP=1','-f',resolve(file)])
 }finally{run('pg_ctl',['-D',data,'-w','stop'])}

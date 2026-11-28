@@ -11,3 +11,11 @@
 公開 schema 的七表均啟用 RLS，先撤除 public、anon、authenticated 的既有授權，再依需求開放。帳號 ID 不能更新，角色、領地、戰局、稽核均無客戶端寫入權。sect_directory 刻意以 owner 執行固定的聚合查詢，只輸出公開欄位，避免把成員名單公開。Google 電郵與登入資訊留在 auth schema。
 
 本機 npm run test:db 只建立專案 .local-ai 內的新叢集，使用隨機密碼、loopback 臨時埠與獨立資料目錄。psql 明確指定連線參數；完成後關閉該叢集。測試在真正 PostgreSQL 角色及政策上執行，auth.users/auth.uid() 和請求 JWT 宣告由測試模擬。Hosted Supabase 的 JWT 簽章、PostgREST、Google OAuth、正式備份與公開 HTTPS 尚待測試環境驗收。
+
+## Google OAuth 私人開發測試
+
+東京開發環境使用 External / Testing。Google 名單與資料庫各有兩個核准的測試信箱；實際地址只存於服務端。Email 登入及匿名登入關閉。Supabase 的新使用者開關允許首次 OAuth 登入，建立身分時仍須通過 PostgreSQL 觸發器。
+
+部署至新的專用測試環境時，先關閉註冊，套用 `supabase/dev/google-test-access.sql`，由管理者在同一交易加入經核准的信箱。確認私有資料表已啟用 RLS、客戶端沒有 schema 權限，並執行 `supabase/tests/google-test-access.sql`，才開啟測試註冊。觸發器依 Auth 填寫的 provider 與信箱判斷。這道檢查限制新身分，移除白名單時應另行處置既有身分與 Session。
+
+本次在雲端以回滾交易驗證未核准信箱、錯誤或缺少提供者、缺少信箱均被拒絕；核准 Google 測試身分可建立。此驗證屬資料庫層，真實 OAuth 同意、首次建立修士、再登入與跨帳號操作須另以瀏覽器驗收。
