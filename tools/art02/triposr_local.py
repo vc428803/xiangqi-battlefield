@@ -46,6 +46,7 @@ def prepare():
         path.write_text(body.replace(old, new), encoding="utf-8")
 
     replace("system.py", 'map_location="cpu")', 'map_location="cpu", weights_only=True, mmap=True)')
+    replace("system.py", "model.load_state_dict(ckpt)", "model.load_state_dict(ckpt, assign=True)")
     replace("utils.py", "import rembg\n", "")
     replace("utils.py", "        image = rembg.remove", "        import rembg\n        image = rembg.remove")
     tokenizer = "models/tokenizers/image.py"
@@ -91,15 +92,25 @@ def run(subject):
     start = time.perf_counter()
     torch.cuda.reset_peak_memory_stats()
     model = TSR.from_pretrained(str(BASE / "model"), "config.yaml", "model.ckpt").eval().to("cuda")
-    model.renderer.set_chunk_size(8192)
+    # Use upstream's smaller query batches, grid and atlas for this first local trial.
+    chunk_size, grid_resolution, texture_resolution = 4096, 192, 1024
+    model.renderer.set_chunk_size(chunk_size)
     with torch.inference_mode():
         codes = model([canvas], device="cuda")
-        mesh = model.extract_mesh(codes, False, resolution=256)[0]
+        # extract_mesh only needs the renderer, decoder and the encoded triplane.
+        del model.image_tokenizer, model.tokenizer, model.backbone, model.post_processor
+        torch.cuda.empty_cache()
+        mesh = model.extract_mesh(codes, False, resolution=grid_resolution)[0]
+        model.isosurface_helper = None
         mesh.fix_normals()
         mesh.export(out / "raw.obj")
         # Upstream texture baker queries positions on the CPU.
         model.decoder.cpu()
-        baked = bake_texture(mesh, model, codes[0].cpu(), 2048)
+        cpu_code = codes[0].cpu()
+        del codes
+        torch.cuda.empty_cache()
+        baked = bake_texture(mesh, model, cpu_code, texture_resolution)
+        del cpu_code, model
     texture = Image.fromarray((baked["colors"] * 255).astype(np.uint8)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
     texture.save(out / "color.png")
     mesh = trimesh.Trimesh(mesh.vertices[baked["vmapping"]], baked["indices"], process=False,
@@ -110,6 +121,7 @@ def run(subject):
     if not ctypes.windll.psapi.GetProcessMemoryInfo(-1, counters, len(counters)):
         raise OSError("Cannot measure process peak working set")
     metrics = dict(seconds=time.perf_counter()-start, triangles=len(mesh.faces),
+                   chunk_size=chunk_size, grid_resolution=grid_resolution,
                    process_peak_working_set_mib=struct.unpack_from("P", counters, 8)[0] >> 20,
                    gpu_peak_allocated_mib=torch.cuda.max_memory_allocated() >> 20,
                    glb_bytes=(out/"model.glb").stat().st_size, color_texture=texture.size)
