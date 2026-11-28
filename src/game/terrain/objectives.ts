@@ -1,3 +1,4 @@
+import {matchConfig} from '../match/config'
 import {bridges,river} from './strategy'
 import type {Unit} from '../commands/unitStats'
 
@@ -5,7 +6,7 @@ export type Control='NEUTRAL'|'RED_CONTROLLED'|'BLACK_CONTROLLED'|'CONTESTED'
 export const controlNames:Record<Control,string>={NEUTRAL:'中立',RED_CONTROLLED:'紅方控制',BLACK_CONTROLLED:'黑方控制',CONTESTED:'爭奪中'}
 function initialObjectives(){
   return bridges.map(b=>({...b,objectiveType:'BRIDGE' as const,heads:[river.north,river.south].map(row=>({column:b.column,row})),
-    controlStatus:'NEUTRAL' as Control,scorePerRound:1}))
+    controlStatus:'NEUTRAL' as Control,scorePerRound:matchConfig.bridgePoints}))
 }
 interface Change { round:number;name:string;from:Control;to:Control }
 export const initialStrategy=()=>({objectives:initialObjectives(),score:{red:0,black:0},gain:{red:0,black:0},changes:[] as Change[],lastScoredRound:0})

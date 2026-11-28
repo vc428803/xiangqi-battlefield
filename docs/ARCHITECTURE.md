@@ -1,5 +1,9 @@
 # 戰場架構
 
+Phase 05.5 由 `match/config.ts` 集中對局參數。部署預估只呼叫 adjudicateOrders。正式 resolveRound 在雙方鎖定後依序處理指令、橋權與得分、戰績及歷史，最後由 decideVictory 讀取最終存活盤面與統計。records.ts 對照傷害前後 HP 記錄各陣營實損。勝負 reason 保存觸發條件，criterion 保存分出高下或平手的比較項目。
+
+Match.result 在 RESOLVING 時已固定。動畫完成回呼檢查起始時間與階段後才切換至 GAME_OVER；非終局則進入 ROUND_COMPLETE。地圖、Gallery、說明與結算介面的開關均獨立於 Match。歷史僅在記憶體保留。
+
 Phase 05.4 的 `terrain/strategy.ts` 定義主要地形、雙橋、河界與馬腿折線。裝飾地圖與 TerrainOverlay 取用同一份橋位。區域色塊與橋頭框合併成一張透明紋理，旗幟僅讀取已結算的控制權。切換視覺模式只更換底圖。
 
 movementError 同時服務部署、目的地與衝鋒。hitList 由移動後各單位位置取用地形攻防，套用技能後逐目標計傷。preview.ts 使用規則引擎預演己方已知指令，先濾除另一方指令。scoreObjectives 在 combat 回傳最終存活盤面後更新 Match.strategy，包含累積分、最近一輪得分、橋位控制、變更紀錄與已計分回合。動畫迴圈只讀資料。

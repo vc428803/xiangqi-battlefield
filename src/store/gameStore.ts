@@ -21,7 +21,7 @@ interface GameState {
   revoke:(id:string)=>void
   commitOrders:(f:Faction)=>void
   acceptHandoff:()=>void
-  complete:()=>void
+  complete:(start:number)=>void
   advance:()=>void
   restart:()=>void
   selectedUnitId: string | null
@@ -42,7 +42,7 @@ export const useGameStore = create<GameState>((set) => ({
       animationStart:match.phase==='RESOLVING'?performance.now():0}
   }),
   acceptHandoff:()=>set({handoff:false}),
-  complete:()=>set(s=>performance.now()-s.animationStart>=ANIMATION_MS?{match:finish(s.match)}:s),
+  complete:start=>set(s=>s.match.phase==='RESOLVING' && start===s.animationStart && performance.now()-start>=ANIMATION_MS?{match:finish(s.match)}:s),
   advance:()=>set(s=>({match:nextRound(s.match),selectedUnitId:null})),
   restart:()=>set({mode:'MOVE',match:freshMatch(),handoff:false,selectedUnitId:null,animationStart:0}),
   selectedUnitId: null,

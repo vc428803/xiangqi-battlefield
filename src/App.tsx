@@ -11,6 +11,8 @@ import { useGameStore } from './store/gameStore'
 
 import {ObjectivePanel} from './game/terrain/ObjectivePanel'
 
+import {MatchDesk} from './game/match/MatchDesk'
+
 export default function App() {
   const [terrainInfo,setTerrainInfo]=useState(true)
   const [debug,setDebug] = useState(false)
@@ -20,6 +22,7 @@ export default function App() {
   const [valleyMap,setValleyMap] = useState(true)
   const [type,setType] = useState<PieceType>('GENERAL')
   const [faction,setFaction] = useState<Faction>('red')
+  const match=useGameStore(s=>s.match)
   const id = useGameStore(s => s.selectedUnitId)
   const piece = useGameStore(s=>s.match.pieces.find(p=>p.id===id))
   const handoff=useGameStore(s=>s.handoff)
@@ -27,6 +30,7 @@ export default function App() {
     <header className="hud" inert={handoff}>
       <div><h1>{gallery ? '兵種展示' : '象棋戰場'}</h1><p className="subtitle">Xiangqi Battlefield</p></div>
       <div className="tools">
+        <MatchDesk key={match.phase==='GAME_OVER'?'ended':'playing'} match={match}/>
         <button onClick={() => setGallery(v => !v)}>{gallery ? '返回棋盤' : '兵種展示'}</button>
         {gallery ? <>
           <select aria-label="兵種" value={type} onChange={e => setType(e.target.value as PieceType)}>

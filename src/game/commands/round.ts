@@ -8,8 +8,12 @@ import { attackError,combat } from './combat'
 
 import {initialStrategy,scoreObjectives} from '../terrain/objectives'
 
-export const ORDER_LIMIT=3
-export type Phase='RED_PLANNING'|'BLACK_PLANNING'|'RESOLVING'|'ROUND_COMPLETE'
+import {matchConfig} from '../match/config'
+import {armyStats,recordRound,type Statistics,type RoundHistory} from '../match/records'
+import {decideVictory,type MatchResult} from '../match/victory'
+
+export const ORDER_LIMIT=matchConfig.ordersPerSide
+export type Phase='RED_PLANNING'|'BLACK_PLANNING'|'RESOLVING'|'ROUND_COMPLETE'|'GAME_OVER'
 interface BaseOrder {
   id:string; pieceId:string; faction:Faction; from:Position; to:Position; roundNumber:number
 }
@@ -18,15 +22,19 @@ export interface AttackOrder extends BaseOrder {type:'ATTACK';targetId:string}
 export interface SkillOrder extends BaseOrder,SkillSpec {type:'SKILL'}
 export type Order=MoveOrder|AttackOrder|SkillOrder
 export interface Hit {targetId:string; damage:number; previousHP:number}
-export interface Result { order:Order; error:string|null; moved?:boolean; affected?:string[]; hits?:Hit[]; previousHP?:number; damage?:number }
+export interface Result { order:Order; error:string|null; accepted?:boolean; moved?:boolean; affected?:string[]; hits?:Hit[]; previousHP?:number; damage?:number }
 export interface Match {
   phase:Phase; roundNumber:number; pieces:readonly Unit[]; orders:Order[]
+  result:MatchResult|null; statistics:Statistics; history:readonly RoundHistory[]
   strategy:ReturnType<typeof initialStrategy>
   nextAvailableRound:Record<string,number>
   submittedFactions:Faction[]; resolutionResults:Result[]
 }
-export const freshMatch=():Match=>({phase:'RED_PLANNING',roundNumber:1,pieces:initialPieces.map(enlist),
-  strategy:initialStrategy(),nextAvailableRound:{},orders:[],submittedFactions:[],resolutionResults:[]})
+export function freshMatch():Match {
+  const pieces=initialPieces.map(enlist)
+  return {phase:'RED_PLANNING',roundNumber:1,pieces,result:null,history:[],statistics:{red:armyStats(pieces,'red'),black:armyStats(pieces,'black')},
+  strategy:initialStrategy(),nextAvailableRound:{},orders:[],submittedFactions:[],resolutionResults:[]}
+}
 export const planner=(m:Match):Faction|null=>m.phase==='RED_PLANNING'?'red':m.phase==='BLACK_PLANNING'?'black':null
 
 function validate(m:Match,o:Order) {
@@ -60,16 +68,16 @@ function queue(m:Match,id:string,to:Position,targetId?:string,spec?:SkillSpec):M
 }
 
 export function cancel(m:Match,id:string):Match {
+  if(!planner(m)) return m
   return {...m,orders:m.orders.filter(o=>o.id!==id || o.faction!==planner(m))}
 }
 
-export function resolveRound(m:Match):Match {
-  if(m.phase!=='BLACK_PLANNING' || !(['red','black'] as const).every(f=>m.submittedFactions.includes(f))) return m
+export function adjudicateOrders(m:Match) {
   const results:Result[]=m.orders.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(order=>{
     let error=validate(m,order)
     if(m.orders.filter(o=>o.faction===order.faction).length>ORDER_LIMIT) error='陣營指令超額'
     if(m.orders.filter(o=>o.pieceId===order.pieceId).length>1) error='棋子指令重複'
-    return {order,error}
+    return {order,error,accepted:!error}
   })
   const nextAvailableRound={...m.nextAvailableRound}
   for(const {order,error} of results) if(!error && order.type==='SKILL')
@@ -82,14 +90,21 @@ export function resolveRound(m:Match):Match {
     if(move) move.moved=true
     return move ? {...p,position:move.order.to} : p
   })
-  const outcome=combat(pieces,results)
-  return {...m,phase:'RESOLVING',nextAvailableRound,...outcome,strategy:scoreObjectives(m.strategy,outcome.pieces,m.roundNumber)}
+  return {...combat(pieces,results),nextAvailableRound}
+}
+export function resolveRound(m:Match):Match {
+  if(m.result || m.phase!=='BLACK_PLANNING' || !(['red','black'] as const).every(f=>m.submittedFactions.includes(f))) return m
+  const outcome=adjudicateOrders(m)
+  const strategy=scoreObjectives(m.strategy,outcome.pieces,m.roundNumber)
+  const record=recordRound(m,outcome.pieces,outcome.resolutionResults,strategy,outcome.nextAvailableRound)
+  const result=decideVictory(outcome.pieces,record.statistics,m.roundNumber)
+  return {...m,phase:'RESOLVING',...outcome,strategy,...record,result}
 }
 export function submit(m:Match,faction:Faction):Match {
   if(planner(m)!==faction || m.submittedFactions.includes(faction)) return m
   const locked={...m,submittedFactions:[...m.submittedFactions,faction]}
   return faction==='red'?{...locked,phase:'BLACK_PLANNING'}:resolveRound(locked)
 }
-export const finish=(m:Match):Match=>m.phase==='RESOLVING'?{...m,phase:'ROUND_COMPLETE'}:m
+export const finish=(m:Match):Match=>m.phase==='RESOLVING'?{...m,phase:m.result?'GAME_OVER':'ROUND_COMPLETE'}:m
 export const nextRound=(m:Match):Match=>m.phase==='ROUND_COMPLETE'
-  ? {...freshMatch(),pieces:m.pieces,strategy:m.strategy,nextAvailableRound:m.nextAvailableRound,roundNumber:m.roundNumber+1}:m
+  ? {...m,phase:'RED_PLANNING',orders:[],submittedFactions:[],resolutionResults:[],roundNumber:m.roundNumber+1}:m

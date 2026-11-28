@@ -12,16 +12,19 @@ import type { Position } from '../board'
 import {bonusAt} from '../terrain/strategy'
 import {previewOrder,projectedSupport} from './preview'
 
+import {GameGuide} from '../match/GameGuide'
+
 const coord=(p:Position)=>`(${p.column}, ${p.row})`
 export function CommandPanel({gallery}:{gallery:boolean}) {
   const s=useGameStore(), m=s.match, f=planner(m)
+  const {complete,animationStart}=s
   useEffect(()=>{
     if(m.phase!=='RESOLVING') return
-    const timer=window.setTimeout(s.complete,Math.max(0,s.animationStart+ANIMATION_MS-performance.now())+20)
+    const timer=window.setTimeout(()=>complete(animationStart),Math.max(0,animationStart+ANIMATION_MS-performance.now())+20)
     return ()=>window.clearTimeout(timer)
-  },[m.phase,s.complete,s.animationStart])
+  },[m.phase,complete,animationStart])
   if(s.handoff) return <div className="handoff" role="dialog" aria-modal="true">
-    <h2>請交給黑方玩家</h2><button autoFocus onClick={s.acceptHandoff}>開始黑方部署</button></div>
+    <h2>請交給黑方玩家</h2><button autoFocus onClick={s.acceptHandoff}>開始黑方部署</button><details className="handoff-guide"><summary>遊戲說明</summary><GameGuide/></details></div>
   if(gallery) return null
   const own=m.orders.filter(o=>o.faction===f)
   const selected=m.pieces.find(p=>p.id===s.selectedUnitId)
@@ -38,7 +41,7 @@ export function CommandPanel({gallery}:{gallery:boolean}) {
   const remaining=selected?Math.max(0,(m.nextAvailableRound[selected.id]??0)-m.roundNumber):0
   const skillName=(id:string)=>skills[m.pieces.find(p=>p.id===id)!.type].name
   return <aside className="command-panel" aria-label="作戰指令">
-    <strong>第 {m.roundNumber} 回合 · {f ? factionNames[f]+'部署' : m.phase==='RESOLVING'?'同步結算中':'結算完成'}</strong>
+    <strong>第 {m.roundNumber} 回合 · {f ? factionNames[f]+'部署' : m.phase==='RESOLVING'?'同步結算中':m.phase==='GAME_OVER'?'對局結束':'結算完成'}</strong>
     <div>存活 · 紅 {m.pieces.filter(p=>p.alive && p.faction==='red').length} ／ 黑 {m.pieces.filter(p=>p.alive && p.faction==='black').length}</div>
     {selected && <div>HP {selected.hp}/{maxHP(selected)} · ATK {stats[selected.type].attack} · DEF {stats[selected.type].defense}</div>}
     {selected && tile && <div>{tile.name} · 地形 ATK +{tile.attack} ／ DEF +{tile.defense}<br/>己方預定技能 ATK +{skillAtk} ／ DEF +{skillDef}<br/>預估有效 ATK {stats[selected.type].attack+tile.attack+skillAtk} ／ DEF {stats[selected.type].defense+tile.defense+skillDef}</div>}
@@ -61,6 +64,6 @@ export function CommandPanel({gallery}:{gallery:boolean}) {
       {m.resolutionResults.map(({order:o,error,damage:hit,hits,affected,moved})=><div key={o.id}>{name(o.pieceId)} {coord(o.from)} → {coord(o.to)} · {o.type==='ATTACK'?name(o.targetId)+' · '+(error??'傷害 '+hit):o.type==='SKILL'?skillName(o.pieceId)+' · '+(error?(moved?'移動成功，':'')+error:(hits?(hits.map(h=>name(h.targetId)+' −'+h.damage).join('、') || '範圍內無敵軍'):(affected?.length??0)+' 名受益')):(error??'移動成功')}</div>)}
       {m.phase==='ROUND_COMPLETE' && <button onClick={s.advance}>下一回合</button>}
     </>}
-    <button disabled={m.phase==='RESOLVING'} onClick={()=>{if(window.confirm('重新開始對局並清除目前指令？')) s.restart()}}>重新開局</button>
+    <button disabled={m.phase==='RESOLVING'} onClick={()=>{if(m.phase==='GAME_OVER' || window.confirm('重新開始對局並清除目前指令？')) s.restart()}}>重新開局</button>
   </aside>
 }
