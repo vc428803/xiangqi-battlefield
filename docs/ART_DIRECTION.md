@@ -99,3 +99,9 @@ Windows x64、Chromium 158、WebGL 2、Vite 開發模式、1280 × 720、DPR 1�
 散修採行腳採藥人的外形。傾斜編竹斗笠、及膝分衩短褐、綁腿草鞋與朝下握持的木劍形成剪影；木葫蘆、藥囊與符袋繫於腰側。暖赭與青灰衣料搭配暖金、冷銀扣件。底座與銘牌沿用原陣營設計。對照正式圖，斗笠在整盤比髮冠或臉部五官容易辨識，近景仍可看出袖肘轉折、交領平整及布料磨損過於均勻。木劍和葫蘆在預設鏡位的背面較難辨識。
 
 [Blender 正面](phase071c2c/blender-front.jpg) · [側面](phase071c2c/blender-side.jpg) · [竹編與臉部](phase071c2c/blender-hat.jpg) · [衣料與隨身物件](phase071c2c/blender-cloth.jpg) · [原版黑方](phase071c2c/original.jpg) · [同鏡位新版黑方](phase071c2c/black.jpg) · [紅方](phase071c2c/red.jpg) · [三種精修職業並列](phase071c2c/lineup.jpg)
+
+## Phase 07.1C.2D 共用棋子渲染與劍修
+
+劍修以偏側重心、收腰交領、分片長袍、背負劍匣及兩道向外張開的飛劍形成剪影。紅方以米白與朱紅區隔衣襟，黑方使用青墨衣料與冷銀護手。全盤視角以飛劍與掌門靈環、陣法師陣盤及散修斗笠區分。近景臉部五官與髮束仍偏圖形化，衣料褶皺較參考圖規律。黑方後排的暗面及前排角落鄰近亭簷，細小玉佩、劍紋和臉部表情在預設鏡位難以辨識。
+
+[紅方](phase071c2d/red.jpg) · [黑方](phase071c2d/black.jpg) · [同鏡位原版](phase071c2d/original.jpg) · [職業並列](phase071c2d/lineup.jpg) · [完整棋盤](phase071c2d/board-standard.jpg)。

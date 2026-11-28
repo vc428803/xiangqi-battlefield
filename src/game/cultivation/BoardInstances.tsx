@@ -1,0 +1,19 @@
+import {useContext,useEffect,useMemo} from 'react'
+import {useFrame} from '@react-three/fiber'
+import {PieceBatch} from './pieceBatch'
+import {boardFurniture} from './boardFurniture'
+import type {Faction} from '../pieces'
+
+export function BoardInstances({choose}:{choose:(id:string)=>void}){
+  const entries=useContext(PieceBatch)!
+  const items=useMemo(()=>boardFurniture(),[])
+  useFrame(()=>items.update(entries.anchors.values(),entries.visible))
+  useEffect(()=>()=>items.dispose(),[items])
+  return <>{(['red','black'] as Faction[]).map(side=><primitive key={side} object={items[side]} dispose={null}
+    onClick={(e:{instanceId?:number;stopPropagation:()=>void})=>{
+      const id=entries.pick(side,e.instanceId)
+      if(id){e.stopPropagation();choose(id)}
+    }}/>)}
+    <primitive object={items.plaques} dispose={null} raycast={()=>{}}/>
+    <primitive object={items.hp} dispose={null} raycast={()=>{}}/></>
+}

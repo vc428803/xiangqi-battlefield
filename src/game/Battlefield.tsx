@@ -1,6 +1,6 @@
 import { OrbitControls } from '@react-three/drei'
 import { useThree,useFrame } from '@react-three/fiber'
-import { useLayoutEffect,useRef } from 'react'
+import { useLayoutEffect,useMemo,useRef,useEffect } from 'react'
 import { Vector3, type Group } from 'three'
 import { pieceSize, toWorld, width, depth } from './board'
 import type { Unit as CombatUnit } from './commands/unitStats'
@@ -20,6 +20,16 @@ import {Rune,StatusIndicators} from './cultivation/Rune'
 import {FormationEffects} from './cultivation/FormationEffects'
 import {TerrainOverlay} from './terrain/TerrainOverlay'
 
+import {visualPool,VisualPool} from './visualPool'
+import {PieceBatch,registry} from './cultivation/pieceBatch'
+import {BoardInstances} from './cultivation/BoardInstances'
+
+function choose(id:string){
+  const s=useGameStore.getState()
+  if(!s.match.pieces.some(p=>p.id===id && p.alive))return
+  if(s.mode==='ATTACK' && s.selectedUnitId && deployAttack(s.match,s.selectedUnitId,id)!==s.match)s.strike(s.selectedUnitId,id)
+  else s.selectUnit(id)
+}
 function Unit({piece, classic,realm}: {realm:boolean;piece: CombatUnit; classic: boolean}) {
   const rules=useGameStore(s=>s.match.rules)
   const leading=useGameStore(s=>piece.type==='ADVISOR' && piece.alive && s.match.formations.some(f=>f.status==='ACTIVE' && f.casterId===piece.id))
@@ -33,17 +43,13 @@ function Unit({piece, classic,realm}: {realm:boolean;piece: CombatUnit; classic:
     const k=t*t*(3-2*t)
     const x=start[0]+(end[0]-start[0])*k,z=start[2]+(end[2]-start[2])*k
     ref.current.position.set(x,realm?bridgeLift(x,z):0,z)
-  })
+  },-2)
   useLayoutEffect(()=>{
     if(!move) ref.current?.position.set(...toWorld(piece.position))
   },[move,piece.position])
   return <group ref={ref} position={start} onClick={event => {
     event.stopPropagation()
-    const s=useGameStore.getState()
-    if(!piece.alive) return
-    if(s.mode==='ATTACK' && s.selectedUnitId && deployAttack(s.match,s.selectedUnitId,piece.id)!==s.match)
-      s.strike(s.selectedUnitId,piece.id)
-    else s.selectUnit(piece.id)
+    choose(piece.id)
   }}>
     <CombatEffects piece={piece}><PieceModel piece={piece} rules={rules} leading={leading} classic={classic}/></CombatEffects>
     {rules==='CULTIVATION' && <StatusIndicators piece={piece} selected={selected}/>}
@@ -88,6 +94,10 @@ function Camera({reset,valleyMap,realm}: {reset: number; valleyMap:boolean;realm
 
 export function Battlefield({debug,reset,classic,valleyMap,terrainInfo,quality}: {quality:Quality;terrainInfo:boolean;debug: boolean; reset: number; classic: boolean; valleyMap:boolean}) {
   const m=useGameStore(s=>s.match)
+  const pool=useMemo(()=>visualPool(),[])
+  useEffect(()=>()=>pool.dispose(),[pool])
+  const entries=useMemo(()=>registry(),[])
+  const batched=m.rules==='CULTIVATION' && !classic
   const realm=realmVisible(m.rules,valleyMap)
   const pieces=m.pieces.filter(p=>p.alive || (m.phase==='RESOLVING' && m.resolutionResults.some(r=>r.hits?.some(h=>h.targetId===p.id && h.damage>0))))
   return <>
@@ -96,9 +106,11 @@ export function Battlefield({debug,reset,classic,valleyMap,terrainInfo,quality}:
     <group onClick={() => useGameStore.getState().clearSelection()}>
       {realm?<Realm quality={quality} debug={debug} hints={terrainInfo}/>:valleyMap ? <Terrain debug={debug}/> : <Surface debug={debug}/>}
     </group>
+    <VisualPool.Provider value={pool}><PieceBatch.Provider value={batched?entries:null}>
     {pieces.map(piece => <Unit realm={realm} key={piece.id} piece={piece} classic={classic}/>)}
+    {batched && <BoardInstances choose={choose}/>}</PieceBatch.Provider>
     <TerrainOverlay visible={terrainInfo && !realm}/>
-    <OrderMarkers/><FormationEffects/>
+    <OrderMarkers/><FormationEffects/></VisualPool.Provider>
     <Camera key={String(realm)} reset={reset} valleyMap={valleyMap} realm={realm}/>
   </>
 }

@@ -1,7 +1,8 @@
 import { SkillEffects } from './SkillEffects'
 import { CombatLabel } from './CombatLabel'
 import { useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
+import {PieceBatch,type Anchor} from '../cultivation/pieceBatch'
+import { useRef,useContext,useLayoutEffect } from 'react'
 import type { Group } from 'three'
 import type { ReactNode } from 'react'
 import { useGameStore,MOVE_MS,ANIMATION_MS } from '../../store/gameStore'
@@ -10,6 +11,13 @@ import { maxHP,type Unit } from './unitStats'
 
 export function CombatEffects({piece,children}:{piece:Unit;children:ReactNode}) {
   const body=useRef<Group>(null), impact=useRef<Group>(null), shot=useRef<Group>(null)
+  const batch=useContext(PieceBatch),entry=useRef<Anchor|null>(null)
+  useLayoutEffect(()=>{
+    if(!body.current || !batch)return
+    entry.current={piece,body:body.current,health:piece.hp/maxHP(piece)}
+    const remove=batch.register(entry.current)
+    return ()=>{remove();entry.current=null}
+  },[piece,batch])
   const prior=useRef<Group>(null), current=useRef<Group>(null)
   const m=useGameStore(s=>s.match)
   const barHeight=m.rules==='CULTIVATION'?1.02:.9
@@ -30,6 +38,7 @@ export function CombatEffects({piece,children}:{piece:Unit;children:ReactNode}) 
     const len=Math.hypot(tx-x,tz-z)||1
     body.current.position.set(lunge*(tx-x)/len,0,lunge*(tz-z)/len)
     body.current.scale.setScalar(piece.alive?1:1-hit)
+    if(entry.current)entry.current.health=((amount && t<.45?hits[0]?.previousHP:undefined)??piece.hp)/maxHP(piece)
     if(prior.current) prior.current.visible=t<.45
     if(current.current) current.current.visible=!amount || t>=.45
     if(impact.current) {
@@ -42,12 +51,12 @@ export function CombatEffects({piece,children}:{piece:Unit;children:ReactNode}) 
       shot.current.visible=t>0 && t<.45
       shot.current.position.set((tx-x)*travel,.48+Math.sin(Math.PI*travel)*.45,(tz-z)*travel)
     }
-  })
+  },-1)
   return <>
     {resolving && <SkillEffects piece={piece}/>}
     <group ref={body}>{children}
-      <group position={[0,barHeight,0]} scale={barScale} ref={current}><CombatLabel ratio={piece.hp/maxHP(piece)}/></group>
-      {amount>0 && <group position={[0,barHeight,0]} scale={barScale} ref={prior}><CombatLabel ratio={(hits[0]?.previousHP??piece.hp)/maxHP(piece)}/></group>}
+      {!batch && <group position={[0,barHeight,0]} scale={barScale} ref={current}><CombatLabel ratio={piece.hp/maxHP(piece)}/></group>}
+      {!batch && amount>0 && <group position={[0,barHeight,0]} scale={barScale} ref={prior}><CombatLabel ratio={(hits[0]?.previousHP??piece.hp)/maxHP(piece)}/></group>}
     </group>
     {target && cannon && <group ref={shot} visible={false}><mesh><sphereGeometry args={[.09,8,6]}/><meshBasicMaterial color="#ffd45a"/></mesh></group>}
     {amount>0 && <group ref={impact} visible={false}><mesh rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.27,.47,16]}/><meshBasicMaterial color="#fff0a8"/></mesh>

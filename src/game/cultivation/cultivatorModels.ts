@@ -93,13 +93,14 @@ const ornaments:Partial<Record<PieceType,(k:Artisan)=>void>>={
   CHARIOT(k){for(const s of [-1,1])k.sword([s*.108,.41,-.103],[s*.261,.86,-.149],'#b4e9ff',.031)},
   CANNON(k){k.oval('#b684ff',[.219,.79,.061],[.063,.075,.061]);k.ring('#a9c6ff',[.219,.79,.061],.091,.009,[.55,.22,.45])},
 }
-export function cultivatorModel(type:PieceType,faction:Faction){
+export function cultivatorModel(type:PieceType,faction:Faction,batched=false){
   const base=artisan(faction);base.pedestal()
   const body=artisan(faction);bodies[type](body)
   const decoration=ornaments[type],prop=artisan(faction)
   decoration?.(prop)
   const pedestal=base.finish(),figure=body.finish(),ornament=decoration?prop.finish():null
-  if(type==='HORSE' || type==='GENERAL' || type==='ADVISOR' || type==='SOLDIER')return {base:pedestal,body:figure,ornament}
+  if(batched){pedestal.dispose();return {base:null,body:figure,ornament}}
+  if(type==='HORSE' || type==='GENERAL' || type==='ADVISOR' || type==='CHARIOT' || type==='SOLDIER')return {base:pedestal,body:figure,ornament}
   const merged=mergeGeometries([pedestal,figure])
   pedestal.dispose();figure.dispose()
   return {base:null,body:merged,ornament}

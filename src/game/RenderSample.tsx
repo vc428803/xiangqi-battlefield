@@ -45,6 +45,7 @@ export function RenderSample() {
     console.info('Board sample', JSON.stringify({
       fps: +(data.frames / data.elapsed).toFixed(1), calls: gl.info.render.calls,
       meanMs:+(data.elapsed*1000/data.frames).toFixed(2),p95Ms:sorted[Math.ceil(sorted.length*.95)-1],p99Ms:sorted[Math.ceil(sorted.length*.99)-1],
+      renderCpuMs:p?.renderCpuMs,renderCpuPeak:p?.renderCpuPeak,programs:gl.info.programs?.length,textures:gl.info.memory.textures,
       mainTriangles:gl.info.render.triangles-(p?.shadow??0)-(p?.extra??0),shadowTriangles:p?.shadow,extraTriangles:p?.extra,
       shadowCalls:p?.shadowCalls,extraCalls:p?.extraCalls,
       triangles: gl.info.render.triangles, width: ctx.drawingBufferWidth,

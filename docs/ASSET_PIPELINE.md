@@ -120,3 +120,17 @@ Base Color 採 sRGB JPEG。LOD 1 與 2 的披肩及屋面另用第二套 UV、25
 | 2 | 2,349 | 494 | 234,980 | 2／5／5 |
 
 掌門 LOD 0/1/2 分別為 610,336／325,472／243,664 bytes，陣法師為 522,660／369,608／294,748 bytes。陣法師近景較舊版多 6,296 bytes，棋盤 LOD 1 少 5,416 bytes。所有 GLB 的前後材質名、透明模式、每個網格的 primitive、面數及貼圖大小均可逐項查閱。[GLB 清單](phase071c2c/assets.json)
+
+## Phase 07.1C.2D 共用棋子渲染與劍修
+
+在專案根目錄使用既有 Blender 5.2 執行 `blender --background --python tools/blender/build_sword.py`。造型在 `tools/blender/sword_artist.py`，編輯用原檔 `art/source/sword.blend` 為 706,712 bytes。分片衣襬、肩袖、髮束、劍匣及手持劍合入 SwordBody；LeftFlight 與 RightFlight 各自以劍柄為樞紐。ShadowProxy 只投影。每一檔均含 690 面陰影外殼。
+
+| LOD | 用途 | 可見面 | GLB bytes |
+|---|---|---:|---:|
+| 0 | Gallery／特寫 | 37,816 | 489,120 |
+| 1 | 棋盤 | 8,550 | 332,720 |
+| 2 | 低畫質／遠景 | 2,848 | 260,308 |
+
+BladeSilk 為 512²、93,792 bytes。LOD 1/2 的 UV1 法線和 ORM 各為 256²、34,194 和 39,073 bytes，已嵌入 GLB。每檔共用 SurfaceResponse，陣營差異由快取材質套色。標準畫質劍修單一 GLB 冷載入傳輸 10 ms、解析 28 ms，量測來自本機 Vite。
+
+[Blender 正面](phase071c2d/blender-front.jpg) · [側面](phase071c2d/blender-side.jpg) · [背面](phase071c2d/blender-back.jpg) · [衣髮細節](phase071c2d/blender-brocade.jpg) · [劍匣與飛劍](phase071c2d/blender-case.jpg)。

@@ -1,6 +1,7 @@
 import {useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
-import type {Group} from 'three'
+import {useVisualPool} from '../visualPool'
+import {SphereGeometry,RingGeometry,MeshBasicMaterial,type Group} from 'three'
 import {useGameStore,MOVE_MS,ANIMATION_MS} from '../../store/gameStore'
 import type {Unit} from './unitStats'
 import type {SkillId} from './skills'
@@ -20,6 +21,9 @@ export function SkillEffects({piece}:{piece:Unit}) {
 function Pulse({id,trail,robeWard}:{id:SkillId;robeWard:boolean;trail:[number,number]}) {
   const ref=useRef<Group>(null)
   const charge=id==='CAVALRY_CHARGE', shield=id==='IRON_GUARD'||id==='DEFENSIVE_FORMATION'
+  const pool=useVisualPool()
+  const dome=shield?pool.get('shield-dome',()=>new SphereGeometry(.63,12,8,0,Math.PI*2,0,Math.PI/2)):undefined
+  const glow=shield?pool.get('shield-'+id,()=>new MeshBasicMaterial({color:colors[id],transparent:true,opacity:.34,depthWrite:false})):undefined
   useFrame(()=>{
     if(!ref.current) return
     const elapsed=performance.now()-useGameStore.getState().animationStart
@@ -30,9 +34,8 @@ function Pulse({id,trail,robeWard}:{id:SkillId;robeWard:boolean;trail:[number,nu
     ref.current.rotation.y=t*2
   })
   return <group ref={ref} visible={false} position={[0,.12,0]}>
-    <mesh rotation={[shield?0:-Math.PI/2,0,0]}>
-      {shield?<sphereGeometry args={[.63,12,8,0,Math.PI*2,0,Math.PI/2]}/>:
-        id==='ARMOR_BREAK'?<octahedronGeometry args={[.48,0]}/>:<ringGeometry args={[.72,1,charge?12:32]}/>}
+    {shield?<mesh name="Ward" dispose={null} geometry={dome} material={glow}/>:<mesh rotation={[-Math.PI/2,0,0]}>
+      {id==='ARMOR_BREAK'?<octahedronGeometry args={[.48,0]}/>:<ringGeometry args={[.72,1,charge?12:32]}/>}
       <meshBasicMaterial color={colors[id]} transparent opacity={shield?.34:.6} depthWrite={false} wireframe={id==='ARMOR_BREAK'}/>
-    </mesh>{robeWard && <mesh raycast={()=>null} rotation={[-Math.PI/2,0,0]} position={[0,.04,0]}><ringGeometry args={[.51,.54,32]}/><meshBasicMaterial color="#c4dfd4"/></mesh>}</group>
+    </mesh>}{robeWard && <mesh raycast={()=>null} rotation={[-Math.PI/2,0,0]} position={[0,.04,0]}><primitive attach="geometry" object={pool.get('ward-rim',()=>new RingGeometry(.51,.54,32))}/><primitive attach="material" object={pool.get('ward-rim-material',()=>new MeshBasicMaterial({color:'#c4dfd4'}))}/></mesh>}</group>
 }
