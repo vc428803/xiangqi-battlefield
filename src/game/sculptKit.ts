@@ -13,7 +13,7 @@ const ivory = '#f2dfb0'
 
 // Sculpt in local coordinates with the front facing +Z. Bake each miniature
 // into a single vertex-coloured mesh so detail does not multiply draw calls.
-export function createSculptKit(faction: Faction) {
+export function createSculptKit(faction: Faction, ovalSegments: [number,number] = [8,6]) {
   const lacquer = faction === 'red' ? '#a63228' : '#263840'
   const trim = faction === 'red' ? gold : '#a8bcb5'
   const parts: BufferGeometry[] = []
@@ -32,7 +32,7 @@ export function createSculptKit(faction: Faction) {
     place(new BoxGeometry(), color, at, size, tilt)
   }
   function oval(color: string, at: Triple, radii: Triple, tilt: Triple = [0,0,0]) {
-    place(new SphereGeometry(1, 8, 6), color, at, radii, tilt)
+    place(new SphereGeometry(1, ...ovalSegments), color, at, radii, tilt)
   }
   function taper(color: string, at: Triple, top: number, bottom: number, height: number,
     sides = 8, tilt: Triple = [0,0,0]) {
@@ -63,5 +63,5 @@ export function createSculptKit(faction: Faction) {
     for (const part of parts) part.dispose()
     return mesh
   }
-  return { lacquer, trim, wood, ivory, iron, legs, wheels, flag, box, oval, taper, helmet, finish }
+  return { place, lacquer, trim, wood, ivory, iron, legs, wheels, flag, box, oval, taper, helmet, finish }
 }

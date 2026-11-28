@@ -1,5 +1,13 @@
 # 戰場架構
 
+## Phase 07.1A 修士模型與狀態
+
+棋盤和 Gallery 皆經過 PieceModel。它由棋型及規則模式選擇 ClassicPiece、軍事雕塑或 Cultivator。cultivatorKit 延用 sculptKit 的頂點上色與幾何合併，提供臉、髮髻、衣領、袍裙、鑲邊寬袖、分節手臂、劍及玉座。cultivatorModels 的七個配方決定姿態、剪影及法器。武器、衣褶與金屬紋路都是實際幾何。
+
+CultivatorStudio 以職業和陣營為鍵，在 Canvas 內共用幾何、頂點色材質和職業銘牌材質，隨 Canvas 生命週期釋放。靜態人物與底座合併，遁修將底座獨立以供御劍浮動。待機物件共用一次 useFrame 和同一時間取樣。Gallery 的標籤使用面向鏡頭的貼圖 Sprite。
+
+status.ts 讀取已啟動陣法、共享冷卻及 RESOLVING 已公開的支援結果。skillMarkers.ts 沿用己方部署預演；兩段衝鋒只用選取者本輪的臨時落點。Rune 是不可攔截點擊的呈現層，部署仍走原有控制器。
+
 ## Phase 07.1 修仙規則
 
 `Match.rules` 與 `Match.formations` 隨對局保存。App 的地圖、模型與 Gallery 屬於展示狀態。`cultivation/classes.ts` 映射名稱與描述，`formations.ts` 驗證中心、原參與者及減益。`round.ts` 在移動後和傷害後各驗陣一次，`skillResolution.ts` 統一計算含地形、支援、陣法的有效能力。`FormationPanel` 與 `FormationEffects` 各自負責部署及視覺呈現。獨立驗收頁 `/fixtures/formation.html?profile` 僅在開發伺服器使用。

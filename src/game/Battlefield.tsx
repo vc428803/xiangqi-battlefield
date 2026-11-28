@@ -13,10 +13,12 @@ import { Terrain } from './terrain/Terrain'
 import { valley } from './terrain/map'
 import { MOVE_MS,useGameStore } from '../store/gameStore'
 
+import {Rune,StatusIndicators} from './cultivation/Rune'
 import {FormationEffects} from './cultivation/FormationEffects'
 import {TerrainOverlay} from './terrain/TerrainOverlay'
 
 function Unit({piece, classic}: {piece: CombatUnit; classic: boolean}) {
+  const rules=useGameStore(s=>s.match.rules)
   const selected = useGameStore(s => s.selectedUnitId === piece.id)
   const move=useGameStore(s=>s.match.phase==='RESOLVING' ? s.match.resolutionResults.find(r=>r.moved && r.order.pieceId===piece.id)?.order : undefined)
   const ref=useRef<Group>(null)
@@ -38,8 +40,10 @@ function Unit({piece, classic}: {piece: CombatUnit; classic: boolean}) {
       s.strike(s.selectedUnitId,piece.id)
     else s.selectUnit(piece.id)
   }}>
-    <CombatEffects piece={piece}><PieceModel piece={piece} classic={classic}/></CombatEffects>
-    {selected && <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.018,0]}>
+    <CombatEffects piece={piece}><PieceModel piece={piece} rules={rules} classic={classic}/></CombatEffects>
+    {rules==='CULTIVATION' && <StatusIndicators piece={piece} selected={selected}/>}
+    {selected && rules==='CULTIVATION' && <Rune kind="select" radius={.50}/>}
+    {selected && rules==='CLASSIC_WAR' && <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.018,0]}>
       <ringGeometry args={[pieceSize.radius,pieceSize.ringRadius,48]}/>
       <meshBasicMaterial color="#ffdc63" toneMapped={false}/>
     </mesh>}

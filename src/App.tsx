@@ -15,11 +15,18 @@ import {MatchDesk} from './game/match/MatchDesk'
 
 import {classes,unitName,type RulesMode} from './game/cultivation/classes'
 
+import {SkillHintContext,type SkillDraft} from './game/cultivation/SkillHints'
+import {CultivatorStudio} from './game/cultivation/CultivatorStudio'
+import {CultivationGallery} from './game/cultivation/Gallery'
+
 export default function App() {
   const [terrainInfo,setTerrainInfo]=useState(true)
   const [debug,setDebug] = useState(false)
   const [reset,setReset] = useState(0)
   const [gallery,setGallery] = useState(false)
+  const [draft,setDraft]=useState<SkillDraft>(null)
+  const [idle,setIdle]=useState(true)
+  const [lineup,setLineup]=useState(false)
   const [classic,setClassic] = useState(false)
   const [valleyMap,setValleyMap] = useState(true)
   const [type,setType] = useState<PieceType>('GENERAL')
@@ -29,7 +36,7 @@ export default function App() {
   const id = useGameStore(s => s.selectedUnitId)
   const piece = useGameStore(s=>s.match.pieces.find(p=>p.id===id))
   const handoff=useGameStore(s=>s.handoff)
-  return <main className="app-shell">
+  return <SkillHintContext.Provider value={{draft,setDraft}}><main className={cultivation?"app-shell cultivation":"app-shell"}>
     <header className="hud" inert={handoff}>
       <div><h1>{gallery ? '兵種展示' : cultivation?'弈道：修仙戰場':'象棋戰場'}</h1><p className="subtitle">{cultivation?'Dao Battlefield':'Xiangqi Battlefield'}</p></div>
       <div className="tools">
@@ -39,11 +46,13 @@ export default function App() {
         }}><option value="CLASSIC_WAR">象棋戰略</option><option value="CULTIVATION">修仙戰略</option></select></label>
         <MatchDesk key={match.phase==='GAME_OVER'?'ended':'playing'} match={match}/>
         <button onClick={() => setGallery(v => !v)}>{gallery ? '返回棋盤' : '兵種展示'}</button>
+        {cultivation && <button aria-pressed={idle} onClick={()=>setIdle(v=>!v)}>待機靈氣 {idle?'開':'關'}</button>}
         {gallery ? <>
-          <select aria-label="兵種" value={type} onChange={e => setType(e.target.value as PieceType)}>
+          {cultivation && <button aria-pressed={lineup} onClick={()=>setLineup(v=>!v)}>{lineup?'單人檢視':'七職業並列'}</button>}
+          <select disabled={cultivation && lineup} aria-label="兵種" value={type} onChange={e => setType(e.target.value as PieceType)}>
             {(Object.keys(labels) as PieceType[]).map(t => <option key={t} value={t}>{unitName(match.rules,t,faction)}</option>)}
           </select>
-          {cultivation && <span className="cultivation-art">{classes[type][2]} · {classes[type][3]}</span>}
+          {cultivation && !lineup && <span className="cultivation-art">{classes[type][2]} · {classes[type][3]}</span>}
           <button onClick={() => setFaction(v => v === 'red' ? 'black' : 'red')}>{factionNames[faction]} · 切換陣營</button>
         </> : <>
         <label className="map-picker">地圖 <select value={valleyMap ? 'valley' : 'classic'} onChange={e=>setValleyMap(e.target.value==='valley')}>
@@ -63,15 +72,17 @@ export default function App() {
     <section className="viewport" inert={handoff} aria-label="3D 象棋戰場">
       <Canvas key={gallery ? 'gallery' : 'board'} camera={{fov:48, position:[1.25,1,1.7]}} shadows="percentage" dpr={[1,2]} onPointerMissed={() => useGameStore.getState().clearSelection()}>
         <color attach="background" args={[valleyMap && !gallery ? '#333d39' : '#151713']}/>
-        {gallery ? <>
+        <CultivatorStudio idle={cultivation && idle}>
+        {gallery && cultivation?<CultivationGallery type={type} faction={faction} lineup={lineup}/>:gallery ? <>
           <ambientLight intensity={1.5}/>
           <directionalLight position={[3,12,5]} intensity={2}/>
           <group rotation={[0, faction === 'red' ? Math.PI : 0, 0]}><PieceModel piece={{type,faction}}/></group>
           <OrbitControls makeDefault target={[0,.35,0]} enablePan={false} minDistance={1.1} maxDistance={4}/>
         </> : <Battlefield terrainInfo={terrainInfo} debug={debug} reset={reset} classic={classic} valleyMap={valleyMap}/>}
+        </CultivatorStudio>
         {import.meta.env.DEV && !gallery && !classic && location.search === '?profile' && <RenderSample/>}
       </Canvas>
       <div className="controls-hint">拖曳旋轉 · 滾輪縮放</div>
     </section>
-  </main>
+  </main></SkillHintContext.Provider>
 }

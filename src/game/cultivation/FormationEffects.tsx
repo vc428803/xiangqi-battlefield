@@ -7,6 +7,8 @@ import {binding,bindingPenalty,participants,type Formation} from './formations'
 import {useGameStore,MOVE_MS,ANIMATION_MS} from '../../store/gameStore'
 import {deployFormation} from '../commands/round'
 
+import {Rune} from './Rune'
+
 const ignore=()=>null
 function Sigil({formation:f}:{formation:Formation}){
   const root=useRef<Group>(null),ink=useRef<MeshBasicMaterial>(null)
@@ -49,7 +51,6 @@ export function FormationEffects(){
     {m.formations.filter(f=>f.status==='ACTIVE' || (m.phase==='RESOLVING' && f.brokenRound===m.roundNumber)).map(f=><Sigil key={f.id} formation={f}/>)}
     {centers.map(c=>{const [x,,z]=toWorld(c);return <mesh key={x+','+z} position={[x,.1,z]} rotation={[-Math.PI/2,0,0]}
       onClick={e=>{e.stopPropagation();if(caster)form(caster.id,c)}}><circleGeometry args={[.3,24]}/><meshBasicMaterial color="#adffdb"/></mesh>})}
-    {m.pieces.filter(p=>bindingPenalty(p,m.formations)>0).map(p=>{const [x,,z]=toWorld(p.position);return <mesh raycast={ignore} key={p.id} position={[x,.1,z]} rotation={[-Math.PI/2,0,0]}>
-      <ringGeometry args={[.43,.51,8]}/><meshBasicMaterial color="#db9bff"/></mesh>})}
+    {m.pieces.filter(p=>bindingPenalty(p,m.formations)>0).map(p=>{const [x,,z]=toWorld(p.position);return <group key={p.id} position={[x,0,z]}><Rune kind="bound"/></group>})}
   </>
 }

@@ -17,6 +17,7 @@ import {GameGuide} from '../match/GameGuide'
 import {artName,classes,unitName} from '../cultivation/classes'
 import {binding,bindingPenalty} from '../cultivation/formations'
 import {effectiveStats} from './skillResolution'
+import {cultivatorStatus} from '../cultivation/status'
 import {FormationPanel} from '../cultivation/FormationPanel'
 
 const coord=(p:Position)=>`(${p.column}, ${p.row})`
@@ -45,6 +46,7 @@ export function CommandPanel({gallery}:{gallery:boolean}) {
   const estimate=(id:string,target:string)=>previewOrder(m,m.pieces.find(p=>p.id===id)!,target)?.damage??'—'
   const remaining=selected?Math.max(0,(m.nextAvailableRound[selected.id]??0)-m.roundNumber):0
   const skillName=(id:string)=>artName(m.rules,m.pieces.find(p=>p.id===id)!.type)
+  const status=selected && m.rules==='CULTIVATION'?cultivatorStatus(m,selected):null
   const effective=selected && effectiveStats(selected,m.formations,skillAtk,skillDef)
   const canForm=selected?.type==='ADVISOR' && m.rules==='CULTIVATION' && !m.formations.some(v=>v.status==='ACTIVE' && v.faction===f)
   return <aside className="command-panel" aria-label="作戰指令">
@@ -53,6 +55,7 @@ export function CommandPanel({gallery}:{gallery:boolean}) {
     {selected && <div>HP {selected.hp}/{maxHP(selected)} · ATK {stats[selected.type].attack} · DEF {stats[selected.type].defense}</div>}
     {selected && m.rules==='CULTIVATION' && <div className="cultivation-art">{classes[selected.type][1]} · {classes[selected.type][3]} {bindingPenalty(selected,m.formations)>0 && '受困 · 攻防 −'+binding.penalty}</div>}
     {m.formations.filter(v=>v.status==='ACTIVE' || v.brokenRound===m.roundNumber).map(v=><div key={v.id}>{factionNames[v.faction]} · {binding.name} {coord(v.centerPosition)} · {v.status==='ACTIVE'?'啟動中':'已破陣'}</div>)}
+    {status && <div>{[status.node,status.cooldown?'功法冷卻 '+status.cooldown+' 回合':'',...status.buffs].filter(Boolean).join(' · ')}</div>}
     {selected && tile && effective && <div>{tile.name} · 地形 ATK +{tile.attack} ／ DEF +{tile.defense}<br/>己方預定技能 ATK +{skillAtk} ／ DEF +{skillDef}<br/>預估有效 ATK {effective.attack} ／ DEF {effective.defense}</div>}
     {m.pieces.some(p=>!p.alive) && <details><summary>陣亡紀錄</summary>{m.pieces.filter(p=>!p.alive).map(p=><div key={p.id}>{name(p.id)} {coord(p.position)}</div>)}</details>}
     {f ? <>

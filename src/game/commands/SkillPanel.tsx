@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState,useContext,useEffect} from 'react'
 import {useGameStore} from '../../store/gameStore'
 import {destinations} from './movement'
 import {skills,skillError} from './skills'
@@ -7,8 +7,12 @@ import {artName,classes,unitName} from '../cultivation/classes'
 import type {Unit} from './unitStats'
 import {riverMessage} from '../terrain/strategy'
 
+import {SkillHintContext} from '../cultivation/SkillHints'
+
 export function SkillPanel({p}:{p:Unit}) {
   const {match:m,cast}=useGameStore()
+  const {setDraft}=useContext(SkillHintContext)
+  useEffect(()=>()=>setDraft(null),[setDraft])
   const def=skills[p.type]
   const [square,setSquare]=useState(''),[target,setTarget]=useState('')
   const coords=(u:{column:number;row:number})=>[u.column,u.row].join(',')
@@ -22,7 +26,10 @@ export function SkillPanel({p}:{p:Unit}) {
   const spec={skillId:def.id,targetId:d?.id}
   const preview=ready?previewOrder(m,p,d?.id,spec,to):undefined
   return <div className="skill-panel"><strong>{artName(m.rules,p.type)}</strong> · {m.rules==='CULTIVATION' && classes[p.type][3]} {def.description}
-    {def.target==='charge' && <label>衝鋒目的地 <select value={square} onChange={e=>{setSquare(e.target.value);setTarget('')}}>
+    {def.target==='charge' && <label>衝鋒目的地 <select value={square} onChange={e=>{const value=e.target.value
+        setSquare(value);setTarget('')
+        const destination=moves.find(v=>coords(v)===value)
+        setDraft(destination && m.rules==='CULTIVATION'?{match:m,pieceId:p.id,destination}:null)}}>
       <option value="">選擇座標</option>{moves.map(v=><option key={coords(v)}>{coords(v)}</option>)}</select></label>}
     {needsTarget && <label>技能目標 <select value={d?.id??''} onChange={e=>setTarget(e.target.value)}>
       <option value="">選擇棋子</option>{targets.map(u=><option key={u.id} value={u.id}>{unitName(m.rules,u.type,u.faction)} ({coords(u.position)})</option>)}</select></label>}

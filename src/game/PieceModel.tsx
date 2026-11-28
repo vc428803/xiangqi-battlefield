@@ -5,10 +5,14 @@ import { makeTexture } from './texture'
 import { ClassicPiece } from './ClassicPiece'
 import { sculpt } from './sculpt'
 
+import {Cultivator} from './cultivation/CultivatorStudio'
+import type {RulesMode} from './cultivation/classes'
+
 type Appearance = Pick<Piece, 'type' | 'faction'>
 
-export function PieceModel({piece, classic = false}: {piece: Appearance; classic?: boolean}) {
-  return classic ? <ClassicPiece piece={piece}/> : <Miniature piece={piece}/>
+export function PieceModel({piece, classic = false,rules='CLASSIC_WAR',portrait=false}: {piece: Appearance; classic?: boolean;rules?:RulesMode;portrait?:boolean}) {
+  if(classic)return <ClassicPiece piece={piece}/>
+  return rules==='CULTIVATION'?<Cultivator piece={piece} portrait={portrait}/>:<Miniature piece={piece}/>
 }
 
 function Miniature({piece}: {piece: Appearance}) {
