@@ -1,0 +1,46 @@
+{
+  "orders": [
+    {
+      "piece": "black-ADVISOR-3",
+      "action": "IRON_GUARD",
+      "error": null
+    },
+    {
+      "piece": "black-CHARIOT-8",
+      "action": "ARMOR_BREAK",
+      "damage": 40,
+      "error": null
+    },
+    {
+      "piece": "black-GENERAL-4",
+      "action": "COMMAND_AURA",
+      "error": null
+    },
+    {
+      "piece": "red-CANNON-7",
+      "action": "AREA_BOMBARDMENT",
+      "damage": 45,
+      "error": null
+    },
+    {
+      "piece": "red-ELEPHANT-2",
+      "action": "HEAVY_STOMP",
+      "damage": 15,
+      "error": null
+    },
+    {
+      "piece": "red-HORSE-1",
+      "action": "CAVALRY_CHARGE",
+      "moved": true,
+      "damage": 30,
+      "error": null
+    }
+  ],
+  "outcome": {
+    "phase": "ROUND_COMPLETE",
+    "dead": [
+      "black-SOLDIER-0"
+    ],
+    "formations": []
+  }
+}

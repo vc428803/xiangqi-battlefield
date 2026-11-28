@@ -1,0 +1,16 @@
+{
+  "orders": [
+    {
+      "piece": "red-ADVISOR-3",
+      "action": "FORMATION",
+      "error": null
+    }
+  ],
+  "outcome": {
+    "phase": "ROUND_COMPLETE",
+    "dead": [],
+    "formations": [
+      "ACTIVE"
+    ]
+  }
+}

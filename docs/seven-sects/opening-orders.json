@@ -1,0 +1,32 @@
+{
+  "orders": [
+    {
+      "piece": "black-CANNON-1",
+      "action": "ATTACK",
+      "damage": 35,
+      "error": null
+    },
+    {
+      "piece": "red-CANNON-7",
+      "action": "MOVE",
+      "moved": true,
+      "error": null
+    },
+    {
+      "piece": "red-SOLDIER-2",
+      "action": "MOVE",
+      "moved": true,
+      "error": null
+    },
+    {
+      "piece": "red-SOLDIER-4",
+      "action": "DEFENSIVE_FORMATION",
+      "error": null
+    }
+  ],
+  "outcome": {
+    "phase": "ROUND_COMPLETE",
+    "dead": [],
+    "formations": []
+  }
+}

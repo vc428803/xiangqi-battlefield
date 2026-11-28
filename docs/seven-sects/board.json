@@ -1,0 +1,38 @@
+{
+  "coldMs": 4468.600000023842,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.15.6607)",
+  "browser": "Chrome/145.0.7632.119",
+  "canvas": [
+    1200,
+    754
+  ],
+  "dpr": 1,
+  "webglError": 0,
+  "counts": {
+    "inkADVISOR": "4",
+    "inkCANNON": "4",
+    "inkCHARIOT": "4",
+    "inkELEPHANT": "4",
+    "inkGENERAL": "2",
+    "inkHORSE": "4",
+    "inkSOLDIER": "10"
+  },
+  "frames": 90,
+  "fps": 59.99999999999999,
+  "meanMs": 16.666666666666668,
+  "p95Ms": 17,
+  "p99Ms": 17.100000023841858,
+  "calls": 64,
+  "triangles": 181348,
+  "peakCalls": 64,
+  "peakTriangles": 181348,
+  "shadow": {
+    "calls": 7,
+    "triangles": 50648
+  },
+  "visibleTriangles": 130700,
+  "geometries": 49,
+  "textures": 35,
+  "textureBytes": 57802500,
+  "errors": []
+}

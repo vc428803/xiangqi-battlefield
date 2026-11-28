@@ -31,7 +31,7 @@ function choose(id:string){
   if(s.mode==='ATTACK' && s.selectedUnitId && deployAttack(s.match,s.selectedUnitId,id)!==s.match)s.strike(s.selectedUnitId,id)
   else s.selectUnit(id)
 }
-function Unit({piece, classic,realm}: {realm:boolean;piece: CombatUnit; classic: boolean}) {
+function Unit({piece, classic,realm, useSprite}: {useSprite?:boolean;realm:boolean;piece: CombatUnit; classic: boolean}) {
   const rules=useGameStore(s=>s.match.rules)
   const leading=useGameStore(s=>piece.type==='ADVISOR' && piece.alive && s.match.formations.some(f=>f.status==='ACTIVE' && f.casterId===piece.id))
   const selected = useGameStore(s => s.selectedUnitId === piece.id)
@@ -52,7 +52,7 @@ function Unit({piece, classic,realm}: {realm:boolean;piece: CombatUnit; classic:
     event.stopPropagation()
     choose(piece.id)
   }}>
-    <CombatEffects piece={piece}><PieceModel piece={piece} rules={rules} leading={leading} classic={classic}/></CombatEffects>
+    <CombatEffects piece={piece}>{!useSprite && <PieceModel piece={piece} rules={rules} leading={leading} classic={classic}/>}</CombatEffects>
     {rules==='CULTIVATION' && <StatusIndicators piece={piece} selected={selected}/>}
     {selected && rules==='CULTIVATION' && <Rune kind="select" radius={.50}/>}
     {selected && rules==='CLASSIC_WAR' && <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.018,0]}>
@@ -80,7 +80,7 @@ function Camera({reset,valleyMap,realm}: {reset: number; valleyMap:boolean;realm
     minDistance={5} maxDistance={distance*2} maxPolarAngle={1.32}/>
 }
 
-export function Battlefield({debug,reset,classic,valleyMap,terrainInfo,quality}: {quality:Quality;terrainInfo:boolean;debug: boolean; reset: number; classic: boolean; valleyMap:boolean}) {
+export function Battlefield({debug,reset,classic,valleyMap,terrainInfo,quality,sprites,renderSprites,renderFurniture}: {sprites?:readonly CombatUnit['type'][];renderFurniture?:(entries:ReturnType<typeof registry>,select:typeof choose)=>React.ReactNode;renderSprites?:(entries:ReturnType<typeof registry>,select:typeof choose)=>React.ReactNode;quality:Quality;terrainInfo:boolean;debug: boolean; reset: number; classic: boolean; valleyMap:boolean}) {
   const m=useGameStore(s=>s.match)
   const pool=useMemo(()=>visualPool(),[])
   useEffect(()=>()=>pool.dispose(),[pool])
@@ -95,8 +95,8 @@ export function Battlefield({debug,reset,classic,valleyMap,terrainInfo,quality}:
       {realm?<Realm quality={quality} debug={debug} hints={terrainInfo}/>:valleyMap ? <Terrain debug={debug}/> : <Surface debug={debug}/>}
     </group>
     <VisualPool.Provider value={pool}><PieceBatch.Provider value={batched?entries:null}>
-    {pieces.map(piece => <Unit realm={realm} key={piece.id} piece={piece} classic={classic}/>)}
-    {batched && <BoardInstances choose={choose}/>}</PieceBatch.Provider>
+    {pieces.map(piece => <Unit useSprite={batched && sprites?.includes(piece.type)} realm={realm} key={piece.id} piece={piece} classic={classic}/>)}
+    {batched && renderSprites?.(entries,choose)}{batched && (renderFurniture?.(entries,choose)??<BoardInstances choose={choose}/>)}</PieceBatch.Provider>
     <TerrainOverlay visible={terrainInfo && !realm}/>
     <OrderMarkers/><FormationEffects/></VisualPool.Provider>
     <Camera key={String(realm)} reset={reset} valleyMap={valleyMap} realm={realm}/>
