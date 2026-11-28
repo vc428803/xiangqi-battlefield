@@ -13,6 +13,8 @@ import {ObjectivePanel} from './game/terrain/ObjectivePanel'
 
 import {MatchDesk} from './game/match/MatchDesk'
 
+import {classes,unitName,type RulesMode} from './game/cultivation/classes'
+
 export default function App() {
   const [terrainInfo,setTerrainInfo]=useState(true)
   const [debug,setDebug] = useState(false)
@@ -23,19 +25,25 @@ export default function App() {
   const [type,setType] = useState<PieceType>('GENERAL')
   const [faction,setFaction] = useState<Faction>('red')
   const match=useGameStore(s=>s.match)
+  const cultivation=match.rules==='CULTIVATION'
   const id = useGameStore(s => s.selectedUnitId)
   const piece = useGameStore(s=>s.match.pieces.find(p=>p.id===id))
   const handoff=useGameStore(s=>s.handoff)
   return <main className="app-shell">
     <header className="hud" inert={handoff}>
-      <div><h1>{gallery ? '兵種展示' : '象棋戰場'}</h1><p className="subtitle">Xiangqi Battlefield</p></div>
+      <div><h1>{gallery ? '兵種展示' : cultivation?'弈道：修仙戰場':'象棋戰場'}</h1><p className="subtitle">{cultivation?'Dao Battlefield':'Xiangqi Battlefield'}</p></div>
       <div className="tools">
+        <label className="map-picker">對局規則 <select value={match.rules} disabled={match.phase==='RESOLVING'} onChange={e=>{
+          const progressed=match.roundNumber>1 || match.orders.length>0 || match.phase!=='RED_PLANNING'
+          if(!progressed || window.confirm('切換規則將清除目前對局並重新開局，確定？')) useGameStore.getState().restart(e.target.value as RulesMode)
+        }}><option value="CLASSIC_WAR">象棋戰略</option><option value="CULTIVATION">修仙戰略</option></select></label>
         <MatchDesk key={match.phase==='GAME_OVER'?'ended':'playing'} match={match}/>
         <button onClick={() => setGallery(v => !v)}>{gallery ? '返回棋盤' : '兵種展示'}</button>
         {gallery ? <>
           <select aria-label="兵種" value={type} onChange={e => setType(e.target.value as PieceType)}>
-            {(Object.keys(labels) as PieceType[]).map(t => <option key={t} value={t}>{labels[t][faction]}</option>)}
+            {(Object.keys(labels) as PieceType[]).map(t => <option key={t} value={t}>{unitName(match.rules,t,faction)}</option>)}
           </select>
+          {cultivation && <span className="cultivation-art">{classes[type][2]} · {classes[type][3]}</span>}
           <button onClick={() => setFaction(v => v === 'red' ? 'black' : 'red')}>{factionNames[faction]} · 切換陣營</button>
         </> : <>
         <label className="map-picker">地圖 <select value={valleyMap ? 'valley' : 'classic'} onChange={e=>setValleyMap(e.target.value==='valley')}>
@@ -43,7 +51,7 @@ export default function App() {
         </select></label>
         <button aria-pressed={classic} onClick={() => setClassic(v => !v)}>{classic ? '使用立體兵種' : '使用傳統棋子'}</button>
         <div className="status" aria-live="polite">{piece
-          ? `${factionNames[piece.faction]} · ${labels[piece.type][piece.faction]}（${piece.position.column}, ${piece.position.row}）`
+          ? `${factionNames[piece.faction]} · ${unitName(match.rules,piece.type,piece.faction)}（${piece.position.column}, ${piece.position.row}）`
           : '點擊棋子以選取'}</div>
         <button onClick={() => setReset(v => v+1)}>恢復鏡頭</button>
         <button aria-pressed={terrainInfo} onClick={()=>setTerrainInfo(v=>!v)}>地形提示 {terrainInfo?'開':'關'}</button>

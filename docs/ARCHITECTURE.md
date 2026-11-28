@@ -1,5 +1,9 @@
 # 戰場架構
 
+## Phase 07.1 修仙規則
+
+`Match.rules` 與 `Match.formations` 隨對局保存。App 的地圖、模型與 Gallery 屬於展示狀態。`cultivation/classes.ts` 映射名稱與描述，`formations.ts` 驗證中心、原參與者及減益。`round.ts` 在移動後和傷害後各驗陣一次，`skillResolution.ts` 統一計算含地形、支援、陣法的有效能力。`FormationPanel` 與 `FormationEffects` 各自負責部署及視覺呈現。獨立驗收頁 `/fixtures/formation.html?profile` 僅在開發伺服器使用。
+
 Phase 05.5 由 `match/config.ts` 集中對局參數。部署預估只呼叫 adjudicateOrders。正式 resolveRound 在雙方鎖定後依序處理指令、橋權與得分、戰績及歷史，最後由 decideVictory 讀取最終存活盤面與統計。records.ts 對照傷害前後 HP 記錄各陣營實損。勝負 reason 保存觸發條件，criterion 保存分出高下或平手的比較項目。
 
 Match.result 在 RESOLVING 時已固定。動畫完成回呼檢查起始時間與階段後才切換至 GAME_OVER；非終局則進入 ROUND_COMPLETE。地圖、Gallery、說明與結算介面的開關均獨立於 Match。歷史僅在記憶體保留。

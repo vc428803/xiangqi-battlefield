@@ -1,4 +1,6 @@
-# Xiangqi Battlefield
+# 弈道：修仙戰場 · Dao Battlefield
+
+Phase 07.1 在 v0.1.0 象棋戰略旁新增「修仙戰略」。從「對局規則」切換，選取修士查看功法，集齊四眼後由陣法師部署。詳見[修仙職業](docs/CULTIVATION_RULES.md)、[三回合布陣示例](docs/FORMATION_RULES.md)及[產品方向](docs/PRODUCT_VISION.md)。
 
 **本機雙人對戰 Playable MVP 候選版本 · Phase 05.5**。兩人輪流在同一裝置部署，提交後同步結算。擊敗敵方將帥、達到戰略積分門檻或打完最後一回合即可結束對局。點「遊戲說明」查看玩法。「戰鬥紀錄」可展開歷次已結算回合。結束後可查看戰場、比較雙方戰績或直接重開。重新整理頁面會清除本局。
 

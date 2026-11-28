@@ -2,6 +2,7 @@ import {balance,distance,skillError,type SkillId} from './skills'
 import {stats,type Unit} from './unitStats'
 import type { Result,Hit } from './round'
 
+import {bindingPenalty,type Formation} from '../cultivation/formations'
 import {bonusAt} from '../terrain/strategy'
 
 interface Effects { aura:Set<string>; guard:Set<string>; formation:Set<string> }
@@ -28,10 +29,15 @@ export function skillPlan(units:readonly Unit[],p:Unit,r:Result):Plan|undefined 
   return plan
 }
 export const emptyEffects=():Effects=>({aura:new Set(),guard:new Set(),formation:new Set()})
-export function hitList(p:Unit,plan:Plan,e:Effects):Hit[] {
-  const atk=stats[p.type].attack+bonusAt(p.position).attack+(e.aura.has(p.id)?balance.attackBonus:0)
+export function effectiveStats(p:Unit,forms:readonly Formation[],attackBonus=0,defenseBonus=0){
+  const penalty=bindingPenalty(p,forms),tile=bonusAt(p.position)
+  return {attack:Math.max(0,stats[p.type].attack+tile.attack+attackBonus-penalty),
+    defense:Math.max(0,stats[p.type].defense+tile.defense+defenseBonus-penalty)}
+}
+export function hitList(p:Unit,plan:Plan,e:Effects,forms:readonly Formation[]):Hit[] {
+  const atk=effectiveStats(p,forms,e.aura.has(p.id)?balance.attackBonus:0).attack
   return plan.recipients.map((d,index)=>{
-    const def=stats[d.type].defense+bonusAt(d.position).defense+(e.formation.has(d.id)?balance.defenseBonus:0)
+    const def=effectiveStats(d,forms,0,e.formation.has(d.id)?balance.defenseBonus:0).defense
     const base=Math.max(5,Math.floor(atk*(plan.splash && index>0?balance.splash:1))-Math.floor(def*(plan.pierce?balance.pierce:1)))
     return {targetId:d.id,previousHP:d.hp,damage:Math.max(0,base-(e.guard.has(d.id)?balance.guard:0))}
   })

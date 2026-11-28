@@ -1,3 +1,4 @@
+import type {Formation} from '../cultivation/formations'
 import { inRange } from './movement'
 import { emptyEffects,hitList,skillPlan } from './skillResolution'
 import { maxHP,type Unit } from './unitStats'
@@ -10,13 +11,13 @@ export function attackError(units:readonly Unit[],a:Unit|undefined,d:Unit|undefi
 }
 
 // Revalidate against the same post-movement snapshot for every attacker.
-export function combat(units:readonly Unit[],results:Result[]) {
+export function combat(units:readonly Unit[],results:Result[],formations:readonly Formation[]=[]) {
   const hits=new Map<string,number>()
   const resolved=results.map(r=>({...r}))
   const effects=emptyEffects()
   const attacks=resolved.flatMap(r=>{
     const o=r.order, p=units.find(u=>u.id===o.pieceId)
-    if(!p || r.error || o.type==='MOVE') return []
+    if(!p || r.error || o.type==='MOVE' || o.type==='FORMATION') return []
     const target=units.find(u=>u.id===o.targetId)
     if(o.type==='ATTACK') r.error=attackError(units,p,target)
     const plan=o.type==='SKILL'?skillPlan(units,p,r):{recipients:target?[target]:[]}
@@ -28,7 +29,7 @@ export function combat(units:readonly Unit[],results:Result[]) {
     return [{p,r,plan}]
   })
   for(const {p,r,plan} of attacks) {
-    r.hits=hitList(p,plan,effects)
+    r.hits=hitList(p,plan,effects,formations)
     r.damage=r.hits.reduce((n,h)=>n+h.damage,0)
     for(const h of r.hits) hits.set(h.targetId,(hits.get(h.targetId)??0)+h.damage)
   }

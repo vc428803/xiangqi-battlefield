@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {useGameStore} from '../../store/gameStore'
-import {labels,factionNames} from '../pieces'
-import {skills} from '../commands/skills'
+import {factionNames} from '../pieces'
+import {unitName,artName} from '../cultivation/classes'
+import {binding} from '../cultivation/formations'
 import {controlNames} from '../terrain/objectives'
 import {GameGuide} from './GameGuide'
 import type {Match} from '../commands/round'
@@ -24,7 +25,7 @@ function ResultSheet({result,match}:{result:MatchResult;match:Match}){
 function History({match}:{match:Match}){
   const name=(id:string)=>{
     const p=match.pieces.find(p=>p.id===id)
-    return p?factionNames[p.faction]+labels[p.type][p.faction]+' ('+id+')':id
+    return p?factionNames[p.faction]+unitName(match.rules,p.type,p.faction)+' ('+id+')':id
   }
   if(!match.history.length) return <p>首回合結算後，雙方指令與戰果會列在這裡。</p>
   return <>{[...match.history].reverse().map((h,i)=><details key={h.round} open={i===0}>
@@ -33,7 +34,7 @@ function History({match}:{match:Match}){
     {h.results.length===0 && <p>雙方待命</p>}
     {h.results.map(r=>{
       const o=r.order, unit=match.pieces.find(p=>p.id===o.pieceId)!
-      const action=o.type==='SKILL'?skills[unit.type].name:o.type==='MOVE'?'移動':'攻擊'
+      const action=o.type==='SKILL'?artName(match.rules,unit.type):o.type==='FORMATION'?binding.name:o.type==='MOVE'?'移動':'攻擊'
       return <p key={o.id}>{name(o.pieceId)} · {action} ({o.from.column},{o.from.row}) → ({o.to.column},{o.to.row})
         {o.type!=='MOVE' && o.targetId && ' · 目標 '+name(o.targetId)}
         {r.moved && ' · 移動成功'} {r.error??(o.type==='MOVE'?'':' · 成功')}

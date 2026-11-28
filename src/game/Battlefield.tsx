@@ -13,6 +13,7 @@ import { Terrain } from './terrain/Terrain'
 import { valley } from './terrain/map'
 import { MOVE_MS,useGameStore } from '../store/gameStore'
 
+import {FormationEffects} from './cultivation/FormationEffects'
 import {TerrainOverlay} from './terrain/TerrainOverlay'
 
 function Unit({piece, classic}: {piece: CombatUnit; classic: boolean}) {
@@ -71,7 +72,7 @@ export function Battlefield({debug,reset,classic,valleyMap,terrainInfo}: {terrai
     </group>
     {pieces.map(piece => <Unit key={piece.id} piece={piece} classic={classic}/>)}
     <TerrainOverlay visible={terrainInfo}/>
-    <OrderMarkers/>
+    <OrderMarkers/><FormationEffects/>
     <Camera reset={reset} valleyMap={valleyMap}/>
   </>
 }

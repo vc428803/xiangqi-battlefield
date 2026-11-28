@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { freshMatch,deploy,deployAttack,deploySkill,cancel,submit,finish,nextRound,type Match } from '../game/commands/round'
+import { freshMatch,deployFormation,deploy,deployAttack,deploySkill,cancel,submit,finish,nextRound,type Match } from '../game/commands/round'
 import type { Position } from '../game/board'
 import type { Faction } from '../game/pieces'
 
@@ -8,7 +8,9 @@ export const ANIMATION_MS=2100
 
 import type { SkillSpec } from '../game/commands/skills'
 
-type Mode='MOVE'|'ATTACK'|'SKILL'
+import type {RulesMode} from '../game/cultivation/classes'
+
+type Mode='FORMATION'|'MOVE'|'ATTACK'|'SKILL'
 interface GameState {
   match:Match
   mode:Mode
@@ -23,7 +25,8 @@ interface GameState {
   acceptHandoff:()=>void
   complete:(start:number)=>void
   advance:()=>void
-  restart:()=>void
+  form:(id:string,to:Position)=>void
+  restart:(rules?:RulesMode)=>void
   selectedUnitId: string | null
   selectUnit: (unitId: string) => void
   clearSelection: () => void
@@ -44,7 +47,8 @@ export const useGameStore = create<GameState>((set) => ({
   acceptHandoff:()=>set({handoff:false}),
   complete:start=>set(s=>s.match.phase==='RESOLVING' && start===s.animationStart && performance.now()-start>=ANIMATION_MS?{match:finish(s.match)}:s),
   advance:()=>set(s=>({match:nextRound(s.match),selectedUnitId:null})),
-  restart:()=>set({mode:'MOVE',match:freshMatch(),handoff:false,selectedUnitId:null,animationStart:0}),
+  form:(id,to)=>set(s=>s.handoff?s:{match:deployFormation(s.match,id,to)}),
+  restart:rules=>set(s=>({mode:'MOVE',match:freshMatch(rules??s.match.rules),handoff:false,selectedUnitId:null,animationStart:0})),
   selectedUnitId: null,
   selectUnit: (unitId) => set({ selectedUnitId: unitId }),
   clearSelection: () => set({ selectedUnitId: null }),
