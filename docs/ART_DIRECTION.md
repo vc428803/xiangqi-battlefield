@@ -1,5 +1,9 @@
 # 仙域宗門演武場美術指南
 
+## Phase 09.1 台灣修真界域圖
+
+台灣地形以 DEM 和縣市界取樣；海洋深青、山地分層設色，古金旗幟標記虛構宗門。山門、松樹與雲霧重用既有仙域素材。實機的地形解析度、平原聚落及宮殿細節仍與概念圖有差距。[全島與山峰實景](WORLD_DESIGN.md)
+
 ## Phase 07.1C.2 兩件 Blender 驗證資產
 
 以同機位、同光影比較 [原棋盤](phase071c2/board-procedural.jpg) 與 [標準 GLB 棋盤](phase071c2/board-standard.jpg)。新山門的月洞、三開間主從比例與挑簷比舊版清楚，實體瓦當和斗拱在近景可辨。前後宗門仍沿用既有掛點，側亭沿用原模型。參考圖的石雕風化、金屬磨耗與門洞的霧光深度仍較豐富。見[山門斜側](phase071c2/blender-gate-oblique.jpg)與[斗拱近景](phase071c2/blender-gate-brackets.jpg)。

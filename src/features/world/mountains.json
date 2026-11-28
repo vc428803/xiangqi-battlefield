@@ -1,0 +1,1396 @@
+[
+ {
+  "id": "osm-3428095932",
+  "name": "玉山主峰",
+  "aliases": [
+   "玉山"
+  ],
+  "elevationMeters": 3952,
+  "latitude": 23.4699871,
+  "longitude": 120.9572739,
+  "administrativeAreas": [
+   "嘉義縣",
+   "高雄市",
+   "南投縣"
+  ],
+  "qid": "Q500275",
+  "rangeClaim": "玉山山脈"
+ },
+ {
+  "id": "osm-2101224904",
+  "name": "雪山主峰",
+  "aliases": [
+   "雪主"
+  ],
+  "elevationMeters": 3886,
+  "latitude": 24.383404000000002,
+  "longitude": 121.2317965,
+  "administrativeAreas": [
+   "苗栗縣",
+   "臺中市"
+  ],
+  "qid": "Q707720",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-1520408114",
+  "name": "北稜角",
+  "aliases": [],
+  "elevationMeters": 3882,
+  "latitude": 24.387510600000002,
+  "longitude": 121.2311408,
+  "administrativeAreas": [
+   "苗栗縣",
+   "臺中市"
+  ],
+  "qid": "Q31607558"
+ },
+ {
+  "id": "osm-625245738",
+  "name": "玉山東峰",
+  "aliases": [
+   "天壘峰",
+   "東山",
+   "新高東山",
+   "台東新高",
+   "齊藤峰",
+   "齊藤岳"
+  ],
+  "elevationMeters": 3869,
+  "latitude": 23.4707431,
+  "longitude": 120.9651927,
+  "administrativeAreas": [
+   "高雄市",
+   "南投縣"
+  ],
+  "qid": "Q15930821",
+  "rangeClaim": "玉山山脈"
+ },
+ {
+  "id": "osm-625239452",
+  "name": "玉山北峰",
+  "aliases": [
+   "北山",
+   "新高北山",
+   "斗六新高",
+   "天駝峰"
+  ],
+  "elevationMeters": 3858,
+  "latitude": 23.487570400000003,
+  "longitude": 120.95949710000001,
+  "administrativeAreas": [
+   "南投縣"
+  ],
+  "qid": "Q15955007",
+  "rangeClaim": "玉山山脈"
+ },
+ {
+  "id": "osm-625242828",
+  "name": "玉山南峰",
+  "aliases": [],
+  "elevationMeters": 3844,
+  "latitude": 23.446594100000002,
+  "longitude": 120.9589514,
+  "administrativeAreas": [
+   "高雄市"
+  ],
+  "qid": "Q16058613",
+  "rangeClaim": "玉山山脈"
+ },
+ {
+  "id": "osm-3428095934",
+  "name": "玉山北北峰",
+  "aliases": [],
+  "elevationMeters": 3833,
+  "latitude": 23.491107900000003,
+  "longitude": 120.95902140000001,
+  "administrativeAreas": [
+   "南投縣"
+  ]
+ },
+ {
+  "id": "osm-2482536203",
+  "name": "秀姑巒山",
+  "aliases": [
+   "馬霍拉斯山"
+  ],
+  "elevationMeters": 3829.2,
+  "latitude": 23.496850100000003,
+  "longitude": 121.05745700000001,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ],
+  "qid": "Q1778890",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-5287073973",
+  "name": "玉山三叉峰",
+  "aliases": [],
+  "elevationMeters": 3807,
+  "latitude": 23.4485661,
+  "longitude": 120.95536030000001,
+  "administrativeAreas": [
+   "高雄市"
+  ]
+ },
+ {
+  "id": "osm-5582288246",
+  "name": "馬博拉斯山",
+  "aliases": [
+   "烏拉孟山"
+  ],
+  "elevationMeters": 3776.3,
+  "latitude": 23.520400900000002,
+  "longitude": 121.06710840000001,
+  "administrativeAreas": [
+   "南投縣"
+  ],
+  "qid": "Q15946852",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-3428077866",
+  "name": "玉山圓峰",
+  "aliases": [],
+  "elevationMeters": 3752,
+  "latitude": 23.4577925,
+  "longitude": 120.9532697,
+  "administrativeAreas": [
+   "高雄市"
+  ],
+  "qid": "Q17173520",
+  "rangeClaim": "玉山山脈"
+ },
+ {
+  "id": "osm-2268441044",
+  "name": "南湖大山",
+  "aliases": [],
+  "elevationMeters": 3740.9,
+  "latitude": 24.361812,
+  "longitude": 121.43937670000001,
+  "administrativeAreas": [
+   "臺中市"
+  ],
+  "qid": "Q3870130",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2101225348",
+  "name": "凱蘭特崑山",
+  "aliases": [],
+  "elevationMeters": 3729,
+  "latitude": 24.3953394,
+  "longitude": 121.23413070000001,
+  "administrativeAreas": [
+   "苗栗縣"
+  ],
+  "qid": "Q31607545"
+ },
+ {
+  "id": "osm-2482557258",
+  "name": "東小南山",
+  "aliases": [
+   "玉山東小南山"
+  ],
+  "elevationMeters": 3707.9,
+  "latitude": 23.4390982,
+  "longitude": 120.96335300000001,
+  "administrativeAreas": [
+   "高雄市"
+  ],
+  "qid": "Q16929008",
+  "rangeClaim": "玉山山脈"
+ },
+ {
+  "id": "osm-2101225418",
+  "name": "凱蘭特崑山北峰",
+  "aliases": [],
+  "elevationMeters": 3707,
+  "latitude": 24.39843,
+  "longitude": 121.23498450000001,
+  "administrativeAreas": [
+   "苗栗縣"
+  ],
+  "qid": "Q31607533"
+ },
+ {
+  "id": "osm-2268473329",
+  "name": "雪山北峰",
+  "aliases": [],
+  "elevationMeters": 3703,
+  "latitude": 24.4147141,
+  "longitude": 121.24040400000001,
+  "administrativeAreas": [
+   "苗栗縣"
+  ],
+  "qid": "Q31607315",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-2268441042",
+  "name": "中央尖山",
+  "aliases": [],
+  "elevationMeters": 3697.7,
+  "latitude": 24.310224100000003,
+  "longitude": 121.41626550000001,
+  "administrativeAreas": [
+   "臺中市"
+  ],
+  "qid": "Q5061754",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2268441054",
+  "name": "關山",
+  "aliases": [],
+  "elevationMeters": 3667.4,
+  "latitude": 23.228183100000003,
+  "longitude": 120.9117441,
+  "administrativeAreas": [
+   "高雄市",
+   "臺東縣"
+  ],
+  "qid": "Q13650836",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2101225157",
+  "name": "甘木林山",
+  "aliases": [
+   "馬特蘭山"
+  ],
+  "elevationMeters": 3666,
+  "latitude": 24.3887366,
+  "longitude": 121.2457188,
+  "administrativeAreas": [
+   "臺中市"
+  ],
+  "qid": "Q31607432"
+ },
+ {
+  "id": "osm-4315785196",
+  "name": "大水窟山",
+  "aliases": [],
+  "elevationMeters": 3643,
+  "latitude": 23.4739767,
+  "longitude": 121.0384772,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ],
+  "qid": "Q31596034",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2486357959",
+  "name": "南湖大山東峰",
+  "aliases": [
+   "南湖東山"
+  ],
+  "elevationMeters": 3639,
+  "latitude": 24.3655943,
+  "longitude": 121.4508533,
+  "administrativeAreas": [
+   "臺中市"
+  ],
+  "qid": "Q10908542",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-10047211782",
+  "name": "大水窟山北峰",
+  "aliases": [
+   "北大水窟山"
+  ],
+  "elevationMeters": 3631,
+  "latitude": 23.481742500000003,
+  "longitude": 121.04779950000001,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ]
+ },
+ {
+  "id": "osm-13397643729",
+  "name": "女王頭",
+  "aliases": [],
+  "elevationMeters": 3630,
+  "latitude": 24.357679100000002,
+  "longitude": 121.4389957,
+  "administrativeAreas": [
+   "臺中市"
+  ]
+ },
+ {
+  "id": "osm-2101226267",
+  "name": "穆特勒布山",
+  "aliases": [],
+  "elevationMeters": 3623,
+  "latitude": 24.4249595,
+  "longitude": 121.24927070000001,
+  "administrativeAreas": [
+   "苗栗縣"
+  ]
+ },
+ {
+  "id": "osm-10068724632",
+  "name": "雲達卡山",
+  "aliases": [],
+  "elevationMeters": 3619,
+  "latitude": 24.417796900000003,
+  "longitude": 121.2419531,
+  "administrativeAreas": [
+   "苗栗縣"
+  ]
+ },
+ {
+  "id": "osm-660060601",
+  "name": "東郡大山",
+  "aliases": [],
+  "elevationMeters": 3617,
+  "latitude": 23.626806600000002,
+  "longitude": 121.0918666,
+  "administrativeAreas": [
+   "南投縣"
+  ],
+  "qid": "Q5295951",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2268441047",
+  "name": "奇萊北峰",
+  "aliases": [
+   "奇萊主山北峰"
+  ],
+  "elevationMeters": 3605.6,
+  "latitude": 24.1183377,
+  "longitude": 121.33454590000001,
+  "administrativeAreas": [
+   "花蓮縣"
+  ],
+  "qid": "Q10942221",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2268473278",
+  "name": "向陽山",
+  "aliases": [
+   "紅葉山"
+  ],
+  "elevationMeters": 3602,
+  "latitude": 23.2843613,
+  "longitude": 120.99244660000001,
+  "administrativeAreas": [
+   "高雄市",
+   "臺東縣"
+  ],
+  "qid": "Q7506819",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-1529078482",
+  "name": "大劍山",
+  "aliases": [
+   "巴多瓦諾敏山"
+  ],
+  "elevationMeters": 3593.3,
+  "latitude": 24.340927100000002,
+  "longitude": 121.2005007,
+  "administrativeAreas": [
+   "臺中市"
+  ],
+  "qid": "Q5209875",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-2486357945",
+  "name": "南湖大山中南峰",
+  "aliases": [],
+  "elevationMeters": 3585,
+  "latitude": 24.3602755,
+  "longitude": 121.4474301,
+  "administrativeAreas": [
+   "花蓮縣",
+   "臺中市"
+  ],
+  "qid": "Q31608441"
+ },
+ {
+  "id": "osm-4081344423",
+  "name": "翠池三叉山",
+  "aliases": [],
+  "elevationMeters": 3585,
+  "latitude": 24.3792662,
+  "longitude": 121.2153373,
+  "administrativeAreas": [
+   "苗栗縣",
+   "臺中市"
+  ],
+  "qid": "Q31607571",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-4555468286",
+  "name": "玉山小南山",
+  "aliases": [
+   "小南山"
+  ],
+  "elevationMeters": 3582,
+  "latitude": 23.441042000000003,
+  "longitude": 120.9367986,
+  "administrativeAreas": [
+   "高雄市"
+  ],
+  "qid": "Q31621600",
+  "rangeClaim": "玉山山脈"
+ },
+ {
+  "id": "osm-4895227179",
+  "name": "中央尖山東峰",
+  "aliases": [],
+  "elevationMeters": 3581,
+  "latitude": 24.308173800000002,
+  "longitude": 121.423602,
+  "administrativeAreas": [
+   "花蓮縣",
+   "臺中市"
+  ],
+  "qid": "Q31608567",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2486357949",
+  "name": "南湖大山北峰",
+  "aliases": [],
+  "elevationMeters": 3563,
+  "latitude": 24.374005800000003,
+  "longitude": 121.44171240000001,
+  "administrativeAreas": [
+   "宜蘭縣",
+   "臺中市"
+  ],
+  "qid": "Q10908538",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-5582288243",
+  "name": "雲峰",
+  "aliases": [],
+  "elevationMeters": 3562,
+  "latitude": 23.353734900000003,
+  "longitude": 120.9757883,
+  "administrativeAreas": [
+   "高雄市"
+  ],
+  "qid": "Q16929439",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2268473288",
+  "name": "奇萊主山",
+  "aliases": [
+   "奇萊主峰"
+  ],
+  "elevationMeters": 3561.7,
+  "latitude": 24.086458,
+  "longitude": 121.3232629,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ],
+  "qid": "Q10942220",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2482563184",
+  "name": "馬利加南山",
+  "aliases": [
+   "塔比拉山"
+  ],
+  "elevationMeters": 3560.9,
+  "latitude": 23.5215731,
+  "longitude": 121.11717290000001,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ],
+  "qid": "Q31623746",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2486357952",
+  "name": "南湖大山東北峰",
+  "aliases": [],
+  "elevationMeters": 3557,
+  "latitude": 24.375980100000003,
+  "longitude": 121.4467977,
+  "administrativeAreas": [
+   "宜蘭縣"
+  ],
+  "qid": "Q31608427"
+ },
+ {
+  "id": "osm-2482550800",
+  "name": "南湖北山",
+  "aliases": [],
+  "elevationMeters": 3534.2,
+  "latitude": 24.3836701,
+  "longitude": 121.43725590000001,
+  "administrativeAreas": [
+   "宜蘭縣"
+  ],
+  "qid": "Q21652247",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-4542480348",
+  "name": "烏達佩山",
+  "aliases": [],
+  "elevationMeters": 3533,
+  "latitude": 23.642814100000002,
+  "longitude": 121.08828290000001,
+  "administrativeAreas": [
+   "南投縣"
+  ],
+  "qid": "Q31623369"
+ },
+ {
+  "id": "osm-13397643730",
+  "name": "挖嘎奈大折立",
+  "aliases": [
+   "歐莉祂鐵"
+  ],
+  "elevationMeters": 3530,
+  "latitude": 24.3554181,
+  "longitude": 121.4382918,
+  "administrativeAreas": [
+   "臺中市"
+  ]
+ },
+ {
+  "id": "osm-2268441046",
+  "name": "大雪山",
+  "aliases": [],
+  "elevationMeters": 3529.6,
+  "latitude": 24.3307752,
+  "longitude": 121.121194,
+  "administrativeAreas": [
+   "苗栗縣",
+   "臺中市"
+  ],
+  "qid": "Q10938459",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-2101226634",
+  "name": "品田山",
+  "aliases": [
+   "波秦西崙山"
+  ],
+  "elevationMeters": 3524,
+  "latitude": 24.4283001,
+  "longitude": 121.2667663,
+  "administrativeAreas": [
+   "新竹縣",
+   "臺中市"
+  ],
+  "qid": "Q3905324",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-10088281385",
+  "name": "雲峰中峰",
+  "aliases": [],
+  "elevationMeters": 3520,
+  "latitude": 23.3532292,
+  "longitude": 120.9828751,
+  "administrativeAreas": [
+   "高雄市"
+  ]
+ },
+ {
+  "id": "osm-4542471426",
+  "name": "可樂可樂安山",
+  "aliases": [],
+  "elevationMeters": 3520,
+  "latitude": 23.6232216,
+  "longitude": 121.11742280000001,
+  "administrativeAreas": [
+   "南投縣"
+  ]
+ },
+ {
+  "id": "osm-2486357982",
+  "name": "陶塞峰",
+  "aliases": [],
+  "elevationMeters": 3519,
+  "latitude": 24.3590926,
+  "longitude": 121.4600372,
+  "administrativeAreas": [
+   "花蓮縣",
+   "宜蘭縣"
+  ]
+ },
+ {
+  "id": "osm-5593623073",
+  "name": "奇峻山",
+  "aliases": [],
+  "elevationMeters": 3519,
+  "latitude": 24.3546571,
+  "longitude": 121.13733130000001,
+  "administrativeAreas": [
+   "苗栗縣",
+   "臺中市"
+  ],
+  "qid": "Q31607649"
+ },
+ {
+  "id": "osm-4081344424",
+  "name": "雪山南峰",
+  "aliases": [],
+  "elevationMeters": 3518.5,
+  "latitude": 24.3721721,
+  "longitude": 121.237262,
+  "administrativeAreas": [
+   "臺中市"
+  ],
+  "qid": "Q31607583"
+ },
+ {
+  "id": "osm-3355904061",
+  "name": "玉山西峰",
+  "aliases": [],
+  "elevationMeters": 3518,
+  "latitude": 23.471871200000002,
+  "longitude": 120.9337289,
+  "administrativeAreas": [
+   "嘉義縣",
+   "南投縣"
+  ],
+  "qid": "Q16058568",
+  "rangeClaim": "玉山山脈"
+ },
+ {
+  "id": "osm-2101226329",
+  "name": "素密達山",
+  "aliases": [],
+  "elevationMeters": 3517,
+  "latitude": 24.4250998,
+  "longitude": 121.2535538,
+  "administrativeAreas": [
+   "苗栗縣",
+   "臺中市"
+  ]
+ },
+ {
+  "id": "osm-2268473337",
+  "name": "頭鷹山",
+  "aliases": [],
+  "elevationMeters": 3509.1,
+  "latitude": 24.359628100000002,
+  "longitude": 121.1407231,
+  "administrativeAreas": [
+   "苗栗縣",
+   "臺中市"
+  ],
+  "qid": "Q31595503",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-13397643731",
+  "name": "將達魯姆",
+  "aliases": [
+   "ジャンダルム"
+  ],
+  "elevationMeters": 3508,
+  "latitude": 24.3537047,
+  "longitude": 121.43719800000001,
+  "administrativeAreas": [
+   "臺中市"
+  ]
+ },
+ {
+  "id": "osm-2268473266",
+  "name": "南湖大山南峰",
+  "aliases": [
+   "南湖南山"
+  ],
+  "elevationMeters": 3505,
+  "latitude": 24.3476988,
+  "longitude": 121.43476020000001,
+  "administrativeAreas": [
+   "臺中市"
+  ],
+  "qid": "Q31608542",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-660060600",
+  "name": "三叉山",
+  "aliases": [],
+  "elevationMeters": 3495,
+  "latitude": 23.2971931,
+  "longitude": 121.02866490000001,
+  "administrativeAreas": [
+   "花蓮縣",
+   "高雄市",
+   "臺東縣"
+  ],
+  "qid": "Q10865460",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-5291262617",
+  "name": "馬利亞文路山",
+  "aliases": [],
+  "elevationMeters": 3490.7,
+  "latitude": 23.514896,
+  "longitude": 121.0920619,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ],
+  "qid": "Q31623710"
+ },
+ {
+  "id": "osm-4705115484",
+  "name": "大霸尖山",
+  "aliases": [],
+  "elevationMeters": 3489.8,
+  "latitude": 24.4577424,
+  "longitude": 121.25799880000001,
+  "administrativeAreas": [
+   "新竹縣",
+   "苗栗縣"
+  ],
+  "qid": "Q5207405",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-4542471421",
+  "name": "郡東山",
+  "aliases": [],
+  "elevationMeters": 3489,
+  "latitude": 23.628716400000002,
+  "longitude": 121.10570680000001,
+  "administrativeAreas": [
+   "南投縣"
+  ],
+  "qid": "Q31623883"
+ },
+ {
+  "id": "osm-13397643733",
+  "name": "門衛",
+  "aliases": [],
+  "elevationMeters": 3483,
+  "latitude": 24.353008600000003,
+  "longitude": 121.43668160000001,
+  "administrativeAreas": [
+   "臺中市"
+  ]
+ },
+ {
+  "id": "osm-4380267221",
+  "name": "東巒大山",
+  "aliases": [],
+  "elevationMeters": 3479,
+  "latitude": 23.6486504,
+  "longitude": 121.0815666,
+  "administrativeAreas": [
+   "南投縣"
+  ],
+  "qid": "Q31594843"
+ },
+ {
+  "id": "osm-2486357955",
+  "name": "南湖大山東南峰",
+  "aliases": [],
+  "elevationMeters": 3478,
+  "latitude": 24.3558312,
+  "longitude": 121.46492950000001,
+  "administrativeAreas": [
+   "花蓮縣",
+   "宜蘭縣"
+  ],
+  "qid": "Q31608455"
+ },
+ {
+  "id": "osm-4081344425",
+  "name": "雪山西南峰",
+  "aliases": [],
+  "elevationMeters": 3473,
+  "latitude": 24.357219100000002,
+  "longitude": 121.20544100000001,
+  "administrativeAreas": [
+   "臺中市"
+  ],
+  "qid": "Q31607445"
+ },
+ {
+  "id": "osm-10088281384",
+  "name": "雲峰東峰",
+  "aliases": [],
+  "elevationMeters": 3454,
+  "latitude": 23.358872100000003,
+  "longitude": 120.986913,
+  "administrativeAreas": [
+   "花蓮縣",
+   "高雄市"
+  ]
+ },
+ {
+  "id": "osm-5291262616",
+  "name": "馬里亞文路東峰",
+  "aliases": [],
+  "elevationMeters": 3454,
+  "latitude": 23.5217929,
+  "longitude": 121.0974453,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ]
+ },
+ {
+  "id": "osm-4730831722",
+  "name": "布秀蘭山",
+  "aliases": [],
+  "elevationMeters": 3451.7,
+  "latitude": 24.4288907,
+  "longitude": 121.2592056,
+  "administrativeAreas": [
+   "苗栗縣"
+  ],
+  "qid": "Q31608288",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-2268441051",
+  "name": "無明山",
+  "aliases": [
+   "無名山"
+  ],
+  "elevationMeters": 3449.2,
+  "latitude": 24.2553561,
+  "longitude": 121.384707,
+  "administrativeAreas": [
+   "花蓮縣",
+   "臺中市"
+  ],
+  "qid": "Q8039235",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2482550844",
+  "name": "巴巴山",
+  "aliases": [
+   "南湖南山"
+  ],
+  "elevationMeters": 3448.2,
+  "latitude": 24.3423911,
+  "longitude": 121.43782890000001,
+  "administrativeAreas": [
+   "花蓮縣",
+   "臺中市"
+  ],
+  "qid": "Q11058923",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-5912767465",
+  "name": "本鄉山",
+  "aliases": [],
+  "elevationMeters": 3447,
+  "latitude": 23.611404,
+  "longitude": 121.0857309,
+  "administrativeAreas": [
+   "南投縣"
+  ],
+  "qid": "Q31623528"
+ },
+ {
+  "id": "osm-5582288252",
+  "name": "馬西山",
+  "aliases": [
+   "柏南山"
+  ],
+  "elevationMeters": 3442.9,
+  "latitude": 23.483735000000003,
+  "longitude": 121.17397000000001,
+  "administrativeAreas": [
+   "花蓮縣"
+  ],
+  "qid": "Q15897147",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-2101226508",
+  "name": "品田山前峰",
+  "aliases": [],
+  "elevationMeters": 3442,
+  "latitude": 24.4275841,
+  "longitude": 121.2692255,
+  "administrativeAreas": [
+   "新竹縣",
+   "臺中市"
+  ],
+  "qid": "Q31608272",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-5593623072",
+  "name": "大雪山北峰",
+  "aliases": [],
+  "elevationMeters": 3441,
+  "latitude": 24.3421506,
+  "longitude": 121.12473960000001,
+  "administrativeAreas": [
+   "苗栗縣",
+   "臺中市"
+  ],
+  "qid": "Q31607664"
+ },
+ {
+  "id": "osm-5291262618",
+  "name": "駒盆南峰",
+  "aliases": [],
+  "elevationMeters": 3438,
+  "latitude": 23.524003200000003,
+  "longitude": 121.05006700000001,
+  "administrativeAreas": [
+   "南投縣"
+  ]
+ },
+ {
+  "id": "osm-5902383566",
+  "name": "櫧山",
+  "aliases": [
+   "樫山"
+  ],
+  "elevationMeters": 3437,
+  "latitude": 23.5907585,
+  "longitude": 121.08249210000001,
+  "administrativeAreas": [
+   "南投縣"
+  ],
+  "qid": "Q31623784"
+ },
+ {
+  "id": "osm-4388664480",
+  "name": "奇萊池山",
+  "aliases": [],
+  "elevationMeters": 3436,
+  "latitude": 24.1001505,
+  "longitude": 121.32340620000001,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ],
+  "qid": "Q31610813",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-5913539035",
+  "name": "匹匹達山",
+  "aliases": [],
+  "elevationMeters": 3436,
+  "latitude": 24.3287857,
+  "longitude": 121.1142609,
+  "administrativeAreas": [
+   "苗栗縣",
+   "臺中市"
+  ]
+ },
+ {
+  "id": "osm-5464448160",
+  "name": "向陽山北峰",
+  "aliases": [],
+  "elevationMeters": 3435,
+  "latitude": 23.291295700000003,
+  "longitude": 121.00847890000001,
+  "administrativeAreas": [
+   "高雄市",
+   "臺東縣"
+  ],
+  "qid": "Q31621796",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-13397643735",
+  "name": "王冠峰",
+  "aliases": [
+   "クラウンⅡ"
+  ],
+  "elevationMeters": 3434,
+  "latitude": 24.3508342,
+  "longitude": 121.4357976,
+  "administrativeAreas": [
+   "臺中市"
+  ]
+ },
+ {
+  "id": "osm-13397643739",
+  "name": "后宮之主",
+  "aliases": [],
+  "elevationMeters": 3427,
+  "latitude": 24.350854,
+  "longitude": 121.4363888,
+  "administrativeAreas": [
+   "臺中市"
+  ]
+ },
+ {
+  "id": "osm-13397643736",
+  "name": "巴比倫塔",
+  "aliases": [
+   "海豚波波"
+  ],
+  "elevationMeters": 3424,
+  "latitude": 24.3503057,
+  "longitude": 121.43582090000001,
+  "administrativeAreas": [
+   "臺中市"
+  ]
+ },
+ {
+  "id": "osm-9951937569",
+  "name": "關山北峰",
+  "aliases": [],
+  "elevationMeters": 3423,
+  "latitude": 23.244515500000002,
+  "longitude": 120.9261127,
+  "administrativeAreas": [
+   "高雄市",
+   "臺東縣"
+  ],
+  "qid": "Q31614340",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-800395557",
+  "name": "合歡山北峰",
+  "aliases": [
+   "北合歡山"
+  ],
+  "elevationMeters": 3421.8,
+  "latitude": 24.1815125,
+  "longitude": 121.28159430000001,
+  "administrativeAreas": [
+   "南投縣"
+  ],
+  "qid": "Q714379",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-13397643734",
+  "name": "引路人",
+  "aliases": [],
+  "elevationMeters": 3421,
+  "latitude": 24.351459000000002,
+  "longitude": 121.4361396,
+  "administrativeAreas": [
+   "臺中市"
+  ]
+ },
+ {
+  "id": "osm-4895314787",
+  "name": "中央尖山西峰",
+  "aliases": [],
+  "elevationMeters": 3421,
+  "latitude": 24.3087316,
+  "longitude": 121.4045047,
+  "administrativeAreas": [
+   "臺中市"
+  ],
+  "qid": "Q31608494",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-10839210243",
+  "name": "合歡山東峰",
+  "aliases": [],
+  "elevationMeters": 3419,
+  "latitude": 24.135666500000003,
+  "longitude": 121.2811125,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ],
+  "qid": "Q31603629"
+ },
+ {
+  "id": "osm-1529106726",
+  "name": "小霸尖山",
+  "aliases": [],
+  "elevationMeters": 3419,
+  "latitude": 24.455599600000003,
+  "longitude": 121.2521217,
+  "administrativeAreas": [
+   "苗栗縣"
+  ],
+  "qid": "Q11035333",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-9761572905",
+  "name": "釜碗山西峰",
+  "aliases": [],
+  "elevationMeters": 3417,
+  "latitude": 24.34213,
+  "longitude": 121.14606800000001,
+  "administrativeAreas": [
+   "臺中市"
+  ],
+  "qid": "Q31607457"
+ },
+ {
+  "id": "osm-1660542386",
+  "name": "合歡山主峰",
+  "aliases": [
+   "合歡主峰",
+   "合歡山"
+  ],
+  "elevationMeters": 3416.6,
+  "latitude": 24.142606200000003,
+  "longitude": 121.27119510000001,
+  "administrativeAreas": [
+   "南投縣"
+  ]
+ },
+ {
+  "id": "osm-10088331384",
+  "name": "卡羅樓山",
+  "aliases": [],
+  "elevationMeters": 3413,
+  "latitude": 24.0782975,
+  "longitude": 121.31584160000001,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ]
+ },
+ {
+  "id": "osm-4542471427",
+  "name": "天南可蘭山",
+  "aliases": [],
+  "elevationMeters": 3412,
+  "latitude": 23.6086318,
+  "longitude": 121.1303615,
+  "administrativeAreas": [
+   "南投縣"
+  ],
+  "qid": "Q31623993"
+ },
+ {
+  "id": "osm-4705115562",
+  "name": "巴紗拉雲山",
+  "aliases": [],
+  "elevationMeters": 3407,
+  "latitude": 24.4386948,
+  "longitude": 121.2581239,
+  "administrativeAreas": [
+   "苗栗縣"
+  ],
+  "qid": "Q31608257"
+ },
+ {
+  "id": "osm-10047181002",
+  "name": "奇萊主山東峰",
+  "aliases": [],
+  "elevationMeters": 3394,
+  "latitude": 24.0838976,
+  "longitude": 121.33473000000001,
+  "administrativeAreas": [
+   "花蓮縣"
+  ]
+ },
+ {
+  "id": "osm-10047281085",
+  "name": "中霸尖山",
+  "aliases": [],
+  "elevationMeters": 3392,
+  "latitude": 24.464473700000003,
+  "longitude": 121.2549649,
+  "administrativeAreas": [
+   "新竹縣",
+   "苗栗縣"
+  ]
+ },
+ {
+  "id": "osm-9472192937",
+  "name": "中霸坪",
+  "aliases": [],
+  "elevationMeters": 3392,
+  "latitude": 24.463076400000002,
+  "longitude": 121.25801700000001,
+  "administrativeAreas": [
+   "新竹縣",
+   "苗栗縣"
+  ]
+ },
+ {
+  "id": "osm-10839180143",
+  "name": "新達山",
+  "aliases": [],
+  "elevationMeters": 3387,
+  "latitude": 24.427243200000003,
+  "longitude": 121.27420540000001,
+  "administrativeAreas": [
+   "臺中市"
+  ],
+  "qid": "Q11135731",
+  "rangeClaim": "雪山山脈"
+ },
+ {
+  "id": "osm-5582288242",
+  "name": "南大水窟山",
+  "aliases": [],
+  "elevationMeters": 3385.4,
+  "latitude": 23.4508821,
+  "longitude": 121.05193190000001,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ],
+  "qid": "Q31614929",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-10839281050",
+  "name": "奇萊裡山",
+  "aliases": [],
+  "elevationMeters": 3385,
+  "latitude": 24.0625243,
+  "longitude": 121.3001493,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ],
+  "qid": "Q31610852"
+ },
+ {
+  "id": "osm-2482536166",
+  "name": "南玉山",
+  "aliases": [],
+  "elevationMeters": 3380.8,
+  "latitude": 23.4292361,
+  "longitude": 120.9249381,
+  "administrativeAreas": [
+   "高雄市"
+  ],
+  "qid": "Q10908701",
+  "rangeClaim": "玉山山脈"
+ },
+ {
+  "id": "osm-5291262615",
+  "name": "塔比拉東山",
+  "aliases": [
+   "馬利加南山東峰"
+  ],
+  "elevationMeters": 3379,
+  "latitude": 23.514676100000003,
+  "longitude": 121.13496490000001,
+  "administrativeAreas": [
+   "花蓮縣",
+   "南投縣"
+  ]
+ },
+ {
+  "id": "osm-10088331385",
+  "name": "鬼門關峰",
+  "aliases": [],
+  "elevationMeters": 3374,
+  "latitude": 24.2656537,
+  "longitude": 121.3844732,
+  "administrativeAreas": [
+   "花蓮縣",
+   "臺中市"
+  ]
+ },
+ {
+  "id": "osm-9472222227",
+  "name": "弓水山",
+  "aliases": [],
+  "elevationMeters": 3374,
+  "latitude": 24.3598071,
+  "longitude": 121.15696630000001,
+  "administrativeAreas": [
+   "苗栗縣",
+   "臺中市"
+  ],
+  "qid": "Q31607622"
+ },
+ {
+  "id": "osm-2268473300",
+  "name": "畢祿山",
+  "aliases": [
+   "碧綠山"
+  ],
+  "elevationMeters": 3369.9,
+  "latitude": 24.213577100000002,
+  "longitude": 121.34718690000001,
+  "administrativeAreas": [
+   "南投縣"
+  ],
+  "qid": "Q16929134",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-4254423699",
+  "name": "七星山",
+  "aliases": [],
+  "elevationMeters": 1118.21,
+  "latitude": 25.170701700000002,
+  "longitude": 121.5534401,
+  "administrativeAreas": [
+   "新北市",
+   "臺北市"
+  ],
+  "qid": "Q7267977",
+  "rangeClaim": "大屯火山群"
+ },
+ {
+  "id": "osm-2482524905",
+  "name": "新港山",
+  "aliases": [
+   "麻荖漏山",
+   "新港大山"
+  ],
+  "elevationMeters": 1681.3,
+  "latitude": 23.139731100000002,
+  "longitude": 121.3222685,
+  "administrativeAreas": [
+   "花蓮縣",
+   "臺東縣"
+  ],
+  "qid": "Q31602987"
+ },
+ {
+  "id": "osm-2299246284",
+  "name": "北大武山",
+  "aliases": [],
+  "elevationMeters": 3089.1,
+  "latitude": 22.627061,
+  "longitude": 120.7613809,
+  "administrativeAreas": [
+   "屏東縣",
+   "臺東縣"
+  ],
+  "qid": "Q10902726",
+  "rangeClaim": "中央山脈"
+ },
+ {
+  "id": "osm-4381460215",
+  "name": "大塔山",
+  "aliases": [],
+  "elevationMeters": 2663,
+  "latitude": 23.535731100000003,
+  "longitude": 120.8085319,
+  "administrativeAreas": [
+   "嘉義縣",
+   "南投縣"
+  ],
+  "qid": "Q31596004"
+ }
+]

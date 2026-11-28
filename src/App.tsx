@@ -24,7 +24,7 @@ import {CultivationGallery} from './game/cultivation/Gallery'
 
 import {DetailProvider} from './game/assets/DetailProvider'
 
-export default function App() {
+export default function App({worldLink}:{worldLink?:React.ReactNode}={}) {
   const [terrainInfo,setTerrainInfo]=useState(true)
   const [debug,setDebug] = useState(false)
   const [reset,setReset] = useState(0)
@@ -56,6 +56,7 @@ export default function App() {
     <header className="hud" inert={handoff}>
       <div><h1>{gallery ? '兵種展示' : cultivation?'弈道：修仙戰場':'象棋戰場'}</h1><p className="subtitle">{cultivation?'Dao Battlefield':'Xiangqi Battlefield'}</p></div>
       <div className="tools">
+        {worldLink}
         <label className="map-picker">對局規則 <select value={match.rules} disabled={match.phase==='RESOLVING'} onChange={e=>{
           const progressed=match.roundNumber>1 || match.orders.length>0 || match.phase!=='RED_PLANNING'
           if(!progressed || window.confirm('切換規則將清除目前對局並重新開局，確定？')) useGameStore.getState().restart(e.target.value as RulesMode)

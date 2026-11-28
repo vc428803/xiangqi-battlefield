@@ -1,5 +1,9 @@
 # 戰場架構
 
+## Phase 09.1 台灣修真界域圖
+
+世界地圖與戰棋採獨立延遲載入路由。地理網格、選峰與相機不依賴對局狀態，領地測試戰重用現有修仙棋盤。[世界地圖架構](WORLD_MAP_ARCHITECTURE.md) · [宗門與領地](SECT_TERRITORY_SPEC.md)
+
 ## Phase 07.1C.2 外觀資產
 
 App 持有美術開關與畫質；Canvas 內 ArtContext 供 Realm 和 Cultivator 選取 GLB。useAsset 透過 useSyncExternalStore 訂閱 URL 快取，AssetModel 負責實例化與陣營衣色。棋盤與 Gallery 皆使用原 PieceModel，保留程序化備援。Blender 原件、網頁輸出與遊戲狀態分開管理。[製作與生命週期](ASSET_PIPELINE.md)

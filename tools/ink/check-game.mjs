@@ -1,4 +1,4 @@
-﻿import {withBrowser} from './browser.mjs'
+import {withBrowser} from './browser.mjs'
 import {writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const origin=process.argv[2]??'http://127.0.0.1:5173'
@@ -8,7 +8,7 @@ await withBrowser(async({cmd,errors,wait})=>{
   async function until(test){for(let i=0;i<250;i++){if(await ev(test))return;await wait(120)}throw Error(test+' '+errors.join('; '))}
   const click=label=>ev('Array.from(document.querySelectorAll("button")).find(b=>b.textContent.includes('+JSON.stringify(label)+')).click()')
   const shot=async tag=>{const {data}=await cmd('Page.captureScreenshot',{format:'jpeg',quality:92});await writeFile('docs/seven-sects/game-'+tag+'.jpg',Buffer.from(data,'base64'))}
-  await cmd('Page.navigate',{url:origin+'/'})
+  await cmd('Page.navigate',{url:origin+'/#battle'})
   await until("document.querySelector('canvas') && document.querySelector('select')?.value==='CULTIVATION' && performance.getEntriesByType('resource').filter(r=>r.name.includes('/portraits/')).length>=21")
   await wait(1600)
   const counts=await ev('Object.fromEntries(Object.entries(document.documentElement.dataset).filter(([k])=>k.startsWith("ink")).map(([k,v])=>[k.slice(3),Number(v)]))')
