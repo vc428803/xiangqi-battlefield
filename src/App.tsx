@@ -4,6 +4,8 @@ import { OrbitControls } from '@react-three/drei'
 import { PieceModel } from './game/PieceModel'
 import { RenderSample } from './game/RenderSample'
 import type { Faction, PieceType } from './game/pieces'
+import {PaintedActors} from './game/cultivation/PaintedActors'
+import {roles} from './game/cultivation/pieceBatch'
 import { Battlefield } from './game/Battlefield'
 import { factionNames, labels } from './game/pieces'
 import { CommandPanel } from './game/commands/CommandPanel'
@@ -40,6 +42,7 @@ export default function App() {
   const [advisor,setAdvisor]=useState(true)
   const [idle,setIdle]=useState(true)
   const [lineup,setLineup]=useState(false)
+  const [painted,setPainted]=useState(true)
   const [classic,setClassic] = useState(false)
   const [valleyMap,setValleyMap] = useState(true)
   const [type,setType] = useState<PieceType>('GENERAL')
@@ -60,13 +63,14 @@ export default function App() {
         <MatchDesk key={match.phase==='GAME_OVER'?'ended':'playing'} match={match}/>
         <button onClick={() => setGallery(v => !v)}>{gallery ? '返回棋盤' : '兵種展示'}</button>
         {cultivation && <button aria-pressed={idle} onClick={()=>setIdle(v=>!v)}>待機靈氣 {idle?'開':'關'}</button>}
+        {cultivation && <button aria-pressed={painted} onClick={()=>setPainted(v=>!v)}>{painted?'切換舊版 3D 修士':'切換新版八向修士'}</button>}
         {import.meta.env.DEV && cultivation && <details className="art-review"><summary>美術比較</summary>
           <label><input type="checkbox" checked={gate} onChange={e=>setGate(e.target.checked)}/>Blender 山門</label>
-          <label><input type="checkbox" checked={master} onChange={e=>setMaster(e.target.checked)}/>Blender 掌門</label>
-          <label><input type="checkbox" checked={advisor} onChange={e=>setAdvisor(e.target.checked)}/>Blender 陣法師</label>
-          <label><input type="checkbox" checked={wanderer} onChange={e=>setWanderer(e.target.checked)}/>Blender 散修</label>
-          <label><input type="checkbox" checked={sword} onChange={e=>setSword(e.target.checked)}/>Blender 劍修</label>
-          <label><input type="checkbox" checked={rider} onChange={e=>setRider(e.target.checked)}/>Blender 遁修</label>
+          <label><input type="checkbox" checked={master} onChange={e=>{setPainted(false);setMaster(e.target.checked)}}/>Blender 掌門</label>
+          <label><input type="checkbox" checked={advisor} onChange={e=>{setPainted(false);setAdvisor(e.target.checked)}}/>Blender 陣法師</label>
+          <label><input type="checkbox" checked={wanderer} onChange={e=>{setPainted(false);setWanderer(e.target.checked)}}/>Blender 散修</label>
+          <label><input type="checkbox" checked={sword} onChange={e=>{setPainted(false);setSword(e.target.checked)}}/>Blender 劍修</label>
+          <label><input type="checkbox" checked={rider} onChange={e=>{setPainted(false);setRider(e.target.checked)}}/>Blender 遁修</label>
           {quality==='low' && <small>棋盤使用遠距模型</small>}
         </details>}
         {gallery ? <>
@@ -96,12 +100,12 @@ export default function App() {
       <Canvas key={gallery ? 'gallery' : 'board'} camera={{fov:48, position:[1.25,1,1.7]}} shadows="percentage" dpr={[1,2]} onPointerMissed={() => useGameStore.getState().clearSelection()}>
         {!(cultivation && valleyMap && !gallery) && <color attach="background" args={[valleyMap && !gallery ? '#333d39' : '#151713']}/>}
         <DetailProvider gallery={gallery} settings={{quality,gate,master,advisor,wanderer,sword,rider,legacy:import.meta.env.DEV && new URLSearchParams(location.search).get('assets')==='legacy'}}><CultivatorStudio idle={cultivation && idle}>
-        {gallery && cultivation?<CultivationGallery type={type} faction={faction} lineup={lineup}/>:gallery ? <>
+        {gallery && cultivation?<CultivationGallery painted={painted} idle={idle} type={type} faction={faction} lineup={lineup}/>:gallery ? <>
           <ambientLight intensity={1.5}/>
           <directionalLight position={[3,12,5]} intensity={2}/>
           <group rotation={[0, faction === 'red' ? Math.PI : 0, 0]}><PieceModel piece={{type,faction}}/></group>
           <OrbitControls makeDefault target={[0,.35,0]} enablePan={false} minDistance={1.1} maxDistance={4}/>
-        </> : <Battlefield quality={quality} terrainInfo={terrainInfo} debug={debug} reset={reset} classic={classic} valleyMap={valleyMap}/>}
+        </> : <Battlefield sprites={painted?roles:undefined} renderSprites={painted?(entries,select)=>roles.map(role=><PaintedActors key={role} role={role} entries={entries} select={select} selected={id??''} gallery={false} idle={idle}/>):undefined} quality={quality} terrainInfo={terrainInfo} debug={debug} reset={reset} classic={classic} valleyMap={valleyMap}/>}
         </CultivatorStudio></DetailProvider>
         {import.meta.env.DEV && !gallery && !classic && new URLSearchParams(location.search).has('profile') && <RenderSample/>}
       </Canvas>

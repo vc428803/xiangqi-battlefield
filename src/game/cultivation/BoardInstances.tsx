@@ -4,7 +4,7 @@ import {PieceBatch} from './pieceBatch'
 import {boardFurniture} from './boardFurniture'
 import type {Faction} from '../pieces'
 
-export function BoardInstances({choose}:{choose:(id:string)=>void}){
+export function BoardInstances({choose,health=true}:{health?:boolean;choose:(id:string)=>void}){
   const entries=useContext(PieceBatch)!
   const items=useMemo(()=>boardFurniture(),[])
   useFrame(()=>items.update(entries.anchors.values(),entries.visible))
@@ -15,5 +15,5 @@ export function BoardInstances({choose}:{choose:(id:string)=>void}){
       if(id){e.stopPropagation();choose(id)}
     }}/>)}
     <primitive object={items.plaques} dispose={null} raycast={()=>{}}/>
-    <primitive object={items.hp} dispose={null} raycast={()=>{}}/></>
+    {health&&<primitive object={items.hp} dispose={null} raycast={()=>{}}/>}</>
 }

@@ -20,7 +20,7 @@ import '../../src/styles.css'
 import './review.css'
 
 const q=new URLSearchParams(location.search)
-const available=Object.keys(import.meta.glob('./atlas/*/cardinal-red.webp')).map(path=>path.split('/')[2] as PieceType)
+const available=roles
 const scenario=q.get('replay') as Scene|null
 const versions={new:'八向繪像',old:'原版七職',previous:'前版掌門',master:'修正版掌門'}
 type Entries=ReturnType<typeof registry>

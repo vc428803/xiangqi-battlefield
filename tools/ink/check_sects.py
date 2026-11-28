@@ -7,7 +7,7 @@ from PIL import Image
 root = Path(__file__).resolve().parents[2]
 report = {}
 for role in ('GENERAL', 'ADVISOR', 'ELEPHANT', 'CHARIOT', 'HORSE', 'CANNON', 'SOLDIER'):
-    path = root/'fixtures/sects/atlas'/role
+    path = root/'public/portraits'/role
     source = root/'art/source/sects'/(role+'.png')
     assert source.is_file()
     metrics = []

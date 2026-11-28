@@ -1,5 +1,7 @@
 # 弈道：修仙戰場 · Dao Battlefield
 
+執行 `npm run dev` 並開啟終端機顯示的首頁網址，即可遊玩修仙戰略。七種職業共 32 名紅黑修士預設使用八方向 2.5D 造型；「兵種展示」使用相同素材，並可切換陣營。[首頁實際畫面](docs/seven-sects/game-board.jpg)
+
 Phase 07.1C.2 的仙域山門與掌門已接入本地 Blender GLB，標準／高畫質可見。開發模式展開「美術比較」可在同一鏡位切回程序化外觀。[資產製作、實景與量測](docs/ASSET_PIPELINE.md)
 
 Phase 07.1B 在「修仙戰略」搭配 Battlefield 時顯示雲海上的宗門演武場。可切換低、標準、高畫質，也可改回 Classic Board 繼續同一局。[實際全景](docs/phase071b/panorama.jpg) · [美術指南與效能實測](docs/ART_DIRECTION.md)

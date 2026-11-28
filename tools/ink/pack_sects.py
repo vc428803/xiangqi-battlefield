@@ -31,7 +31,7 @@ def pack(role):
         frame.putalpha(alpha)
         frames.append(frame.crop(alpha.getbbox()))
     scale = min((WIDTH-14)/max(f.width for f in frames), (HEIGHT-20)/max(f.height for f in frames))
-    out = ROOT / 'fixtures/sects/atlas' / role
+    out = ROOT / 'public/portraits' / role
     out.mkdir(parents=True, exist_ok=True)
     masks = []
     for start, label in enumerate(('cardinal', 'diagonal')):
