@@ -1,28 +1,9 @@
 // Read the pinned OSM PBF one compressed block at a time (OSM-binary fileformat.proto/osmformat.proto).
 import fs from 'node:fs'
-import {inflateSync} from 'node:zlib'
-import {createHash} from 'node:crypto'
-const input='.local-ai/world/taiwan-261127.osm.pbf'
-const hash=createHash('sha256')
-for await(const bytes of fs.createReadStream(input))hash.update(bytes)
-if(hash.digest('hex')!=='02542f3fadea3d0d466b42af0e89455e14cc84ac3c190ab6d9082773621858d2')throw Error('Unexpected Taiwan snapshot')
-const fd=fs.openSync(input,'r')
+import {blocks,reader,signed,verifySnapshot} from './pbf.mjs'
+await verifySnapshot()
 const peaks=[]
-const signed=n=>(n%2?-(n+1):n)/2
-function reader(buf){
- let i=0
- function number(){let v=0,k=1,b;do{b=buf[i++];v+=(b&127)*k;k*=128}while(b>=128);return v}
- function fields(){const f={};while(i<buf.length){const key=number(),wire=key%8,n=Math.floor(key/8)
- if(wire===0)(f[n]??=[]).push(number());else if(wire===2){const size=number();(f[n]??=[]).push(buf.subarray(i,i+size));i+=size}
- else throw Error('PBF wire '+wire)}return f}
- return {number,fields,more:()=>i<buf.length}
-}
-function read(n){const b=Buffer.alloc(n);let offset=0;while(offset<n){const got=fs.readSync(fd,b,offset,n-offset);if(!got)return null;offset+=got}return b}
-while(true){
- const size=read(4);if(!size)break
- const header=reader(read(size.readUInt32BE())).fields(),blob=read(header[3][0])
- if(header[1][0].toString()!=='OSMData')continue
- const compressed=reader(blob).fields(),block=inflateSync(compressed[3][0])
+for(const block of blocks()){
  if(!block.includes(Buffer.from('peak')))continue
  const f=reader(block).fields(),strings=reader(f[1][0]).fields()[1].map(b=>b.toString())
  if(!strings.includes('peak'))continue
@@ -43,7 +24,6 @@ while(true){
  }
  }
 }
-fs.closeSync(fd)
 const special=['七星山','新港山','北大武山','大塔山']
 const candidates=peaks.filter(p=>p.latitude>=21.85&&p.latitude<=25.36&&p.longitude>=120&&p.longitude<=122.05&&/[\u3400-\u9fff]/.test(p.name)).sort((a,b)=>b.elevationMeters-a.elevationMeters||a.id.localeCompare(b.id))
 const unique=candidates.filter((p,i)=>!candidates.slice(0,i).some(q=>q.name===p.name&&Math.hypot(q.latitude-p.latitude,q.longitude-p.longitude)<.002))

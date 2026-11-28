@@ -1,0 +1,12 @@
+{
+  "browser": "Chrome/145.0.7632.119",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.15.6607)",
+  "viewport": [
+    390,
+    840
+  ],
+  "touchEmulation": true,
+  "loadedPortraitFiles": 21,
+  "webgl": 0,
+  "errors": []
+}

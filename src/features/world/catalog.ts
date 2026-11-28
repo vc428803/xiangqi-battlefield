@@ -1,3 +1,5 @@
+import audit from './audit.json'
+export const checks:Record<string,{surface:number;coordinateDeltaM:number|null;comparisonElevation:number|null}>=audit
 import data from './mountains.json'
 export const sects=[
   {sectId:'taixuan',sectName:'太玄劍宗',sectMasterName:'玄霄真人',memberCount:1284,emblem:'劍',factionColor:'#edbf72',summits:['玉山主峰','玉山東峰']},

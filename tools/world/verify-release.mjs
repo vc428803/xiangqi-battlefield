@@ -20,5 +20,5 @@ await withBrowser(async({cmd,send,wait,errors})=>{
  assert.equal(count,21)
  const webgl=await ev("document.querySelector('canvas').getContext('webgl2').getError()")
  assert.equal(webgl,0);assert.deepEqual(errors,[])
- await writeFile('docs/world/release.json',JSON.stringify({browser:(await send('Browser.getVersion')).product,renderer:(await send('SystemInfo.getInfo')).gpu.auxAttributes.glRenderer,viewport:[390,840],touchEmulation:true,loadedPortraitFiles:count,webgl,errors},null,2)+'\n')
+ await writeFile('docs/world-091a/release.json',JSON.stringify({browser:(await send('Browser.getVersion')).product,renderer:(await send('SystemInfo.getInfo')).gpu.auxAttributes.glRenderer,viewport:[390,840],touchEmulation:true,loadedPortraitFiles:count,webgl,errors},null,2)+'\n')
 })

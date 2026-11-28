@@ -50,6 +50,11 @@ function hall(m:Mason,x:number,z:number,s:number,main:boolean,red:boolean,tiles:
     }
   }
 }
+export function mountainHall(){
+  const m=masonry()
+  hall(m,0,0,1,true,false,5)
+  return m.finish()
+}
 export const sectGates=[{z:-6.26,scale:1.17,red:false},{z:6.40,scale:.77,red:true}]
 export function palaces(tiles:number,includeMain=true){
   const m=masonry()

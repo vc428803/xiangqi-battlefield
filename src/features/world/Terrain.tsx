@@ -1,47 +1,56 @@
 import {memo,useEffect,useMemo} from 'react'
-import {BufferGeometry,Color,Float32BufferAttribute} from 'three'
-import {grid,project,visualHeight,relief} from './geo'
+import {BufferGeometry,Color,Float32BufferAttribute,MeshStandardMaterial} from 'three'
+import {grid,project,visualHeight} from './geo'
+import {dx,dy,inside,surface,type WindowData} from './detail'
 
-function terrainMesh(data:Int16Array,coast:Uint8Array,step:number,col:number,row:number){
- const vertices:number[]=[],colors:number[]=[],indices:number[]=[]
- const palette=['#b9b776','#82995b','#446f54','#496b59','#737b6b','#a8a79b'].map(c=>new Color(c))
- const color=new Color()
- const land=(idx:number)=>Boolean(coast[idx>>3]! & (1<<(idx%8)))
- const width=64/step+1
- for(let j=row;j<=row+64;j+=step)for(let i=col;i<=col+64;i+=step){
-   const lon=grid.west+(grid.east-grid.west)*i/(grid.cols-1),lat=grid.north-(grid.north-grid.south)*j/(grid.rows-1)
-   const {x,z}=project(lon,lat),h=data[j*grid.cols+i]!,slope=Math.abs(data[j*grid.cols+Math.min(i+1,grid.cols-1)]!-h)
-   vertices.push(x,land(j*grid.cols+i)?Math.max(.008,visualHeight(h)):-.14,z)
-   const level=h<relief.plain?Math.max(0,h)/relief.plain:h<relief.forest?1+(h-relief.plain)/(relief.forest-relief.plain)*1.8:2.8+(h-relief.forest)/1400
-   const value=Math.min(4.95,level+Math.min(.6,slope/220))
-   color.copy(palette[Math.floor(value)]!).lerp(palette[Math.ceil(value)]!,value%1)
-   const field=h>2&&h<110?(Math.sin(i*.92+j*.28)*Math.cos(j*.7)>.15?1.12:.96):1
-   colors.push(color.r*field,color.g*field,color.b*field)
-   if(i===col||j===row)continue
-   const k=vertices.length/3-1
-   if(land(j*grid.cols+i)||land(j*grid.cols+i-step)||land((j-step)*grid.cols+i)||land((j-step)*grid.cols+i-step))
-     indices.push(k-width-1,k-1,k-width,k-1,k,k-width)
- }
- const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(vertices,3));g.setAttribute('color',new Float32BufferAttribute(colors,3))
- g.setIndex(indices);g.computeVertexNormals();return g
+const colors=['#b2ad70','#8d995a','#527c59','#345e52','#517867','#8d988a','#b8b5a6'].map(s=>new Color(s))
+const palette=new Color()
+function tint(h:number,slope:number,i:number,j:number){
+ const rocky=Math.min(1,Math.max(0,(h-2900)/650+slope*.37))
+ const t=Math.max(0,Math.min(5.99,h<230?h/230:1+Math.min(3,(h-230)/770)+rocky*1.95))
+ return palette.copy(colors[Math.floor(t)]!).lerp(colors[Math.ceil(t)]!,t%1)
+   .multiplyScalar(.98+.065*Math.sin(i*.17+j*.09)*Math.cos(j*.13-i*.24))
 }
-const Tile=memo(function Tile({data,coast,step,col,row}:{data:Int16Array;coast:Uint8Array;step:number;col:number;row:number}){
- const geo=useMemo(()=>terrainMesh(data,coast,step,col,row),[data,coast,step,col,row])
+type Patch={col:number;row:number;span:number;step:number}
+type Inputs=Patch&{data:Int16Array;coast:Uint8Array;windows:readonly WindowData[];hole?:WindowData;material:MeshStandardMaterial}
+const Tile=memo(function Tile({col,row,span,step,data,coast,windows,hole,material}:Inputs){
+ const geo=useMemo(()=>{
+ const vertices:number[]=[],rgb:number[]=[],indices:number[]=[],w=span/step+1
+ const land=(u:number,v:number)=>{const k=Math.round(v)*grid.cols+Math.round(u);return !!(coast[k>>3]!&(1<<(k%8)))}
+ for(let j=row;j<=row+span;j+=step)for(let i=col;i<=col+span;i+=step){
+  const lon=grid.west+i*dx,lat=grid.north-j*dy,{x,z}=project(lon,lat),h=surface(data,windows,lon,lat)
+  vertices.push(x,land(i,j)?Math.max(.008,visualHeight(h)):-.12,z)
+  const sx=surface(data,windows,lon+dx*step,lat)-h,sz=surface(data,windows,lon,lat-dy*step)-h
+  const c=tint(h,Math.hypot(sx,sz)/(step*580),i,j);rgb.push(c.r,c.g,c.b)
+  if(i===col||j===row||(hole&&inside(hole,i-step/2,j-step/2)))continue
+  if(!land(i,j)&&!land(i-step,j)&&!land(i,j-step)&&!land(i-step,j-step))continue
+  const k=vertices.length/3-1;indices.push(k-w-1,k-1,k-w,k-1,k,k-w)
+ }
+ const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(vertices,3));g.setAttribute('color',new Float32BufferAttribute(rgb,3));g.setIndex(indices);g.computeVertexNormals();return g
+ },[col,row,span,step,data,coast,windows,hole])
  useEffect(()=>()=>geo.dispose(),[geo])
- return <mesh geometry={geo}><meshStandardMaterial vertexColors roughness={.93}/></mesh>
+ return <mesh geometry={geo} material={material}/>
 })
-export function Terrain({data,coast,step,near}:{data:Int16Array;coast:Uint8Array;step:number;near:[number,number]}){
+const empty:WindowData[]=[]
+export function Terrain({data,coast,step,near,windows}:{data:Int16Array;coast:Uint8Array;step:number;near:[number,number];windows:WindowData[]}){
+ const material=useMemo(()=>{
+  const m=new MeshStandardMaterial({vertexColors:true,roughness:.96})
+  m.onBeforeCompile=s=>{
+   s.vertexShader='varying vec3 landPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n landPos=position;')
+   s.fragmentShader='varying vec3 landPos;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    vec2 p=landPos.xz; float grain=sin(17.3*p.x+3.2*sin(8.1*p.y))*sin(14.*p.y+2.*sin(6.3*p.x));
+    vec2 fields=abs(fract(mat2(.93,.36,-.36,.93)*p*vec2(7.,11.))-.5);
+    float levee=smoothstep(.41,.49,max(fields.x,fields.y));
+    diffuseColor.rgb*=1.+.07*grain+(.04-.12*levee)*(1.-smoothstep(.02,.09,landPos.y));`)
+  };return m
+ },[])
+ useEffect(()=>()=>material.dispose(),[material])
  const tiles=[]
  for(let row=0;row<640;row+=64)for(let col=0;col<384;col+=64){
-  const {x,z}=project(grid.west+(grid.east-grid.west)*(col+32)/384,grid.north-(grid.north-grid.south)*(row+32)/640)
+  const {x,z}=project(grid.west+dx*(col+32),grid.north-dy*(row+32))
   const lod=Math.hypot(x-near[0],z-near[1])<8?step:Math.max(4,step)
-  tiles.push(<Tile key={row+':'+col} data={data} coast={coast} step={lod} row={row} col={col}/>)
+  const hole=windows[0];const intersects=hole&&col<hole.col+hole.span&&col+64>hole.col&&row<hole.row+hole.span&&row+64>hole.row
+  tiles.push(<Tile key={row+':'+col} data={data} coast={coast} step={intersects?1:lod} row={row} col={col} span={64} windows={empty} hole={intersects?hole:undefined} material={material}/>)
  }
- return <>{tiles}</>
-}
-export function Sea(){
- return <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.04,0]}><planeGeometry args={[450,450]}/>
- <shaderMaterial vertexShader={`varying vec2 sea; void main(){sea=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`}
- fragmentShader={`varying vec2 sea;void main(){float s=sin(sea.y*12.+sin(sea.x*.8)*2.+sin(sea.x*3.))*.5+.5;
- float r=sin(sea.y*.3+sea.x*.18)*.5+.5;vec3 c=mix(vec3(.024,.15,.19),vec3(.055,.29,.31),r*.65+s*.18);gl_FragColor=vec4(c,1.);}`}/></mesh>
+ return <>{tiles}{windows.map((w,i)=><Tile {...w} key={w.file} data={data} coast={coast} step={1/w.sub} windows={windows} hole={windows[i+1]} material={material}/>)}</>
 }

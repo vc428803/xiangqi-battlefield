@@ -1,3 +1,4 @@
 
 /public/world/*.i16 binary
 /public/world/*.bits binary
+/public/world/detail/*.i16 binary

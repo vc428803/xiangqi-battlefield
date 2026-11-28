@@ -3,3 +3,5 @@
 .map-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}.map-labels>*{position:absolute;top:0;left:0;visibility:hidden}.map-labels button{pointer-events:auto}.map-labels .focus{z-index:2}
 .sheet-toggle{display:none}@media(max-width:720px){.sheet-toggle{display:block;float:right;background:#244944;color:#eed9a9!important;border:1px solid #ab966b;padding:4px;font-size:12px!important}.mountain-info.expanded{max-height:57dvh}}
 .range-index{margin:12px 0;font-size:13px}.range-index summary{cursor:pointer}.range-index button{background:transparent;border:1px solid #ad9b75;padding:4px 7px;margin:5px 3px 0 0}
+
+.landmarks{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.landmarks button{font:inherit;font-size:.82rem;color:#4e5442;background:#e9e3ce;border:1px solid #bcb397;border-radius:3px;padding:4px 7px}

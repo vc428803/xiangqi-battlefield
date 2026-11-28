@@ -1,5 +1,19 @@
 # 台灣界域地理資料
 
+## Phase 09.1A 來源與精度
+
+實際使用 Tilezen Skadi 五幅 HGT。每幅 1°、3601 × 3601 樣本、間距 1 角秒，台灣約東西 28 公尺、南北 31 公尺。這是交付產品的取樣間距；混合資料不保證每處都有相同測量精度。台灣陸域適用全球 USGS SRTM 等公開來源，逐像元來源與年份無從辨識。五幅壓縮原檔的 SHA-256 固定於 build_detail.py。程式從該 HGT 選取最近樣點匯出 Int16 公尺；保留全島原底圖，區域格距約 135–152 公尺，山頂約 34–38 公尺。地圖顯示及邊界銜接才使用內插。[AWS 資料頁](https://registry.opendata.aws/terrain-tiles/) · [格式](https://github.com/tilezen/joerd/blob/master/docs/formats.md) · [來源及使用條件](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+
+另評估內政部 2026 年版全台 20 公尺 DTM，免費並採政府資料開放授權條款第 1 版。現階段選用 Skadi 的經緯度圖幅，以既有投影直接重現局部模型；遊戲沒有包含 20 公尺 DTM。[內政部資料目錄](https://data.gov.tw/dataset/178729)
+
+九條河道以原台灣 OSM PBF 裡具名 river way 的節點序列抽取、簡化及貼地。選段可能有空隙，河寬為視覺寬度。河道 JSON 同採 ODbL 1.0，介面提供衍生資料下載。歷史風格農田、路徑、港口與宗門皆為原創虛構布景。[OSM 授權](https://www.openstreetmap.org/copyright)
+
+原 100 筆排名中，72 筆可對到 Wikidata P625；以 150 公尺為本次人工複查分界，其中 64 筆位置相符、8 筆偏差較大，另 28 筆缺第二點位。71 筆可讀到以公尺表示的 P2044，其中 50 筆與 OSM 相差超過 1 公尺。104 筆完整名錄共 76 個座標對照、73 個海拔對照。缺值及山脈待查證均保留。相符只描述兩庫點位距離；來源可能相依，不能推論已獨立測量或取得全台官方排序。[Wikidata CC0](https://www.wikidata.org/wiki/Wikidata:Licensing)
+
+國家公園資料另列玉山 3,952 公尺、雪山 3,886 公尺、合歡主峰 3,417 公尺，與名錄的 3,952、3,886、3,416.6 可對照。七星山園方刊載 1,120 公尺；快照記 1,118.21 公尺，保留版本差異。[國家公園署山岳表](https://www.nps.gov.tw/uploads/files/674eef7c8149c707bf58a8e8892c64e4.pdf) · [七星山](https://www.taiwan.nps.gov.tw/home/zh-tw/attractions/20975.html)
+
+重建順序為既有世界資料流程、build_detail.py、audit.py、rivers.mjs。公開資料快取存於專案忽略目錄；audit.py 重用 ranges.py 快取的 Wikidata claims。
+
 本版資料於 2026-11-29 在專案內處理。遊戲離線讀取衍生網格與名錄。圖中的宗門、旗幟和村落為虛構圖層。
 
 | 成品 | 來源與版本 | 授權與處理 |

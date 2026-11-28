@@ -1,0 +1,522 @@
+{
+ "osm-3428095932": {
+  "surface": 3904.88,
+  "coordinateDeltaM": 2,
+  "comparisonElevation": 3952.0
+ },
+ "osm-2101224904": {
+  "surface": 3864.34,
+  "coordinateDeltaM": 182,
+  "comparisonElevation": 3886.0
+ },
+ "osm-1520408114": {
+  "surface": 3845.08,
+  "coordinateDeltaM": 3,
+  "comparisonElevation": 3789.0
+ },
+ "osm-625245738": {
+  "surface": 3819.75,
+  "coordinateDeltaM": 52,
+  "comparisonElevation": 3869.0
+ },
+ "osm-625239452": {
+  "surface": 3823.12,
+  "coordinateDeltaM": 24,
+  "comparisonElevation": 3858.0
+ },
+ "osm-625242828": {
+  "surface": 3827.03,
+  "coordinateDeltaM": 15,
+  "comparisonElevation": 3844.0
+ },
+ "osm-3428095934": {
+  "surface": 3768.69,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-2482536203": {
+  "surface": 3687.35,
+  "coordinateDeltaM": 12,
+  "comparisonElevation": 3825.0
+ },
+ "osm-5287073973": {
+  "surface": 3798.85,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-5582288246": {
+  "surface": 3648.38,
+  "coordinateDeltaM": 15,
+  "comparisonElevation": 3785.0
+ },
+ "osm-3428077866": {
+  "surface": 3742.05,
+  "coordinateDeltaM": 125,
+  "comparisonElevation": 3752.0
+ },
+ "osm-2268441044": {
+  "surface": 3596.64,
+  "coordinateDeltaM": 3,
+  "comparisonElevation": 3740.0
+ },
+ "osm-2101225348": {
+  "surface": 3673.79,
+  "coordinateDeltaM": 8,
+  "comparisonElevation": 3696.0
+ },
+ "osm-2482557258": {
+  "surface": 3689.51,
+  "coordinateDeltaM": 12,
+  "comparisonElevation": 3771.0
+ },
+ "osm-2101225418": {
+  "surface": 3651.14,
+  "coordinateDeltaM": 20,
+  "comparisonElevation": 3676.0
+ },
+ "osm-2268473329": {
+  "surface": 3644.93,
+  "coordinateDeltaM": 3,
+  "comparisonElevation": 3703.0
+ },
+ "osm-2268441042": {
+  "surface": 3345.27,
+  "coordinateDeltaM": 1302,
+  "comparisonElevation": 3703.0
+ },
+ "osm-2268441054": {
+  "surface": 3479.53,
+  "coordinateDeltaM": 28,
+  "comparisonElevation": 3666.0
+ },
+ "osm-2101225157": {
+  "surface": 3582.0,
+  "coordinateDeltaM": 18,
+  "comparisonElevation": 3587.0
+ },
+ "osm-4315785196": {
+  "surface": 3476.13,
+  "coordinateDeltaM": 23,
+  "comparisonElevation": 3642.0
+ },
+ "osm-2486357959": {
+  "surface": 3416.18,
+  "coordinateDeltaM": 37,
+  "comparisonElevation": 3742.0
+ },
+ "osm-10047211782": {
+  "surface": 3481.48,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-13397643729": {
+  "surface": 3483.61,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-2101226267": {
+  "surface": 3597.29,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-10068724632": {
+  "surface": 3555.21,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-660060601": {
+  "surface": 3551.39,
+  "coordinateDeltaM": 27,
+  "comparisonElevation": 3619.0
+ },
+ "osm-2268441047": {
+  "surface": 3546.31,
+  "coordinateDeltaM": 75,
+  "comparisonElevation": 3607.0
+ },
+ "osm-2268473278": {
+  "surface": 3341.68,
+  "coordinateDeltaM": 59,
+  "comparisonElevation": 3603.0
+ },
+ "osm-1529078482": {
+  "surface": 3533.05,
+  "coordinateDeltaM": 12,
+  "comparisonElevation": 3594.0
+ },
+ "osm-2486357945": {
+  "surface": 3499.87,
+  "coordinateDeltaM": 110,
+  "comparisonElevation": 3576.0
+ },
+ "osm-4081344423": {
+  "surface": 3545.9,
+  "coordinateDeltaM": 13,
+  "comparisonElevation": 3585.0
+ },
+ "osm-4555468286": {
+  "surface": 3548.32,
+  "coordinateDeltaM": 56,
+  "comparisonElevation": 3466.0
+ },
+ "osm-4895227179": {
+  "surface": 3415.88,
+  "coordinateDeltaM": 18,
+  "comparisonElevation": 3580.0
+ },
+ "osm-2486357949": {
+  "surface": 3518.97,
+  "coordinateDeltaM": 55,
+  "comparisonElevation": 3592.0
+ },
+ "osm-5582288243": {
+  "surface": 3406.38,
+  "coordinateDeltaM": 4,
+  "comparisonElevation": 3564.0
+ },
+ "osm-2268473288": {
+  "surface": 3501.59,
+  "coordinateDeltaM": 57,
+  "comparisonElevation": 3560.0
+ },
+ "osm-2482563184": {
+  "surface": 3394.02,
+  "coordinateDeltaM": 4,
+  "comparisonElevation": 3254.0
+ },
+ "osm-2486357952": {
+  "surface": 3451.12,
+  "coordinateDeltaM": 22,
+  "comparisonElevation": 3545.0
+ },
+ "osm-2482550800": {
+  "surface": 3444.69,
+  "coordinateDeltaM": 7,
+  "comparisonElevation": 3536.0
+ },
+ "osm-4542480348": {
+  "surface": 3453.78,
+  "coordinateDeltaM": 62,
+  "comparisonElevation": 3331.0
+ },
+ "osm-13397643730": {
+  "surface": 3420.98,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-2268441046": {
+  "surface": 3391.01,
+  "coordinateDeltaM": 21,
+  "comparisonElevation": 3530.0
+ },
+ "osm-2101226634": {
+  "surface": 3431.98,
+  "coordinateDeltaM": 378,
+  "comparisonElevation": 3524.0
+ },
+ "osm-10088281385": {
+  "surface": 3435.44,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-4542471426": {
+  "surface": 3306.71,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-2486357982": {
+  "surface": 3312.42,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-5593623073": {
+  "surface": 3409.68,
+  "coordinateDeltaM": 19,
+  "comparisonElevation": 3489.0
+ },
+ "osm-4081344424": {
+  "surface": 3482.91,
+  "coordinateDeltaM": 75,
+  "comparisonElevation": 3332.0
+ },
+ "osm-3355904061": {
+  "surface": 3483.82,
+  "coordinateDeltaM": 2,
+  "comparisonElevation": 3518.0
+ },
+ "osm-2101226329": {
+  "surface": 3444.4,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-2268473337": {
+  "surface": 3338.31,
+  "coordinateDeltaM": 27,
+  "comparisonElevation": 3510.0
+ },
+ "osm-13397643731": {
+  "surface": 3393.81,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-2268473266": {
+  "surface": 3338.65,
+  "coordinateDeltaM": 20,
+  "comparisonElevation": 3475.0
+ },
+ "osm-660060600": {
+  "surface": 3428.47,
+  "coordinateDeltaM": 23,
+  "comparisonElevation": 3257.0
+ },
+ "osm-5291262617": {
+  "surface": 3323.57,
+  "coordinateDeltaM": 20,
+  "comparisonElevation": 3325.0
+ },
+ "osm-4705115484": {
+  "surface": 3335.58,
+  "coordinateDeltaM": 931,
+  "comparisonElevation": 3492.0
+ },
+ "osm-4542471421": {
+  "surface": 3397.47,
+  "coordinateDeltaM": 43,
+  "comparisonElevation": 3409.0
+ },
+ "osm-13397643733": {
+  "surface": 3391.37,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-4380267221": {
+  "surface": 3349.16,
+  "coordinateDeltaM": 173,
+  "comparisonElevation": 3376.0
+ },
+ "osm-2486357955": {
+  "surface": 3350.93,
+  "coordinateDeltaM": 7,
+  "comparisonElevation": 3395.0
+ },
+ "osm-4081344425": {
+  "surface": 3452.55,
+  "coordinateDeltaM": 12,
+  "comparisonElevation": 3430.0
+ },
+ "osm-10088281384": {
+  "surface": 3319.95,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-5291262616": {
+  "surface": 3277.77,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-4730831722": {
+  "surface": 3405.59,
+  "coordinateDeltaM": 31,
+  "comparisonElevation": 3452.0
+ },
+ "osm-2268441051": {
+  "surface": 3244.38,
+  "coordinateDeltaM": 458,
+  "comparisonElevation": 2790.0
+ },
+ "osm-2482550844": {
+  "surface": 3241.79,
+  "coordinateDeltaM": 61,
+  "comparisonElevation": 3264.0
+ },
+ "osm-5912767465": {
+  "surface": 3296.22,
+  "coordinateDeltaM": 18,
+  "comparisonElevation": 3256.0
+ },
+ "osm-5582288252": {
+  "surface": 3353.09,
+  "coordinateDeltaM": 116,
+  "comparisonElevation": 3442.6
+ },
+ "osm-2101226508": {
+  "surface": 3410.15,
+  "coordinateDeltaM": 51,
+  "comparisonElevation": 3416.0
+ },
+ "osm-5593623072": {
+  "surface": 3312.79,
+  "coordinateDeltaM": 23,
+  "comparisonElevation": 3347.0
+ },
+ "osm-5291262618": {
+  "surface": 3284.8,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-5902383566": {
+  "surface": 3251.37,
+  "coordinateDeltaM": 29,
+  "comparisonElevation": 3436.0
+ },
+ "osm-4388664480": {
+  "surface": 3373.82,
+  "coordinateDeltaM": 16,
+  "comparisonElevation": 3312.0
+ },
+ "osm-5913539035": {
+  "surface": 3344.07,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-5464448160": {
+  "surface": 3333.75,
+  "coordinateDeltaM": 17,
+  "comparisonElevation": 3458.0
+ },
+ "osm-13397643735": {
+  "surface": 3381.27,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-13397643739": {
+  "surface": 3381.1,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-13397643736": {
+  "surface": 3378.94,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-9951937569": {
+  "surface": 3232.92,
+  "coordinateDeltaM": 29,
+  "comparisonElevation": 3425.0
+ },
+ "osm-800395557": {
+  "surface": 3393.41,
+  "coordinateDeltaM": 25,
+  "comparisonElevation": 3416.0
+ },
+ "osm-13397643734": {
+  "surface": 3390.69,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-4895314787": {
+  "surface": 3171.21,
+  "coordinateDeltaM": 19,
+  "comparisonElevation": 3412.0
+ },
+ "osm-10839210243": {
+  "surface": 3403.16,
+  "coordinateDeltaM": 34,
+  "comparisonElevation": null
+ },
+ "osm-1529106726": {
+  "surface": 3331.66,
+  "coordinateDeltaM": 74,
+  "comparisonElevation": 3418.0
+ },
+ "osm-9761572905": {
+  "surface": 3207.97,
+  "coordinateDeltaM": 26,
+  "comparisonElevation": 3325.0
+ },
+ "osm-1660542386": {
+  "surface": 3402.43,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-10088331384": {
+  "surface": 3349.54,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-4542471427": {
+  "surface": 3325.4,
+  "coordinateDeltaM": 73,
+  "comparisonElevation": 3398.0
+ },
+ "osm-4705115562": {
+  "surface": 3336.73,
+  "coordinateDeltaM": 64,
+  "comparisonElevation": 3373.0
+ },
+ "osm-10047181002": {
+  "surface": 3319.91,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-10047281085": {
+  "surface": 3354.57,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-9472192937": {
+  "surface": 3362.97,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-10839180143": {
+  "surface": 3365.33,
+  "coordinateDeltaM": 1476,
+  "comparisonElevation": 3303.0
+ },
+ "osm-5582288242": {
+  "surface": 3313.23,
+  "coordinateDeltaM": 205,
+  "comparisonElevation": 3363.0
+ },
+ "osm-10839281050": {
+  "surface": 3339.26,
+  "coordinateDeltaM": 60,
+  "comparisonElevation": 3318.0
+ },
+ "osm-2482536166": {
+  "surface": 3367.33,
+  "coordinateDeltaM": 111,
+  "comparisonElevation": 3383.0
+ },
+ "osm-5291262615": {
+  "surface": 3252.44,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-10088331385": {
+  "surface": 3164.91,
+  "coordinateDeltaM": null,
+  "comparisonElevation": null
+ },
+ "osm-9472222227": {
+  "surface": 3300.44,
+  "coordinateDeltaM": 10,
+  "comparisonElevation": 3155.0
+ },
+ "osm-2268473300": {
+  "surface": 3316.85,
+  "coordinateDeltaM": 5,
+  "comparisonElevation": 3371.0
+ },
+ "osm-4254423699": {
+  "surface": 1104.44,
+  "coordinateDeltaM": 18,
+  "comparisonElevation": 1120.0
+ },
+ "osm-2482524905": {
+  "surface": 1541.64,
+  "coordinateDeltaM": 90,
+  "comparisonElevation": null
+ },
+ "osm-2299246284": {
+  "surface": 3055.25,
+  "coordinateDeltaM": 13,
+  "comparisonElevation": 3092.0
+ },
+ "osm-4381460215": {
+  "surface": 2395.68,
+  "coordinateDeltaM": 106,
+  "comparisonElevation": null
+ }
+}
