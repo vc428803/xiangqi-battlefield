@@ -45,7 +45,13 @@ function connect():Gateway|null{
    const {error}=await db.from('profiles').insert({id,...profile})
    if(error&&error.code!=='23505')throw error
   },
-  async login(){const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/auth/callback'}});if(error)throw error},
+  async login(){
+   const {error}=await db.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:location.origin+'/auth/callback',queryParams:{prompt:'select_account'}},
+   })
+   if(error)throw error
+  },
   async logout(){const {error}=await db.auth.signOut({scope:'local'});if(error)throw error}
  }
 }

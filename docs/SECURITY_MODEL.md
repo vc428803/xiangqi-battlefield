@@ -19,3 +19,5 @@
 部署至新的專用測試環境時，先關閉註冊，套用 `supabase/dev/google-test-access.sql`，由管理者在同一交易加入經核准的信箱。確認私有資料表已啟用 RLS、客戶端沒有 schema 權限，並執行 `supabase/tests/google-test-access.sql`，才開啟測試註冊。觸發器依 Auth 填寫的 provider 與信箱判斷。這道檢查限制新身分，移除白名單時應另行處置既有身分與 Session。
 
 本次在雲端以回滾交易驗證未核准信箱、錯誤或缺少提供者、缺少信箱均被拒絕；核准 Google 測試身分可建立。此驗證屬資料庫層，真實 OAuth 同意、首次建立修士、再登入與跨帳號操作須另以瀏覽器驗收。
+
+帳號 A 已從本機遊戲經 Google 登入，建立修士後，重新整理與登出再登入皆恢復同一修士；登出後重新整理顯示訪客。以雲端唯讀查詢比對原有 UUID，確認只有一個 Auth 使用者、一筆 Google identity、一筆 profile。Supabase 後台顯示 Email 提供者停用。遊戲登入要求 Google 顯示帳戶選擇器，方便同一裝置切換測試玩家。帳號 B 與雙方真實 Session 的互寫隔離仍待端到端驗收。
