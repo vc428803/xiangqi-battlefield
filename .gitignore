@@ -11,6 +11,7 @@ Thumbs.db
 /tools/blender/**/__pycache__/
 /art/third-party/blender-studio/realistic_human_base.blend
 /art/local/art02/
+/.local-ai/
 /tools/art02/__pycache__/
 /art/reference/art02/sect-master/*.png
 

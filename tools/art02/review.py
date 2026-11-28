@@ -17,19 +17,30 @@ from meshy import ROOT, RUN
 
 args=argparse.ArgumentParser()
 args.add_argument("--fixture",action="store_true",help="Offline comparison using existing low-detail master")
+args.add_argument("--triposr-run",type=Path,help="Local TripoSR output directory containing metrics.json")
 args.add_argument("--yaw",type=float,default=0,help="Degrees around vertical to align the character's front")
 opt=args.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
 if bpy.context.preferences.filepaths.use_scripts_auto_execute:
     raise ValueError("Launch with --factory-startup --disable-autoexec")
 source=ROOT/"public/models/cultivation/lod/master-2.glb" if opt.fixture else RUN/"master.glb"
+if opt.triposr_run:
+    local_run=opt.triposr_run.resolve()
+    if opt.fixture or not local_run.is_relative_to((ROOT/".local-ai/triposr/output").resolve()):
+        raise ValueError("Expected a local TripoSR run")
+    source=local_run/"model.glb"
 data=source.read_bytes()
 digest=sha(data)
-if not opt.fixture and digest!=json.loads((RUN/"task.json").read_text())["files"]["master.glb"]["sha256"]:
-    raise ValueError("Unexpected input SHA-256")
+if not opt.fixture:
+    expected=(json.loads((local_run/"metrics.json").read_text())["sha256"] if opt.triposr_run
+              else json.loads((RUN/"task.json").read_text())["files"]["master.glb"]["sha256"])
+    if digest!=expected:
+        raise ValueError("Unexpected input SHA-256")
 doc=glb_document(data)
 if doc.get("cameras") or "KHR_lights_punctual" in doc.get("extensionsUsed",[]):
     raise ValueError("Character assets must not import lights or cameras")
 output=RUN/("offline-review" if opt.fixture else "review")
+if opt.triposr_run:
+    output=local_run/"review"
 output.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=str(ROOT/"art/source/art01/sect-master-v2.blend"),use_scripts=False,load_ui=False)
 scene=bpy.context.scene
@@ -99,6 +110,17 @@ def shoot(name,cam,percent=100):
 for name in ["front","side","back","face","silk"]:
     shoot(name,name)
 shoot("distance","Board silhouette",20)
+if opt.triposr_run and local_run.parent.name=="master":
+    for name,base,height,width in [("hair","back",1.48,.94),("hem","front",.40,1.0)]:
+        camera=cams[base].copy()
+        camera.data=camera.data.copy()
+        scene.collection.objects.link(camera)
+        target=Vector((0,0,height))
+        direction=camera.rotation_euler.to_matrix()@Vector((0,0,-1))
+        camera.location=target-direction*3
+        camera.data.ortho_scale=width
+        cams[name]=camera
+        shoot(name,name)
 # Fit both hand studies to the A-pose silhouette; also render fixed baseline wrist cameras.
 for name,sign,base in [("right",-1,"Casting hand"),("left",1,"Resting hand")]:
     shoot(name,base)
@@ -125,6 +147,9 @@ rows=[]
 for name in ("front","side","back","face","silk","right","left","distance"):
     first=ROOT/("docs/art01/"+name+".jpg" if name in ("front","side","back","face","silk") else "docs/art01_1/v1-"+name+".jpg")
     files=[first,ROOT/("docs/art01_1/v2-"+name+".jpg"),output/(name+".jpg")]
+    if opt.triposr_run and local_run.parent.name=="master" and name in ("front","side","back"):
+        files.append(ROOT/"art/reference/art02/sect-master"/(name+".png"))
     rows.append("<tr><th>"+name+"</th>"+''.join('<td><img width="240" src="'+html.escape(os.path.relpath(p,output).replace(os.sep,'/'))+'"></td>' for p in files)+"</tr>")
 (output/"comparison.html").write_text('<meta charset="utf-8"><title>Portrait review</title><h1>'+
-    ('離線舊模型測試' if opt.fixture else '掌門候選')+'</h1><table><tr><th>鏡位</th><th>Art01</th><th>Art01.1</th><th>候選</th></tr>'+''.join(rows)+'</table>',encoding="utf8")
+    ('離線舊模型測試' if opt.fixture else '模型驗收')+'</h1><table><tr><th>鏡位</th><th>Art01</th><th>Art01.1</th><th>候選</th>'+
+    ('<th>原創參考</th>' if opt.triposr_run and local_run.parent.name=="master" else '')+'</tr>'+''.join(rows)+'</table>',encoding="utf8")
