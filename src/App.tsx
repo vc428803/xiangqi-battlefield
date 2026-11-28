@@ -16,6 +16,7 @@ import {MatchDesk} from './game/match/MatchDesk'
 import {classes,unitName,type RulesMode} from './game/cultivation/classes'
 
 import {SkillHintContext,type SkillDraft} from './game/cultivation/SkillHints'
+import {presets,type Quality} from './game/realm/quality'
 import {CultivatorStudio} from './game/cultivation/CultivatorStudio'
 import {CultivationGallery} from './game/cultivation/Gallery'
 
@@ -25,6 +26,7 @@ export default function App() {
   const [reset,setReset] = useState(0)
   const [gallery,setGallery] = useState(false)
   const [draft,setDraft]=useState<SkillDraft>(null)
+  const [quality,setQuality]=useState<Quality>('standard')
   const [idle,setIdle]=useState(true)
   const [lineup,setLineup]=useState(false)
   const [classic,setClassic] = useState(false)
@@ -36,7 +38,7 @@ export default function App() {
   const id = useGameStore(s => s.selectedUnitId)
   const piece = useGameStore(s=>s.match.pieces.find(p=>p.id===id))
   const handoff=useGameStore(s=>s.handoff)
-  return <SkillHintContext.Provider value={{draft,setDraft}}><main className={cultivation?"app-shell cultivation":"app-shell"}>
+  return <SkillHintContext.Provider value={{draft,setDraft}}><main className={cultivation?"app-shell cultivation"+(valleyMap && !gallery?" realm":""):"app-shell"}>
     <header className="hud" inert={handoff}>
       <div><h1>{gallery ? '兵種展示' : cultivation?'弈道：修仙戰場':'象棋戰場'}</h1><p className="subtitle">{cultivation?'Dao Battlefield':'Xiangqi Battlefield'}</p></div>
       <div className="tools">
@@ -55,6 +57,7 @@ export default function App() {
           {cultivation && !lineup && <span className="cultivation-art">{classes[type][2]} · {classes[type][3]}</span>}
           <button onClick={() => setFaction(v => v === 'red' ? 'black' : 'red')}>{factionNames[faction]} · 切換陣營</button>
         </> : <>
+        {cultivation && valleyMap && <label className="map-picker">畫質 <select value={quality} onChange={e=>setQuality(e.target.value as Quality)}>{(Object.keys(presets) as Quality[]).map(k=><option key={k} value={k}>{presets[k].name}</option>)}</select></label>}
         <label className="map-picker">地圖 <select value={valleyMap ? 'valley' : 'classic'} onChange={e=>setValleyMap(e.target.value==='valley')}>
           <option value="valley">Battlefield</option><option value="classic">Classic Board</option>
         </select></label>
@@ -71,16 +74,16 @@ export default function App() {
     <CommandPanel gallery={gallery}/>
     <section className="viewport" inert={handoff} aria-label="3D 象棋戰場">
       <Canvas key={gallery ? 'gallery' : 'board'} camera={{fov:48, position:[1.25,1,1.7]}} shadows="percentage" dpr={[1,2]} onPointerMissed={() => useGameStore.getState().clearSelection()}>
-        <color attach="background" args={[valleyMap && !gallery ? '#333d39' : '#151713']}/>
+        {!(cultivation && valleyMap && !gallery) && <color attach="background" args={[valleyMap && !gallery ? '#333d39' : '#151713']}/>}
         <CultivatorStudio idle={cultivation && idle}>
         {gallery && cultivation?<CultivationGallery type={type} faction={faction} lineup={lineup}/>:gallery ? <>
           <ambientLight intensity={1.5}/>
           <directionalLight position={[3,12,5]} intensity={2}/>
           <group rotation={[0, faction === 'red' ? Math.PI : 0, 0]}><PieceModel piece={{type,faction}}/></group>
           <OrbitControls makeDefault target={[0,.35,0]} enablePan={false} minDistance={1.1} maxDistance={4}/>
-        </> : <Battlefield terrainInfo={terrainInfo} debug={debug} reset={reset} classic={classic} valleyMap={valleyMap}/>}
+        </> : <Battlefield quality={quality} terrainInfo={terrainInfo} debug={debug} reset={reset} classic={classic} valleyMap={valleyMap}/>}
         </CultivatorStudio>
-        {import.meta.env.DEV && !gallery && !classic && location.search === '?profile' && <RenderSample/>}
+        {import.meta.env.DEV && !gallery && !classic && (location.search === '?profile' || location.search === '?profile=orbit') && <RenderSample/>}
       </Canvas>
       <div className="controls-hint">拖曳旋轉 · 滾輪縮放</div>
     </section>

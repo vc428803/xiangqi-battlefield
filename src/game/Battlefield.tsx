@@ -13,11 +13,14 @@ import { Terrain } from './terrain/Terrain'
 import { valley } from './terrain/map'
 import { MOVE_MS,useGameStore } from '../store/gameStore'
 
+import {Lighting} from './realm/Lighting'
+import {bridgeLift,realmVisible,type Quality} from './realm/quality'
+import {Realm} from './realm/Realm'
 import {Rune,StatusIndicators} from './cultivation/Rune'
 import {FormationEffects} from './cultivation/FormationEffects'
 import {TerrainOverlay} from './terrain/TerrainOverlay'
 
-function Unit({piece, classic}: {piece: CombatUnit; classic: boolean}) {
+function Unit({piece, classic,realm}: {realm:boolean;piece: CombatUnit; classic: boolean}) {
   const rules=useGameStore(s=>s.match.rules)
   const selected = useGameStore(s => s.selectedUnitId === piece.id)
   const move=useGameStore(s=>s.match.phase==='RESOLVING' ? s.match.resolutionResults.find(r=>r.moved && r.order.pieceId===piece.id)?.order : undefined)
@@ -27,7 +30,8 @@ function Unit({piece, classic}: {piece: CombatUnit; classic: boolean}) {
     if(!ref.current || !move) return
     const t=Math.min(1,(performance.now()-useGameStore.getState().animationStart)/MOVE_MS)
     const k=t*t*(3-2*t)
-    ref.current.position.set(start[0]+(end[0]-start[0])*k,0,start[2]+(end[2]-start[2])*k)
+    const x=start[0]+(end[0]-start[0])*k,z=start[2]+(end[2]-start[2])*k
+    ref.current.position.set(x,realm?bridgeLift(x,z):0,z)
   })
   useLayoutEffect(()=>{
     if(!move) ref.current?.position.set(...toWorld(piece.position))
@@ -50,33 +54,34 @@ function Unit({piece, classic}: {piece: CombatUnit; classic: boolean}) {
   </group>
 }
 
-function Camera({reset,valleyMap}: {reset: number; valleyMap:boolean}) {
+function Camera({reset,valleyMap,realm}: {reset: number; valleyMap:boolean;realm:boolean}) {
   const {camera,size} = useThree()
   const distance = valleyMap ? Math.max(valley.depth*1.46,valley.width*1.43*size.height/size.width)
     : Math.max(depth*1.16,width*1.42*size.height/size.width)
   useLayoutEffect(() => {
-    camera.position.set(0,distance*0.86,distance*0.52)
+    if(realm){
+      const d=Math.max(14.3,14.1*size.height/size.width)
+      camera.position.set(0,d*.68,d*.76)
+    }else camera.position.set(0,distance*0.86,distance*0.52)
     camera.lookAt(0,0,0)
-  },[camera,distance,reset])
-  return <OrbitControls key={reset} makeDefault enableDamping={false} enablePan={false}
+  },[camera,distance,reset,realm,size.height,size.width])
+  return <OrbitControls key={reset} autoRotate={realm && import.meta.env.DEV && location.search==='?profile=orbit'} autoRotateSpeed={2.6} makeDefault enableDamping={false} enablePan={false}
     minDistance={5} maxDistance={distance*2} maxPolarAngle={1.32}/>
 }
 
-export function Battlefield({debug,reset,classic,valleyMap,terrainInfo}: {terrainInfo:boolean;debug: boolean; reset: number; classic: boolean; valleyMap:boolean}) {
+export function Battlefield({debug,reset,classic,valleyMap,terrainInfo,quality}: {quality:Quality;terrainInfo:boolean;debug: boolean; reset: number; classic: boolean; valleyMap:boolean}) {
   const m=useGameStore(s=>s.match)
+  const realm=realmVisible(m.rules,valleyMap)
   const pieces=m.pieces.filter(p=>p.alive || (m.phase==='RESOLVING' && m.resolutionResults.some(r=>r.hits?.some(h=>h.targetId===p.id && h.damage>0))))
   return <>
-    {valleyMap && <fog attach="fog" args={['#333d39',52,98]}/>}
-    <hemisphereLight args={['#fff2db','#9baf93',1.45]}/>
-    <directionalLight position={[-5,11,4]} color="#fff0d4" intensity={2} castShadow
-      shadow-camera-left={-10} shadow-camera-right={10} shadow-camera-top={10} shadow-camera-bottom={-10}
-      shadow-mapSize={[1024,1024]} shadow-normalBias={.018}/>
+    {valleyMap && !realm && <fog attach="fog" args={['#333d39',52,98]}/>}
+    <Lighting realm={realm} quality={quality}/>
     <group onClick={() => useGameStore.getState().clearSelection()}>
-      {valleyMap ? <Terrain debug={debug}/> : <Surface debug={debug}/>}
+      {realm?<Realm quality={quality} debug={debug} hints={terrainInfo}/>:valleyMap ? <Terrain debug={debug}/> : <Surface debug={debug}/>}
     </group>
-    {pieces.map(piece => <Unit key={piece.id} piece={piece} classic={classic}/>)}
-    <TerrainOverlay visible={terrainInfo}/>
+    {pieces.map(piece => <Unit realm={realm} key={piece.id} piece={piece} classic={classic}/>)}
+    <TerrainOverlay visible={terrainInfo && !realm}/>
     <OrderMarkers/><FormationEffects/>
-    <Camera reset={reset} valleyMap={valleyMap}/>
+    <Camera key={String(realm)} reset={reset} valleyMap={valleyMap} realm={realm}/>
   </>
 }

@@ -1,4 +1,5 @@
 import { useFrame } from '@react-three/fiber'
+import {Quaternion} from 'three'
 import { useRef } from 'react'
 
 import { useGameStore } from '../store/gameStore'
@@ -6,7 +7,15 @@ import { useGameStore } from '../store/gameStore'
 export function RenderSample() {
   const sample = useRef({ frames: 0, elapsed: 0, warmup: 0 })
   const battle=useRef({frames:0,seconds:0,peakCalls:0,peakTriangles:0})
-  useFrame(({ gl }, delta) => {
+  const orientation=useRef(new Quaternion()),orbit=useRef({frames:0,seconds:0})
+  useFrame(({gl,camera},delta)=>{
+    if(orientation.current.angleTo(camera.quaternion)>.0001){
+      orbit.current.frames++;orbit.current.seconds+=delta
+      orientation.current.copy(camera.quaternion)
+    }else if(orbit.current.frames){
+      if(orbit.current.frames>=5)console.info('Orbit sample',JSON.stringify(orbit.current))
+      orbit.current={frames:0,seconds:0}
+    }
     if(useGameStore.getState().match.phase==='RESOLVING') {
       battle.current.frames++
       battle.current.seconds+=delta

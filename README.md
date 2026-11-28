@@ -1,5 +1,7 @@
 # 弈道：修仙戰場 · Dao Battlefield
 
+Phase 07.1B 在「修仙戰略」搭配 Battlefield 時顯示雲海上的宗門演武場。可切換低、標準、高畫質，也可改回 Classic Board 繼續同一局。[實際全景](docs/phase071b/panorama.jpg) · [美術指南與效能實測](docs/ART_DIRECTION.md)
+
 Phase 07.1A 為修仙模式提供七款程式化人形棋子。選「修仙戰略」可在棋盤檢視修士、玉石職業底座與靈紋。「兵種展示」支援紅黑切換、單人旋轉縮放及七職業並列。「待機靈氣」可暫停法器和御劍浮動。見[並列實景](docs/phase071a-lineup.jpg)及[驗收與效能紀錄](docs/PROGRESS.md)。
 
 Phase 07.1 在 v0.1.0 象棋戰略旁新增「修仙戰略」。從「對局規則」切換，選取修士查看功法，集齊四眼後由陣法師部署。詳見[修仙職業](docs/CULTIVATION_RULES.md)、[三回合布陣示例](docs/FORMATION_RULES.md)及[產品方向](docs/PRODUCT_VISION.md)。

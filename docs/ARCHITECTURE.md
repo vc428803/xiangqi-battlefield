@@ -1,5 +1,11 @@
 # 戰場架構
 
+## Phase 07.1B 仙域場景
+
+Battlefield 依規則模式與視覺地圖選擇地表。只有修仙戰略搭配 Battlefield 時掛載 realm/Realm。畫質由 App 持有，與 Zustand 對局狀態分開。realm/quality 集中定義畫質與視覺橋面弧度，橋位取自既有地形資料。
+
+realm/Island 與 Courtyard 建立島體和雙岸地表，Bridges 與 Waterways 共用河界，Palaces 與 SectArchitecture 建立宗門。Trees、Gardens、Peaks 及 Cascades 管理植被、崖景及瀑布。masonry 合併靜態幾何，patina 提供表面細節，Atmosphere 與 Lighting 管理背景與光影。渲染模組讀取棋盤與地形資料，畫質切換只重建對應的視覺資源。[材質與效能](ART_DIRECTION.md)
+
 ## Phase 07.1A 修士模型與狀態
 
 棋盤和 Gallery 皆經過 PieceModel。它由棋型及規則模式選擇 ClassicPiece、軍事雕塑或 Cultivator。cultivatorKit 延用 sculptKit 的頂點上色與幾何合併，提供臉、髮髻、衣領、袍裙、鑲邊寬袖、分節手臂、劍及玉座。cultivatorModels 的七個配方決定姿態、剪影及法器。武器、衣褶與金屬紋路都是實際幾何。
