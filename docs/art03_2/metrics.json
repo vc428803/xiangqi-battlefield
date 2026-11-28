@@ -1,0 +1,91 @@
+{
+  "browser": "Chrome/145.0.7632.119",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.15.6607)",
+  "results": {
+    "board-A-red-off": {
+      "frames": 90,
+      "fps": 60.008001068716766,
+      "p95Ms": 16.90000009536743,
+      "calls": 236,
+      "triangles": 388098,
+      "geometries": 96,
+      "textures": 35,
+      "jsHeapMiB": 53.50273132324219,
+      "canvas": [
+        [
+          1200,
+          754
+        ]
+      ]
+    },
+    "board-B-red-off": {
+      "frames": 90,
+      "fps": 60.00400026763825,
+      "p95Ms": 17,
+      "calls": 334,
+      "triangles": 3646510,
+      "geometries": 114,
+      "textures": 35,
+      "jsHeapMiB": 43.739418029785156,
+      "canvas": [
+        [
+          1200,
+          754
+        ]
+      ]
+    },
+    "board-C-red-off": {
+      "frames": 90,
+      "fps": 59.9640215880003,
+      "p95Ms": 17,
+      "calls": 334,
+      "triangles": 3758638,
+      "geometries": 114,
+      "textures": 35,
+      "jsHeapMiB": 32.68576431274414,
+      "canvas": [
+        [
+          1200,
+          754
+        ]
+      ]
+    },
+    "board-D-red-off": {
+      "frames": 90,
+      "fps": 60.02000666888963,
+      "p95Ms": 17,
+      "calls": 335,
+      "triangles": 3760174,
+      "geometries": 114,
+      "textures": 34,
+      "jsHeapMiB": 56.717525482177734,
+      "canvas": [
+        [
+          1200,
+          754
+        ]
+      ]
+    },
+    "board-D-red-on": {
+      "frames": 90,
+      "fps": 59.98400426648236,
+      "p95Ms": 16.799999952316284,
+      "calls": 349,
+      "triangles": 3760188,
+      "geometries": 115,
+      "textures": 47,
+      "jsHeapMiB": 33.54594802856445,
+      "canvas": [
+        [
+          1200,
+          754
+        ]
+      ]
+    }
+  },
+  "checks": {
+    "picked": "紅方 · 散修 (4, 6)",
+    "rotationChanged": true
+  },
+  "errors": []
+}
