@@ -146,3 +146,7 @@ BladeSilk 為 512²、93,792 bytes。LOD 1/2 的 UV1 法線和 ORM 各為 256²�
 | rider-2 · 低畫質／遠景 | 2,417 | 600 | 226,380 |
 
 三檔均位於 `public/models/cultivation/lod/`。WindSilk 為 512 × 512（80,723 bytes）；LOD 1、2 使用第二組 UV 的 256 × 256 切線法線（26,545 bytes）及 ORM（39,809 bytes）。材質嵌入 GLB。Blender 原檔內的 WindSilk 已封裝，檢查時沒有連結外部素材庫或內嵌文字腳本。[站姿](phase071c2e/blender-stance.jpg) · [飛劍](phase071c2e/blender-blade.jpg)
+
+## Art01 離線母模
+
+使用 Blender 5.2.2 從專案根目錄依序以 --background --factory-startup --disable-autoexec -P 執行 tools/blender/art01/build.py 與 tools/blender/art01_1/build.py。第一版需要本機忽略的官方人體網格；第二版由第一版母模衍生。兩版成品位於 art/source/art01/，均屬離線美術比較用。署名及來源見[第三方資產](THIRD_PARTY_ASSETS.md)。

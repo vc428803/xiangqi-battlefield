@@ -8,4 +8,6 @@ coverage
 Thumbs.db
 *.blend[0-9]*
 /tools/blender/__pycache__/
+/tools/blender/**/__pycache__/
+/art/third-party/blender-studio/realistic_human_base.blend
 
