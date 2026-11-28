@@ -19,3 +19,9 @@ Thumbs.db
 # Art03 local review edition contains detail derived from a private ImageGen study.
 /art/source/art03/hybrid-sect-master.blend
 /docs/art03/*.jpg
+
+# Private Art03.1 review edition, local render captures and preview meshes
+/art/source/art03_1/sect-master-vi.blend
+/docs/art03_1/*.jpg
+/fixtures/art03_1-local/
+/docs/art03_1/portable/
