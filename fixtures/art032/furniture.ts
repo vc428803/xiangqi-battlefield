@@ -29,13 +29,13 @@ function stone(side:Faction){
   mat.customProgramCacheKey=()=>side
   return mat
 }
-export function furniture(refined:boolean,contact:boolean){
+export function furniture(refined:boolean,contact:boolean,compact=false){
   const kit=boardFurniture(),materials:MeshStandardMaterial[]=[]
   if(refined){
     const profile=[[.001,.001],[.326,.001],[.352,.007],[.369,.014],[.362,.022],[.353,.027],[.353,.043],[.37,.053],[.37,.060],[.356,.065],[.353,.078],[.348,.084],[.001,.084]]
     for(const side of ['red','black'] as const){
       const m=kit[side];m.geometry.dispose()
-      m.geometry=new LatheGeometry(profile.map(([r,y])=>new Vector2(r,y)),80)
+      m.geometry=new LatheGeometry(profile.filter((_,i)=>!compact||[0,2,3,4,6,8,11,12].includes(i)).map(([r,y])=>new Vector2(r,y)),compact?30:80)
       m.material=stone(side);materials.push(m.material);m.receiveShadow=true
     }
     const tex=kit.plaques.material.map!,canvas=tex.image as HTMLCanvasElement,ctx=canvas.getContext('2d')!

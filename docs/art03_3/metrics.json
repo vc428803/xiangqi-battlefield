@@ -1,0 +1,407 @@
+{
+  "browser": "Chrome/145.0.7632.119",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.15.6607)",
+  "results": {
+    "A": {
+      "firstPaintMs": 1510,
+      "boardLoadedMs": 2250.9000000953674,
+      "assets": [
+        {
+          "name": "/models/cultivation/lod/master-1.glb",
+          "ms": 26.59999990463257,
+          "bytes": 325772
+        }
+      ],
+      "canvas": [
+        [
+          1200,
+          754
+        ]
+      ],
+      "still": {
+        "frames": 90,
+        "fps": 59.988002396660214,
+        "meanMs": 16.67000000079473,
+        "p95Ms": 17,
+        "p99Ms": 17.699999928474426,
+        "calls": 236,
+        "triangles": 388098,
+        "peakCalls": 236,
+        "peakTriangles": 388098,
+        "shadow": {
+          "calls": 39,
+          "triangles": 71182
+        },
+        "visibleTriangles": 316916,
+        "geometries": 96,
+        "textures": 35
+      },
+      "rotate": {
+        "frames": 90,
+        "fps": 59.99600026569534,
+        "meanMs": 16.667777778042687,
+        "p95Ms": 17,
+        "p99Ms": 17.299999952316284,
+        "calls": 236,
+        "triangles": 388098,
+        "peakCalls": 236,
+        "peakTriangles": 388098,
+        "shadow": {
+          "calls": 39,
+          "triangles": 71182
+        },
+        "visibleTriangles": 316916,
+        "geometries": 96,
+        "textures": 35
+      },
+      "combat": {
+        "frames": 127,
+        "fps": 60.338274418322065,
+        "meanMs": 16.573228347019885,
+        "p95Ms": 17,
+        "p99Ms": 17.600000023841858,
+        "calls": 236,
+        "triangles": 388098,
+        "peakCalls": 244,
+        "peakTriangles": 388746,
+        "shadow": {
+          "calls": 39,
+          "triangles": 71182
+        },
+        "visibleTriangles": 316916,
+        "geometries": 103,
+        "textures": 37,
+        "orders": [
+          {
+            "type": "ATTACK",
+            "error": null,
+            "damage": 35
+          },
+          {
+            "type": "SKILL",
+            "error": null
+          },
+          {
+            "type": "ATTACK",
+            "error": null,
+            "damage": 35
+          },
+          {
+            "type": "SKILL",
+            "error": null
+          }
+        ]
+      },
+      "heapMiB": 51.854248046875,
+      "webglError": 0
+    },
+    "B": {
+      "firstPaintMs": 2392,
+      "boardLoadedMs": 2759,
+      "assets": [
+        {
+          "name": "/fixtures/art03_1-local/d.glb",
+          "ms": 457.60000002384186,
+          "bytes": 21504876
+        }
+      ],
+      "canvas": [
+        [
+          1200,
+          754
+        ]
+      ],
+      "still": {
+        "frames": 90,
+        "fps": 59.99600026569534,
+        "meanMs": 16.667777778042687,
+        "p95Ms": 16.90000009536743,
+        "p99Ms": 17.100000023841858,
+        "calls": 334,
+        "triangles": 3646510,
+        "peakCalls": 334,
+        "peakTriangles": 3646510,
+        "shadow": {
+          "calls": 91,
+          "triangles": 1709368
+        },
+        "visibleTriangles": 1937142,
+        "geometries": 114,
+        "textures": 35
+      },
+      "rotate": {
+        "frames": 90,
+        "fps": 60.008001068716766,
+        "meanMs": 16.664444443914626,
+        "p95Ms": 16.899999976158142,
+        "p99Ms": 18.100000023841858,
+        "calls": 334,
+        "triangles": 3646510,
+        "peakCalls": 334,
+        "peakTriangles": 3646510,
+        "shadow": {
+          "calls": 91,
+          "triangles": 1709368
+        },
+        "visibleTriangles": 1937142,
+        "geometries": 114,
+        "textures": 35
+      },
+      "combat": {
+        "frames": 127,
+        "fps": 60.10411736867014,
+        "meanMs": 16.637795275590552,
+        "p95Ms": 16.899999976158142,
+        "p99Ms": 17.100000023841858,
+        "calls": 334,
+        "triangles": 3646510,
+        "peakCalls": 342,
+        "peakTriangles": 3647158,
+        "shadow": {
+          "calls": 91,
+          "triangles": 1709368
+        },
+        "visibleTriangles": 1937142,
+        "geometries": 121,
+        "textures": 37,
+        "orders": [
+          {
+            "type": "ATTACK",
+            "error": null,
+            "damage": 35
+          },
+          {
+            "type": "SKILL",
+            "error": null
+          },
+          {
+            "type": "ATTACK",
+            "error": null,
+            "damage": 35
+          },
+          {
+            "type": "SKILL",
+            "error": null
+          }
+        ]
+      },
+      "heapMiB": 52.604759216308594,
+      "webglError": 0
+    },
+    "C": {
+      "firstPaintMs": 1673,
+      "boardLoadedMs": 1667,
+      "assets": [
+        {
+          "name": "/models/cultivation/lod/master-1.glb",
+          "ms": 27.100000023841858,
+          "bytes": 325772
+        },
+        {
+          "name": "/fixtures/art033/lod/master-1.glb",
+          "ms": 117.30000007152557,
+          "bytes": 3298940
+        }
+      ],
+      "canvas": [
+        [
+          1200,
+          754
+        ]
+      ],
+      "still": {
+        "frames": 90,
+        "fps": 60.008001068716766,
+        "meanMs": 16.664444443914626,
+        "p95Ms": 16.90000009536743,
+        "p99Ms": 17,
+        "calls": 240,
+        "triangles": 407642,
+        "peakCalls": 240,
+        "peakTriangles": 407642,
+        "shadow": {
+          "calls": 39,
+          "triangles": 70798
+        },
+        "visibleTriangles": 336844,
+        "geometries": 98,
+        "textures": 35
+      },
+      "rotate": {
+        "frames": 90,
+        "fps": 59.99999999999999,
+        "meanMs": 16.666666666666668,
+        "p95Ms": 16.899999976158142,
+        "p99Ms": 17.199999928474426,
+        "calls": 240,
+        "triangles": 407642,
+        "peakCalls": 240,
+        "peakTriangles": 407642,
+        "shadow": {
+          "calls": 39,
+          "triangles": 70798
+        },
+        "visibleTriangles": 336844,
+        "geometries": 98,
+        "textures": 35
+      },
+      "combat": {
+        "frames": 127,
+        "fps": 60.0785278402159,
+        "meanMs": 16.644881889576048,
+        "p95Ms": 17,
+        "p99Ms": 17,
+        "calls": 240,
+        "triangles": 407642,
+        "peakCalls": 248,
+        "peakTriangles": 408290,
+        "shadow": {
+          "calls": 39,
+          "triangles": 70798
+        },
+        "visibleTriangles": 336844,
+        "geometries": 105,
+        "textures": 37,
+        "orders": [
+          {
+            "type": "ATTACK",
+            "error": null,
+            "damage": 35
+          },
+          {
+            "type": "SKILL",
+            "error": null
+          },
+          {
+            "type": "ATTACK",
+            "error": null,
+            "damage": 35
+          },
+          {
+            "type": "SKILL",
+            "error": null
+          }
+        ]
+      },
+      "heapMiB": 32.36772155761719,
+      "webglError": 0
+    },
+    "D": {
+      "firstPaintMs": 2393,
+      "boardLoadedMs": 2387.3000000715256,
+      "assets": [
+        {
+          "name": "/models/cultivation/lod/master-1.glb",
+          "ms": 46.300000071525574,
+          "bytes": 325772
+        },
+        {
+          "name": "/fixtures/art033/lod/master-1.glb",
+          "ms": 659.1000000238419,
+          "bytes": 3298940
+        }
+      ],
+      "canvas": [
+        [
+          1200,
+          754
+        ]
+      ],
+      "selected": "紅方 · 散修 (4, 6)",
+      "still": {
+        "frames": 90,
+        "fps": 59.99999999999999,
+        "meanMs": 16.666666666666668,
+        "p95Ms": 17,
+        "p99Ms": 17.100000023841858,
+        "calls": 241,
+        "triangles": 425306,
+        "peakCalls": 241,
+        "peakTriangles": 425306,
+        "shadow": {
+          "calls": 39,
+          "triangles": 78862
+        },
+        "visibleTriangles": 346444,
+        "geometries": 98,
+        "textures": 34
+      },
+      "rotate": {
+        "frames": 90,
+        "fps": 60.004000267638254,
+        "meanMs": 16.665555555290645,
+        "p95Ms": 17,
+        "p99Ms": 17.200000047683716,
+        "calls": 241,
+        "triangles": 425306,
+        "peakCalls": 241,
+        "peakTriangles": 425306,
+        "shadow": {
+          "calls": 39,
+          "triangles": 78862
+        },
+        "visibleTriangles": 346444,
+        "geometries": 98,
+        "textures": 34
+      },
+      "combat": {
+        "frames": 127,
+        "fps": 60.00188982600502,
+        "meanMs": 16.66614173153254,
+        "p95Ms": 17,
+        "p99Ms": 17.100000023841858,
+        "calls": 241,
+        "triangles": 425306,
+        "peakCalls": 249,
+        "peakTriangles": 425954,
+        "shadow": {
+          "calls": 39,
+          "triangles": 78862
+        },
+        "visibleTriangles": 346444,
+        "geometries": 105,
+        "textures": 36,
+        "orders": [
+          {
+            "type": "ATTACK",
+            "error": null,
+            "damage": 35
+          },
+          {
+            "type": "SKILL",
+            "error": null
+          },
+          {
+            "type": "ATTACK",
+            "error": null,
+            "damage": 35
+          },
+          {
+            "type": "SKILL",
+            "error": null
+          }
+        ]
+      },
+      "heapMiB": 33.292694091796875,
+      "webglError": 0
+    }
+  },
+  "errorsByCase": {
+    "full-C-0-red": [],
+    "full-B-auto-red": [],
+    "face-C-0-red": [],
+    "face-B-auto-red": [],
+    "full-C-1-red": [],
+    "full-C-2-red": [],
+    "full-A-auto-red": [],
+    "full-D-0-red": [],
+    "full-D-0-black": [],
+    "base-C-auto-red": [],
+    "base-D-auto-red": [],
+    "base-D-legacy-red": [],
+    "board-A-auto-red": [],
+    "board-B-auto-red": [],
+    "board-C-auto-red": [],
+    "board-D-auto-red": []
+  }
+}

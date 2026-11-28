@@ -1,0 +1,24 @@
+{
+  "mode": "C",
+  "quality": "low",
+  "automaticLOD": "2",
+  "sample": {
+    "frames": 90,
+    "fps": 59.99999999999999,
+    "meanMs": 16.666666666666668,
+    "p95Ms": 17,
+    "p99Ms": 17.299999952316284,
+    "calls": 200,
+    "triangles": 150715,
+    "peakCalls": 200,
+    "peakTriangles": 150715,
+    "shadow": {
+      "calls": 0,
+      "triangles": 0
+    },
+    "visibleTriangles": 150715,
+    "geometries": 97,
+    "textures": 35
+  },
+  "errors": []
+}

@@ -21,7 +21,10 @@ function displaySlot(){
   }
 }
 export function useAsset(kind:AssetKind){
-  const url=assetUrl(kind,useContext(ArtContext)),slot=useMemo(()=>displaySlot(),[])
+  return useAssetUrl(assetUrl(kind,useContext(ArtContext)))
+}
+export function useAssetUrl(url:string|null){
+  const slot=useMemo(()=>displaySlot(),[])
   const subscribe=useCallback((fn:()=>void)=>assetCache.subscribe(url,fn),[url])
   const requested=useSyncExternalStore(subscribe,()=>assetCache.read(url))
   useEffect(()=>{

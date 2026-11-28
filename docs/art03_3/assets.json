@@ -1,0 +1,492 @@
+{
+  "parts": {
+    "hair and beard": {
+      "triangles": 286568,
+      "materials": [
+        "Preview Ash strands",
+        "Preview Chestnut strands",
+        "Preview Ink hair",
+        "Preview Sable beard",
+        "Preview Soft beard shadow",
+        "Preview Silver beard"
+      ],
+      "calls": 6
+    },
+    "halo, jewellery and fittings": {
+      "triangles": 61704,
+      "materials": [
+        "Preview Bronze",
+        "Preview Halo",
+        "Preview Gold",
+        "Preview Jade"
+      ],
+      "calls": 4
+    },
+    "layered clothing": {
+      "triangles": 293728,
+      "materials": [
+        "Preview Oxide silk",
+        "Preview Garnet",
+        "Preview Leather",
+        "Preview Ivory"
+      ],
+      "calls": 4
+    },
+    "embroidery": {
+      "triangles": 121896,
+      "materials": [
+        "Preview Champagne thread",
+        "Preview Honey binding",
+        "Preview Thread"
+      ],
+      "calls": 3
+    },
+    "body and eyes": {
+      "triangles": 55816,
+      "materials": [
+        "Preview Sclera",
+        "Preview Amber ray 0",
+        "Preview Amber ray 1",
+        "Preview Amber ray 2",
+        "Preview Hair",
+        "Preview Warm dermal recess",
+        "Preview Lip",
+        "Preview Skin",
+        "Preview Pupil"
+      ],
+      "calls": 10
+    }
+  },
+  "baseline": {
+    "bytes": 21504576,
+    "sha256": "fb3fa360c90573c832d6ca67ba4b86c60ee37655022a52e40026303b571fc0c0",
+    "draws": [
+      {
+        "node": "Review Ash strands",
+        "material": "Preview Ash strands",
+        "triangles": 4536,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Astral nimbus.001",
+        "material": "Preview Bronze",
+        "triangles": 3360,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Astral nimbus.002",
+        "material": "Preview Halo",
+        "triangles": 1184,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Brocade cuff facing",
+        "material": "Preview Oxide silk",
+        "triangles": 39216,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Chestnut strands",
+        "material": "Preview Chestnut strands",
+        "triangles": 46704,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Crane court outer mantle",
+        "material": "Preview Garnet",
+        "triangles": 115200,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Cuff couched pearl line",
+        "material": "Preview Champagne thread",
+        "triangles": 25104,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Eye",
+        "material": "Preview Sclera",
+        "triangles": 2176,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Facing honeysuckle embroidery",
+        "material": "Preview Honey binding",
+        "triangles": 25280,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Ink hair",
+        "material": "Preview Ink hair",
+        "triangles": 195952,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Iris",
+        "material": "Preview Amber ray 0",
+        "triangles": 864,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Iris",
+        "material": "Preview Amber ray 1",
+        "triangles": 944,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Iris",
+        "material": "Preview Amber ray 2",
+        "triangles": 368,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Leather girdle",
+        "material": "Preview Leather",
+        "triangles": 8832,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Limbus",
+        "material": "Preview Hair",
+        "triangles": 4064,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Lower eyelid and lateral expression creases",
+        "material": "Preview Warm dermal recess",
+        "triangles": 2256,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Mandarin moustache and chin brush",
+        "material": "Preview Sable beard",
+        "triangles": 36256,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Mantle piping",
+        "material": "Preview Gold",
+        "triangles": 39880,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Medial canthus",
+        "material": "Preview Lip",
+        "triangles": 2176,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Orbital lid fold",
+        "material": "Preview Skin",
+        "triangles": 10720,
+        "vertexColors": true,
+        "opaque": true
+      },
+      {
+        "node": "Review Pearl silk long robe",
+        "material": "Preview Ivory",
+        "triangles": 130480,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Pupil",
+        "material": "Preview Pupil",
+        "triangles": 2176,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review River jade seal",
+        "material": "Preview Jade",
+        "triangles": 17280,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Sect master • anatomical sculpt",
+        "material": "Preview Skin",
+        "triangles": 30072,
+        "vertexColors": true,
+        "opaque": true
+      },
+      {
+        "node": "Review Transition whiskers",
+        "material": "Preview Soft beard shadow",
+        "triangles": 704,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Warm beard filaments",
+        "material": "Preview Silver beard",
+        "triangles": 2416,
+        "vertexColors": false,
+        "opaque": true
+      },
+      {
+        "node": "Review Woven border",
+        "material": "Preview Thread",
+        "triangles": 71512,
+        "vertexColors": false,
+        "opaque": true
+      }
+    ],
+    "images": []
+  },
+  "levels": [
+    {
+      "bytes": 7195540,
+      "sha256": "96d4bb8c07bcf9269ae802b16abcedd84108260f69b5295a8c0d98a7f39884fe",
+      "draws": [
+        {
+          "node": "Appearance",
+          "material": "Groom",
+          "triangles": 16899,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Face",
+          "triangles": 28799,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Regalia",
+          "triangles": 11400,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "FactionSilk",
+          "triangles": 15999,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Thread",
+          "triangles": 4700,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Pearl robe",
+          "triangles": 14800,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "ShadowProxy",
+          "material": "Shadow matte",
+          "triangles": 428,
+          "vertexColors": false,
+          "opaque": true
+        }
+      ],
+      "images": [
+        {
+          "name": "NORMAL",
+          "type": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 816628
+        },
+        {
+          "name": "AO",
+          "type": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 341410
+        },
+        {
+          "name": "DIFFUSE",
+          "type": "image/png",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 988750
+        }
+      ]
+    },
+    {
+      "bytes": 3298640,
+      "sha256": "9ccb3e58d04e21c8465d8c0db0d8855866f982e39a072d64d3b2037d951ea7ea",
+      "draws": [
+        {
+          "node": "Appearance",
+          "material": "Groom",
+          "triangles": 4714,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Face",
+          "triangles": 5000,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Regalia",
+          "triangles": 2579,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "FactionSilk",
+          "triangles": 3700,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Thread",
+          "triangles": 420,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Pearl robe",
+          "triangles": 3150,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "ShadowProxy",
+          "material": "Shadow matte.001",
+          "triangles": 427,
+          "vertexColors": false,
+          "opaque": true
+        }
+      ],
+      "images": [
+        {
+          "name": "NORMAL",
+          "type": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 816628
+        },
+        {
+          "name": "AO",
+          "type": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 341410
+        },
+        {
+          "name": "DIFFUSE",
+          "type": "image/png",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 988750
+        }
+      ]
+    },
+    {
+      "bytes": 2581496,
+      "sha256": "8586c2d6b456aea26b04113fc07c1e57510dd1331e2e5bc2d6bc4af69bcd1927",
+      "draws": [
+        {
+          "node": "Appearance",
+          "material": "Groom",
+          "triangles": 1332,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Face",
+          "triangles": 1578,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Regalia",
+          "triangles": 820,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "FactionSilk",
+          "triangles": 997,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Thread",
+          "triangles": 161,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "Appearance",
+          "material": "Pearl robe",
+          "triangles": 920,
+          "vertexColors": true,
+          "opaque": true
+        },
+        {
+          "node": "ShadowProxy",
+          "material": "Shadow matte.002",
+          "triangles": 425,
+          "vertexColors": false,
+          "opaque": true
+        }
+      ],
+      "images": [
+        {
+          "name": "NORMAL",
+          "type": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 816628
+        },
+        {
+          "name": "AO",
+          "type": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 341410
+        },
+        {
+          "name": "DIFFUSE",
+          "type": "image/png",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 988750
+        }
+      ]
+    }
+  ]
+}
