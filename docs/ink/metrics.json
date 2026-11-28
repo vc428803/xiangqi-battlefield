@@ -1,0 +1,308 @@
+{
+  "browser": "Chrome/145.0.7632.119",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.15.6607)",
+  "results": {
+    "board-A-red-8-normal": {
+      "readyMs": 2448.899999976158,
+      "atlasAllocations": [],
+      "still": {
+        "frames": 90,
+        "fps": 59.99600026569534,
+        "meanMs": 16.667777778042687,
+        "p95Ms": 17,
+        "p99Ms": 17.600000023841858,
+        "calls": 237,
+        "triangles": 389634,
+        "peakCalls": 237,
+        "peakTriangles": 389634,
+        "shadow": {
+          "calls": 39,
+          "triangles": 71182
+        },
+        "visibleTriangles": 318452,
+        "geometries": 97,
+        "textures": 36
+      },
+      "rotate": {
+        "frames": 90,
+        "fps": 59.99600026569534,
+        "meanMs": 16.667777778042687,
+        "p95Ms": 17,
+        "p99Ms": 17.399999976158142,
+        "calls": 237,
+        "triangles": 389634,
+        "peakCalls": 237,
+        "peakTriangles": 389634,
+        "shadow": {
+          "calls": 39,
+          "triangles": 71182
+        },
+        "visibleTriangles": 318452,
+        "geometries": 97,
+        "textures": 36
+      },
+      "jsHeapMiB": 44.27320098876953,
+      "painted": 0,
+      "webglError": 0
+    },
+    "board-B-red-8-normal": {
+      "readyMs": 2943.1999999284744,
+      "atlasAllocations": [],
+      "still": {
+        "frames": 90,
+        "fps": 59.99600026569534,
+        "meanMs": 16.667777778042687,
+        "p95Ms": 17,
+        "p99Ms": 17.200000047683716,
+        "calls": 335,
+        "triangles": 3648046,
+        "peakCalls": 335,
+        "peakTriangles": 3648046,
+        "shadow": {
+          "calls": 91,
+          "triangles": 1709368
+        },
+        "visibleTriangles": 1938678,
+        "geometries": 115,
+        "textures": 36
+      },
+      "rotate": {
+        "frames": 90,
+        "fps": 60.004000267638254,
+        "meanMs": 16.665555555290645,
+        "p95Ms": 16.90000009536743,
+        "p99Ms": 17,
+        "calls": 335,
+        "triangles": 3648046,
+        "peakCalls": 335,
+        "peakTriangles": 3648046,
+        "shadow": {
+          "calls": 91,
+          "triangles": 1709368
+        },
+        "visibleTriangles": 1938678,
+        "geometries": 115,
+        "textures": 36
+      },
+      "jsHeapMiB": 57.83148193359375,
+      "painted": 0,
+      "webglError": 0
+    },
+    "board-C-red-8-normal": {
+      "readyMs": 1820.2000000476837,
+      "atlasAllocations": [
+        {
+          "format": 35907,
+          "levels": 11,
+          "w": 800,
+          "h": 1280,
+          "bytes": 5461272
+        },
+        {
+          "format": 35907,
+          "levels": 11,
+          "w": 800,
+          "h": 1280,
+          "bytes": 5461272
+        },
+        {
+          "format": 35907,
+          "levels": 11,
+          "w": 800,
+          "h": 1280,
+          "bytes": 5461272
+        },
+        {
+          "format": 35907,
+          "levels": 11,
+          "w": 800,
+          "h": 1280,
+          "bytes": 5461272
+        }
+      ],
+      "still": {
+        "frames": 90,
+        "fps": 60.00400026286924,
+        "meanMs": 16.665555556615193,
+        "p95Ms": 17,
+        "p99Ms": 17.100000023841858,
+        "calls": 228,
+        "triangles": 369646,
+        "peakCalls": 228,
+        "peakTriangles": 369646,
+        "shadow": {
+          "calls": 37,
+          "triangles": 69944
+        },
+        "visibleTriangles": 299702,
+        "geometries": 89,
+        "textures": 37
+      },
+      "rotate": {
+        "frames": 90,
+        "fps": 59.99999999999999,
+        "meanMs": 16.666666666666668,
+        "p95Ms": 16.899999976158142,
+        "p99Ms": 17.200000047683716,
+        "calls": 228,
+        "triangles": 369646,
+        "peakCalls": 228,
+        "peakTriangles": 369646,
+        "shadow": {
+          "calls": 37,
+          "triangles": 69944
+        },
+        "visibleTriangles": 299702,
+        "geometries": 89,
+        "textures": 37
+      },
+      "jsHeapMiB": 64.98562622070312,
+      "painted": 2,
+      "webglError": 0
+    },
+    "board-C-red-4-normal": {
+      "readyMs": 1822.6000000238419,
+      "atlasAllocations": [
+        {
+          "format": 35907,
+          "levels": 11,
+          "w": 800,
+          "h": 1280,
+          "bytes": 5461272
+        },
+        {
+          "format": 35907,
+          "levels": 11,
+          "w": 800,
+          "h": 1280,
+          "bytes": 5461272
+        }
+      ],
+      "still": {
+        "frames": 90,
+        "fps": 60.008001068716766,
+        "meanMs": 16.664444443914626,
+        "p95Ms": 17,
+        "p99Ms": 17.100000023841858,
+        "calls": 228,
+        "triangles": 369646,
+        "peakCalls": 228,
+        "peakTriangles": 369646,
+        "shadow": {
+          "calls": 37,
+          "triangles": 69944
+        },
+        "visibleTriangles": 299702,
+        "geometries": 89,
+        "textures": 35
+      },
+      "rotate": {
+        "frames": 90,
+        "fps": 60.008001068716766,
+        "meanMs": 16.664444443914626,
+        "p95Ms": 17,
+        "p99Ms": 17.100000023841858,
+        "calls": 228,
+        "triangles": 369646,
+        "peakCalls": 228,
+        "peakTriangles": 369646,
+        "shadow": {
+          "calls": 37,
+          "triangles": 69944
+        },
+        "visibleTriangles": 299702,
+        "geometries": 89,
+        "textures": 35
+      },
+      "jsHeapMiB": 44.48182678222656,
+      "painted": 2,
+      "webglError": 0
+    },
+    "board-C-red-8-stress": {
+      "readyMs": 1667.8000000715256,
+      "atlasAllocations": [
+        {
+          "format": 35907,
+          "levels": 11,
+          "w": 800,
+          "h": 1280,
+          "bytes": 5461272
+        },
+        {
+          "format": 35907,
+          "levels": 11,
+          "w": 800,
+          "h": 1280,
+          "bytes": 5461272
+        },
+        {
+          "format": 35907,
+          "levels": 11,
+          "w": 800,
+          "h": 1280,
+          "bytes": 5461272
+        },
+        {
+          "format": 35907,
+          "levels": 11,
+          "w": 800,
+          "h": 1280,
+          "bytes": 5461272
+        }
+      ],
+      "still": {
+        "frames": 90,
+        "fps": 60.008001068716766,
+        "meanMs": 16.664444443914626,
+        "p95Ms": 17,
+        "p99Ms": 17.100000023841858,
+        "calls": 54,
+        "triangles": 181276,
+        "peakCalls": 54,
+        "peakTriangles": 181276,
+        "shadow": {
+          "calls": 7,
+          "triangles": 50648
+        },
+        "visibleTriangles": 130628,
+        "geometries": 40,
+        "textures": 21
+      },
+      "rotate": {
+        "frames": 90,
+        "fps": 60.00400026286924,
+        "meanMs": 16.665555556615193,
+        "p95Ms": 17,
+        "p99Ms": 17.100000023841858,
+        "calls": 54,
+        "triangles": 181276,
+        "peakCalls": 54,
+        "peakTriangles": 181276,
+        "shadow": {
+          "calls": 7,
+          "triangles": 50648
+        },
+        "visibleTriangles": 130628,
+        "geometries": 40,
+        "textures": 21
+      },
+      "jsHeapMiB": 97.23395538330078,
+      "painted": 32,
+      "webglError": 0
+    }
+  },
+  "errorsByCase": {
+    "full-A-red-8-normal": [],
+    "face-A-red-8-normal": [],
+    "board-A-red-8-normal": [],
+    "full-B-red-8-normal": [],
+    "face-B-red-8-normal": [],
+    "board-B-red-8-normal": [],
+    "full-C-red-8-normal": [],
+    "face-C-red-8-normal": [],
+    "board-C-red-8-normal": [],
+    "full-C-black-8-normal": [],
+    "board-C-red-4-normal": [],
+    "board-C-red-8-stress": []
+  }
+}

@@ -12,7 +12,7 @@ import {ANIMATION_MS} from '../../src/store/gameStore'
 
 const forced=new URLSearchParams(location.search).get('lod')
 const query=new URLSearchParams(location.search)
-const boardAssets=['gate','advisor','sword','rider','wanderer',...(query.get('mode')==='A'?['master']:[])].map(kind=>'/models/cultivation/lod/'+kind+(query.get('quality')==='low'?'-2.glb':'-1.glb'))
+const boardAssets=['gate',...(location.pathname.endsWith('/spirit-master.html') && query.get('stress')==='32'?[]:['advisor','sword','rider','wanderer']),...(query.get('mode')==='A'?['master']:[])].map(kind=>'/models/cultivation/lod/'+kind+(query.get('quality')==='low'?'-2.glb':'-1.glb'))
 export function Candidate({piece,gallery}:{piece:Piece;gallery:boolean}){
   const {quality}=useContext(ArtContext)
   const [level,setLevel]=useState<DetailLevel>(gallery?0:quality==='low'?2:1)
@@ -54,7 +54,7 @@ export function TrialMeter(){
     beginRender(gl);gl.render(scene,camera)
     const data=document.documentElement.dataset
     data.ready='yes'
-    if(!data.loadedAt && query.get('view')==='board' && boardAssets.every(url=>assetCache.read(url).status==='ready') && (!['C','D'].includes(query.get('mode')??'') || data.candidate!==undefined))data.loadedAt=String(performance.now())
+    if(!data.loadedAt && query.get('view')==='board' && boardAssets.every(url=>assetCache.read(url).status==='ready') && (!['C','D'].includes(query.get('mode')??'') || data.candidate!==undefined || data.painted!==undefined))data.loadedAt=String(performance.now())
     if(data.measure==='start'){
       sample.current={frames:[],calls:0,triangles:0,start:performance.now()};data.measure='sampling';return
     }
