@@ -10,7 +10,8 @@ void main(){
  float energy=0.;for(int i=0;i<5;i++){float f=float(i);float wave=.5+curl*sin(f+.9)+.22*sin(uv*1.2+f*1.7+t*.2);energy+=exp(-abs(y-wave)*105.)*(.64+.36*sin(uv+f));}
  float grain=sin(x*9.+sin(y*30.+t)+t)*.035;
  vec3 col=mix(vec3(.083,.30,.31),vec3(.43,.77,.74),.38+.35*sin(uv*.7+y*4.)+grain);
- col+=vec3(.6,.72,.60)*min(energy,1.5);
+ float glint=smoothstep(.35,.94,sin(uv*.64+t*.16)*.5+.5);
+ col+=vec3(.47,.67,.65)*min(energy,1.2)*(.4+.6*glint);
  if(fall>.5){
    float threads=sin(y*85.+3.*sin(x*.6+t)+2.*sin(y*33.));
    col=mix(vec3(.37,.66,.68),vec3(.85,.97,.94),smoothstep(-.6,.94,threads)*(.65+.22*sin(x*.9+t)));

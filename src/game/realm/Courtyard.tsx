@@ -10,9 +10,9 @@ function paving(sign:number,debug:boolean,hints:boolean){
     const rng=randomStream(sign+993),w=ctx.canvas.width,h=ctx.canvas.height
     ctx.fillStyle='#606b69';ctx.fillRect(0,0,w,h)
     for(let j=-1;j<h/78;j++)for(let i=-1;i<w/108;i++){
-      const x=i*108+(j%2)*54,y=j*78,c=Math.floor(129+rng()*22)
-      ctx.fillStyle='rgb('+c+','+(c+8)+','+(c+5)+')';ctx.fillRect(x+1,y+1,107,77)
-      ctx.fillStyle='#abb1a5';ctx.fillRect(x+1,y+1,106,1)
+      const x=i*108+(j%2)*54,y=j*78,c=Math.floor(125+rng()*19)
+      ctx.fillStyle='rgb('+c+','+(c+12)+','+(c+14)+')';ctx.fillRect(x+1,y+1,107,77)
+      ctx.fillStyle='#aebbb9';ctx.fillRect(x+1,y+1,106,1)
       ctx.strokeStyle='rgba(69,83,81,.28)';ctx.lineWidth=.7;ctx.beginPath()
       ctx.moveTo(x+30,y);ctx.lineTo(x+31+rng()*8,y+9);ctx.lineTo(x+39,y+12+rng()*10);ctx.stroke()
     }
@@ -64,6 +64,6 @@ export function Courtyard({debug,hints}:{debug:boolean;hints:boolean}){
   useEffect(()=>()=>maps.forEach(t=>t.dispose()),[maps])
   return <>{maps.map((map,i)=><group key={i} position={[0,0,(i*2-1)*(gap+depth)/2]}>
     <mesh position={[0,-.15,0]} receiveShadow><boxGeometry args={[width,.29,depth]}/><meshStandardMaterial color="#96a098"/></mesh>
-    <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[width,depth]}/><meshStandardMaterial map={map} bumpMap={map} bumpScale={.025} roughnessMap={relief} roughness={.96}/></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[width,depth]}/><meshStandardMaterial map={map} bumpMap={relief} bumpScale={.011} roughnessMap={relief} roughness={.96}/></mesh>
   </group>)}</>
 }

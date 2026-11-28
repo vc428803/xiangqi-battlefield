@@ -18,9 +18,10 @@ function CloudLayer({height,veil}:{height:number;veil:boolean}){
  fragmentShader={noise+`
  uniform float time;uniform float veil;varying vec2 xy;
  void main(){vec2 p=xy*.22+time*vec2(.012,.006)+veil*5.7;
- float a=mist(p+mist(p*.56)*2.8),b=mist(p+vec2(-.09,.08)+mist(p*.56)*2.8);
+ vec2 drift=vec2(mist(p*.52),mist(p*.49+8.3))*.94;
+ float a=mist(p*.85+drift),b=mist(p*.85+drift+vec2(-.08,.06));
  float rim=clamp((a-b)*3.4,-.12,.22);
- vec3 col=mix(vec3(.48,.55,.58),vec3(.84,.86,.83),smoothstep(.25,.72,a)+rim);
+ vec3 col=mix(vec3(.54,.61,.64),vec3(.83,.86,.85),smoothstep(.20,.79,a)+rim*.55);
  col=mix(col,vec3(.69,.75,.75),smoothstep(28.,83.,length(xy)));gl_FragColor=vec4(col,veil>.5?smoothstep(.36,.83,a)*.76:1.);}`}/></mesh>
 }
 export function Atmosphere({layers}:{layers:number}){
@@ -29,6 +30,6 @@ export function Atmosphere({layers}:{layers:number}){
  });t.mapping=EquirectangularReflectionMapping;return t},[])
  useEffect(()=>()=>sky.dispose(),[sky])
  return <><color attach="background" args={['#b5c2c2']}/><primitive attach="environment" object={sky}/>
- <fog attach="fog" args={['#aababb',10.5,39]}/>
+ <fog attach="fog" args={['#b1c4c7',12,36]}/>
  <CloudLayer height={-6.1} veil={false}/>{layers>1 && <CloudLayer height={-4.0} veil/>}{layers>2 && <CloudLayer height={-3.38} veil/>}</>
 }

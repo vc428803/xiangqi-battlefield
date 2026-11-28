@@ -13,6 +13,7 @@ export function CombatEffects({piece,children}:{piece:Unit;children:ReactNode}) 
   const prior=useRef<Group>(null), current=useRef<Group>(null)
   const m=useGameStore(s=>s.match)
   const barHeight=m.rules==='CULTIVATION'?1.02:.9
+  const barScale=m.rules==='CULTIVATION' ? .79 : 1
   const resolving=m.phase==='RESOLVING'
   const hits=resolving ? m.resolutionResults.flatMap(r=>r.hits??[]).filter(h=>h.targetId===piece.id):[]
   const amount=hits.reduce((n,r)=>n+(r.damage??0),0)
@@ -45,8 +46,8 @@ export function CombatEffects({piece,children}:{piece:Unit;children:ReactNode}) 
   return <>
     {resolving && <SkillEffects piece={piece}/>}
     <group ref={body}>{children}
-      <group position={[0,barHeight,0]} ref={current}><CombatLabel ratio={piece.hp/maxHP(piece)}/></group>
-      {amount>0 && <group position={[0,barHeight,0]} ref={prior}><CombatLabel ratio={(hits[0]?.previousHP??piece.hp)/maxHP(piece)}/></group>}
+      <group position={[0,barHeight,0]} scale={barScale} ref={current}><CombatLabel ratio={piece.hp/maxHP(piece)}/></group>
+      {amount>0 && <group position={[0,barHeight,0]} scale={barScale} ref={prior}><CombatLabel ratio={(hits[0]?.previousHP??piece.hp)/maxHP(piece)}/></group>}
     </group>
     {target && cannon && <group ref={shot} visible={false}><mesh><sphereGeometry args={[.09,8,6]}/><meshBasicMaterial color="#ffd45a"/></mesh></group>}
     {amount>0 && <group ref={impact} visible={false}><mesh rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.27,.47,16]}/><meshBasicMaterial color="#fff0a8"/></mesh>

@@ -54,6 +54,9 @@ export const sectGates=[{z:-6.26,scale:1.17,red:false},{z:6.40,scale:.77,red:tru
 export function palaces(tiles:number){
   const m=masonry()
   for(const {z,scale:s,red} of sectGates){
+    for(let course=0;course<3;course++){
+      m.box([0,-.22+course*.075,z],[8.55-course*.19,.08,1.38-course*.085],course===1?edge:stone)
+    }
     hall(m,0,z,s,true,red,tiles)
     for(const side of [-1,1]){
       hall(m,side*3.78,z*.90,.97,false,red,tiles)

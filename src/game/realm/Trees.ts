@@ -34,7 +34,7 @@ function tree(m:Mason,x:number,z:number,s:number,peach:boolean,seed:number,leave
 }
 export function gardens(leaves:number){
   const m=masonry()
-  const sites=[[-5.12,-4.65,1.02],[5.14,-4.52,.83],[-5.14,2.28,.79],[5.2,2.01,1.12],[-4.65,5.71,.79],[5.12,-1.82,.76]]
+  const sites=[[-5.12,-4.65,1.02],[5.14,-4.52,.83],[-5.27,2.54,.76],[5.38,2.90,.84],[-4.65,5.71,.79],[5.12,-1.82,.76]]
   sites.forEach(([x,z,s],i)=>tree(m,x!,z!,s!,i===1 || i===4 || i===5,834+i,leaves))
   for(const side of [-1,1])for(let i=0;i<3;i++){
     const x=side*(4.99+i*.22),z=side*3.47+i*.14,h=i===1?.88:.51
