@@ -269,4 +269,4 @@ Windows x64、Chromium 158、WebGL 2、1280 × 720、DPR 1、本機 Vite，32 �
 
 ## 個人山峰資源戰最終驗收
 
-本機 PostgreSQL 已驗證山峰名額、抽選、真人棋盤引擎的行動保存、身分轉接與跨日個人次數。Chrome A 與 Edge B 的正常勝負及超時兩局待真人 Google 登入。東京報名維持關閉。測試條件與數據見[資源戰驗收紀錄](PEAK_ACCEPTANCE.md)。
+本機 PostgreSQL 已驗證山峰名額、抽選、真人棋盤引擎的行動保存、身分轉接與跨日個人次數。Chrome A 與 Edge B 已驗證隔離資源戰抽選、雙向移動同步與超時判負。正常勝負及新版仙域棋盤的真人操作仍待驗收。東京報名維持關閉。測試條件與數據見[資源戰驗收紀錄](PEAK_ACCEPTANCE.md)。

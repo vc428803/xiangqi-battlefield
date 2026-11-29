@@ -1,8 +1,9 @@
-import {lazy,Suspense,useEffect,useState} from 'react'
+import {lazy,Suspense,useEffect,useMemo,useState} from 'react'
 import {useStore} from 'zustand'
 import {account} from '../../lib/supabase/account'
-import {positions,type Position} from '../../game/board'
-import {labels,factionNames} from '../../game/pieces'
+import type {Position} from '../../game/board'
+import {factionNames} from '../../game/pieces'
+import {arenaTargets} from './arenaTargets'
 import {skills} from '../../game/commands/skills'
 import type {Intent} from '../../game/online/turn'
 import {useArena} from './useArena'
@@ -19,24 +20,23 @@ function Clock({deadline,offset}:{deadline:number;offset:number}){
 function Table({id,matchId}:{id:string;matchId?:string}){
  const {room,status,log,message,offset,send,act}=useArena(id,matchId)
  const [code,setCode]=useState(''),[selected,select]=useState(''),[mode,setMode]=useState<Intent['kind']>('MOVE')
- const [tactical,setTactical]=useState(false)
+ const [coordinates,setCoordinates]=useState(false)
  const [destination,setDestination]=useState<Position|null>(null)
  const t=room?.state,m=t?.match,side=room?.side
  const mine=status==='已連線'&&room?.phase==='playing'&&side===t?.side
  const piece=m?.pieces.find(p=>p.id===selected&&p.alive&&p.faction===side)
  const skill=piece&&skills[piece.type]
+ const targets=useMemo(()=>m&&mine?arenaTargets(m,piece,mode,destination):[],[m,mine,piece,mode,destination])
  function choose(pos:Position){
   if(!mine||!m)return
   const target=m.pieces.find(p=>p.alive&&p.position.column===pos.column&&p.position.row===pos.row)
-  if(piece&&mode==='SKILL'&&skill?.target==='ally'&&target&&target.faction===side&&target.id!==piece.id){
-   act({kind:mode,pieceId:piece.id,targetId:target.id});return
+  if(piece&&targets.some(p=>p.column===pos.column&&p.row===pos.row)){
+   if(mode==='MOVE'||mode==='FORMATION')act({kind:mode,pieceId:piece.id,to:pos})
+   else if(mode==='SKILL'&&skill?.target==='charge'&&!destination){setDestination(pos);return}
+   else if(target)act({kind:mode,pieceId:piece.id,targetId:target.id,...(destination?{to:destination}:{})})
+   select('');setDestination(null);setMode('MOVE');return
   }
-  if(piece&&mode==='FORMATION'){act({kind:'FORMATION',pieceId:piece.id,to:pos});return}
   if(target&&target.faction===side){select(target.id);setDestination(null);setMode('MOVE');return}
-  if(!piece)return
-  if(mode==='SKILL'&&skill?.target==='charge'&&!target){setDestination(pos);return}
-  if(mode==='MOVE')act({kind:mode,pieceId:piece.id,to:pos})
-  else if(target)act({kind:mode,pieceId:piece.id,targetId:target.id,to:mode==='SKILL'&&destination?destination:undefined})
  }
  return <><p role="status">{status} · {message}</p>
  {!matchId&&(!room||room.phase==='finished')&&<div className="arena-actions"><button onClick={()=>send({type:'create'})}>建立房間</button>
@@ -46,12 +46,9 @@ function Table({id,matchId}:{id:string;matchId?:string}){
  {t&&m&&<><p>第 {m.roundNumber} 回合 · 第 {t.actionSequence} 手已結算 · {room?.phase==='finished'?
  (t.timeoutLoser?factionNames[t.timeoutLoser]+(matchId?'超時，敗北':'連續超時三次，敗北'):m.result?.winner==='DRAW'?'平局':m.result?.winner==='RED'?'紅方勝':'黑方勝'):
  <>{factionNames[t.side]}行動 · <Clock deadline={t.turnDeadlineAt} offset={offset}/></>}</p>
- <button onClick={()=>setTactical(v=>!v)}>{tactical?'顯示仙域棋盤':'顯示座標棋盤'}</button>
- <div className="arena-layout">{!tactical?<Suspense fallback={<p>載入仙域棋盤…</p>}><ArenaBoard match={m} selected={selected} choose={choose} black={side==='black'}/></Suspense>:<div className="arena-board">{positions.map(pos=>{
-  const p=m.pieces.find(u=>u.alive&&u.position.row===pos.row&&u.position.column===pos.column)
-  return <button key={pos.row*9+pos.column} disabled={!mine} aria-label={`${pos.column},${pos.row} ${p?labels[p.type][p.faction]:''}`}
-   aria-pressed={!!p&&p.id===selected} data-side={p?.faction} onClick={()=>choose(pos)}>{p&&<>{labels[p.type][p.faction]}<small>{p.hp}</small></>}</button>
- })}</div>}<aside><p>戰略積分 · 紅 {m.strategy.score.red} ／ 黑 {m.strategy.score.black}</p>
+ <button aria-pressed={coordinates} onClick={()=>setCoordinates(v=>!v)}>棋位標籤</button>
+ {mine&&!piece&&<p>點選仙域棋盤上的己方修士，再選擇移動、攻擊或功法。</p>}
+ <div className="arena-layout"><Suspense fallback={<p>載入仙域棋盤…</p>}><ArenaBoard match={m} selected={selected} choose={choose} side={room.side} mine={mine} targets={targets} targetKind={mode==='MOVE'?'move':mode==='ATTACK'?'attack':'skill'} coordinates={coordinates}/></Suspense><aside><p>戰略積分 · 紅 {m.strategy.score.red} ／ 黑 {m.strategy.score.black}</p>
  {m.strategy.objectives.map(o=><p key={o.id}>{o.name} · {controlNames[o.controlStatus]}</p>)}
  <p>存活 · 紅 {m.statistics.red.survivors} ／ 黑 {m.statistics.black.survivors}</p>
  <p>連續超時 · 紅 {t.timeouts.red} ／ 黑 {t.timeouts.black}</p>

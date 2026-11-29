@@ -7,3 +7,10 @@
 .arena-board small{display:block;font-size:.66em}.arena [aria-pressed=true]{outline:2px solid #fbd27f;outline-offset:-2px}.arena aside{max-width:25rem}
 
 .arena-realm{width:min(100%,72rem);flex:1 1 58%;min-width:min(100%,20rem);height:clamp(310px,65vh,900px)}
+.arena-realm{position:relative;overflow:hidden}
+.arena-markers{position:absolute;inset:0;pointer-events:none}
+.arena .arena-marker{position:absolute;left:-100%;transform:translate(-50%,-50%);pointer-events:auto;white-space:nowrap;border-radius:1rem;font-size:clamp(.62rem,1vw,.85rem);line-height:1.1;padding:.26em .42em;color:white;background:#245642;border:1px solid #b0edbf}
+.arena .arena-marker.attack{background:#783536;border-color:#ffc4ad}
+.arena .arena-marker.skill{background:#463568;border-color:#decaff}
+.arena .arena-marker.piece{opacity:0;pointer-events:none;background:#213537}
+.arena .show-squares .piece,.arena .arena-marker.piece:focus-visible{opacity:1;pointer-events:auto}
