@@ -3,6 +3,7 @@ import {artisan} from './cultivatorKit'
 import {makeTexture} from '../texture'
 import {type Anchor,roles,plaqueCell} from './pieceBatch'
 import {drawPlaque} from './plaque'
+import {clearUploadedRange,markInstanceChanged,setInstanceValue} from './instanceUpdates'
 import type {Faction} from '../pieces'
 
 import {width,depth} from '../board'
@@ -46,23 +47,41 @@ export function boardFurniture(){
   const hp=new InstancedMesh(bars,barMaterial,capacity)
   const meshes=[red,black,plaques,hp]
   for(const mesh of meshes){mesh.count=0;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(DynamicDrawUsage)}
+  for(const attr of [...meshes.map(m=>m.instanceMatrix),cells,health])attr.onUpload(clearUploadedRange)
   const offset=new Matrix4().makeRotationX(-Math.PI*.39).setPosition(new Vector3(0,.099,.276))
   const matrix=new Matrix4()
-  return {red,black,plaques,hp,update(anchors:Iterable<Anchor>,visible:Record<Faction,string[]>){
-    red.count=black.count=hp.count=plaques.count=0
-    visible.red.length=visible.black.length=0
+  const poses:{world:Matrix4;side:Faction;baseSlot:number}[]=[]
+  let hadHealth=false
+  return {red,black,plaques,hp,update(anchors:Iterable<Anchor>,visible:Record<Faction,string[]>,showHealth=true){
+    red.count=black.count=0
+    let slot=0
     for(const {piece,body,health:ratio} of anchors){
       body.updateWorldMatrix(true,false)
       const base=piece.faction==='red'?red:black
-      visible[piece.faction].push(piece.id)
-      base.setMatrixAt(base.count++,body.matrixWorld)
-      cells.setX(plaques.count,plaqueCell(piece))
-      plaques.setMatrixAt(plaques.count++,matrix.multiplyMatrices(body.matrixWorld,offset))
-      health.setX(hp.count,Math.max(0,Math.min(1,ratio)))
-      hp.setMatrixAt(hp.count++,body.matrixWorld)
+      const baseSlot=base.count++
+      visible[piece.faction][baseSlot]=piece.id
+      const pose=poses[slot]??={world:new Matrix4(),side:piece.faction,baseSlot:-1}
+      const moved=pose.baseSlot!==baseSlot||pose.side!==piece.faction||!pose.world.equals(body.matrixWorld)
+      if(moved){
+        base.setMatrixAt(baseSlot,body.matrixWorld)
+        markInstanceChanged(base.instanceMatrix,baseSlot)
+        plaques.setMatrixAt(slot,matrix.multiplyMatrices(body.matrixWorld,offset))
+        markInstanceChanged(plaques.instanceMatrix,slot)
+        pose.world.copy(body.matrixWorld);pose.side=piece.faction;pose.baseSlot=baseSlot
+      }
+      setInstanceValue(cells,slot,plaqueCell(piece))
+      if(showHealth){
+        if(moved||!hadHealth){
+          hp.setMatrixAt(slot,body.matrixWorld)
+          markInstanceChanged(hp.instanceMatrix,slot)
+        }
+        setInstanceValue(health,slot,Math.max(0,Math.min(1,ratio)))
+      }
+      slot++
     }
-    for(const mesh of meshes)mesh.instanceMatrix.needsUpdate=true
-    cells.needsUpdate=health.needsUpdate=true
+    poses.length=plaques.count=slot
+    hp.count=showHealth?slot:0;hadHealth=showHealth
+    visible.red.length=red.count;visible.black.length=black.count
   },dispose(){
     for(const mesh of meshes){mesh.dispose();mesh.geometry.dispose()}
     jade.dispose();labelMaterial.dispose();barMaterial.dispose();atlas.dispose()

@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {useRef,useState} from 'react'
 import {useStore} from 'zustand'
 import {account} from '../../lib/supabase/account'
 import {factionNames} from '../../game/pieces'
@@ -6,13 +6,12 @@ import {useArena} from './useArena'
 import './arena.css'
 import {ChessBoardPlay} from './ChessBoardPlay'
 import {chessVersion} from '../../game/online/xiangqi'
-import {remainingTurnSeconds} from './turnClock'
+import {useCountdown} from '../../lib/useCountdown'
 import {VictorySummary} from '../profile/SpiritStones'
 
 function Clock({start,deadline,offset}:{start:number;deadline:number;offset:number}){
- const [now,setNow]=useState(Date.now)
- useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),200);return ()=>clearInterval(t)},[])
- return <time>{remainingTurnSeconds(start,deadline,now+offset)} 秒</time>
+ const seconds=useCountdown(deadline-offset,start-offset)
+ return <time>{seconds} 秒</time>
 }
 
 function PrivateRoomInvite({code}:{code:string}){
@@ -63,7 +62,8 @@ function Table({id,matchId}:{id:string;matchId?:string}){
  {room?.state&&<p>歷史對局 · {room.state.match.ruleset_version} · {room.state.actionSequence} 手 · {room.state.timeoutLoser?factionNames[room.state.timeoutLoser]+'超時敗北':room.state.match.result?.winner==='RED'?'紅勝':room.state.match.result?.winner==='BLACK'?'黑勝':room.state.match.result?.winner==='DRAW'?'和棋':'尚無終局紀錄'}</p>}</>
 }
 export default function Arena({matchId}:{matchId?:string}){
- const {id,phase}=useStore(account.store)
+ const id=useStore(account.store,s=>s.id)
+ const phase=useStore(account.store,s=>s.phase)
  return <main className="arena"><header><h1>{matchId?'山峰個人資源戰':'真人對戰'}</h1><a href="#world">返回世界地圖</a></header>
  {id&&phase==='ready'?<Table key={id+(matchId??'')} id={id} matchId={matchId}/>:<p>{phase==='loading'?'讀取修士身分中':'請先在世界地圖使用 Google 登入並完成建角。'}</p>}</main>
 }

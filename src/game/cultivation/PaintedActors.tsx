@@ -1,9 +1,10 @@
 import {useEffect,useMemo} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {useTexture} from '@react-three/drei'
-import {InstancedBufferAttribute,InstancedMesh,Object3D,PlaneGeometry,Sphere,ShaderMaterial,SRGBColorSpace,Vector3,type Texture} from 'three'
+import {InstancedBufferAttribute,InstancedMesh,Matrix4,Object3D,PlaneGeometry,Quaternion,Sphere,ShaderMaterial,SRGBColorSpace,Vector3,type Texture} from 'three'
 import type {registry} from './pieceBatch'
 import {sector} from './sector'
+import {clearUploadedRange,markInstanceChanged,setInstanceValue,setInstanceVector4} from './instanceUpdates'
 
 const still={spell:0,hit:0,opacity:1}
 type Cue=(id:string,time:number)=>typeof still
@@ -59,6 +60,7 @@ function batch(textures:Texture[],directions:4|8,role?:import('../pieces').Piece
     #include <colorspace_fragment>
     }`})
   const mesh=new InstancedMesh(geo,material,32);mesh.count=0;mesh.frustumCulled=false;mesh.boundingSphere=new Sphere(new Vector3(),12)
+  for(const attribute of [mesh.instanceMatrix,frames,states,daylight])attribute.onUpload(clearUploadedRange)
   const ids:string[]=[],last=new Map<string,number>(),raster=maps.filter((_,i)=>i%2===0).map(pixels)
   const raycast=mesh.raycast.bind(mesh)
   mesh.raycast=(ray,hits)=>{
@@ -73,28 +75,43 @@ function batch(textures:Texture[],directions:4|8,role?:import('../pieces').Piece
     }
   }
 
-  const anchor=new Object3D(),position=new Vector3()
+  const anchor=new Object3D(),position=new Vector3(),orientation=new Quaternion()
+  anchor.rotation.order='YXZ'
+  const previousEye=new Vector3()
+  let previousGallery:boolean|undefined
+  const poses:{world:Matrix4;heading:number;tile:number}[]=[]
   function update(eye:Vector3,entries:ReturnType<typeof registry>,gallery:boolean,stress:boolean,selected:string,time:number,cue?:Cue){
     let n=0
     material.uniforms.time!.value=time
+    const viewChanged=previousGallery!==gallery||!previousEye.equals(eye)
+    previousEye.copy(eye);previousGallery=gallery
     for(const {piece,body} of entries.anchors.values()){
       if(role?piece.type!==role:!stress&&piece.type!=='GENERAL')continue
-      body.getWorldPosition(position)
-      const yaw=gallery&&role?Math.atan2(eye.x,eye.z):Math.atan2(eye.x-position.x,eye.z-position.z)
+      body.updateWorldMatrix(true,false)
       const heading=gallery?(body.parent?.rotation.y??0):piece.faction==='red'?Math.PI:0
-      const tile=sector(yaw-heading,directions,last.get(piece.id))
-      last.set(piece.id,tile);ids[n]=piece.id
+      const pose=poses[n]??={world:new Matrix4(),heading,tile:0}
+      if(viewChanged||ids[n]!==piece.id||heading!==pose.heading||!pose.world.equals(body.matrixWorld)){
+        body.matrixWorld.decompose(position,orientation,anchor.scale)
+        const yaw=gallery&&role?Math.atan2(eye.x,eye.z):Math.atan2(eye.x-position.x,eye.z-position.z)
+        const tile=sector(yaw-heading,directions,last.get(piece.id))
+        last.set(piece.id,tile)
+        anchor.position.copy(position);anchor.position.y+=.086
+        anchor.rotation.y=yaw
+        anchor.rotation.x=-Math.min(.35,Math.max(0,Math.atan2(eye.y-position.y,Math.hypot(eye.x-position.x,eye.z-position.z))*.50))
+        anchor.updateMatrix();mesh.setMatrixAt(n,anchor.matrix)
+        markInstanceChanged(mesh.instanceMatrix,n)
+        setInstanceValue(daylight,n,role&&!gallery?.45+.35*Math.cos(yaw-.65):0)
+        pose.world.copy(body.matrixWorld);pose.heading=heading;pose.tile=tile
+        ids[n]=piece.id
+      }
+      const tile=pose.tile
       const action=cue?.(piece.id,time)??still
-      anchor.position.copy(position);anchor.position.y+=.086
-      anchor.rotation.order='YXZ';anchor.rotation.y=yaw
-      // A limited pitch correction preserves height in the elevated home view.
-      anchor.rotation.x=-Math.min(.35,Math.max(0,Math.atan2(eye.y-position.y,Math.hypot(eye.x-position.x,eye.z-position.z))*.50))
-      body.getWorldScale(anchor.scale);daylight.setX(n,role&&!gallery?.45+.35*Math.cos(yaw-.65):0);anchor.updateMatrix();mesh.setMatrixAt(n,anchor.matrix)
-      frames.setXYZW(n,directions===8?Math.floor(tile/2):tile,piece.faction==='black'?1:0,directions===8?tile%2:0,piece.position.column+piece.position.row*9)
-      states.setXYZW(n,selected===piece.id?1:0,action.spell,action.hit,action.opacity);n++
+      setInstanceVector4(frames,n,directions===8?Math.floor(tile/2):tile,piece.faction==='black'?1:0,directions===8?tile%2:0,piece.position.column+piece.position.row*9)
+      setInstanceVector4(states,n,selected===piece.id?1:0,action.spell,action.hit,action.opacity)
+      n++
     }
-    mesh.count=n;mesh.instanceMatrix.needsUpdate=true;frames.needsUpdate=true;states.needsUpdate=true;daylight.needsUpdate=true
-    if(import.meta.env.DEV && n)document.documentElement.dataset[role?'ink'+role:'painted']=String(n)
+    if(import.meta.env.DEV&&mesh.count!==n)document.documentElement.dataset[role?'ink'+role:'painted']=String(n)
+    ids.length=n;mesh.count=n
   }
   return {mesh,ids,update,dispose(){mesh.dispose();geo.dispose();material.dispose()}}
 }

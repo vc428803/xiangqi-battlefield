@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useState,Suspense} from 'react'
+import {memo,useEffect,useMemo,useRef,useState,Suspense} from 'react'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {OrbitControls} from '@react-three/drei'
 import type {OrbitControls as Orbit} from 'three-stdlib'
@@ -38,6 +38,7 @@ function RealmMap({directory,coast,data,selected,revision,layer,pick,quality,sca
  const hall=useMemo(()=>mountainHall(),[])
  useEffect(()=>()=>hall.dispose(),[hall])
  const seen=useRef(0)
+ const lastDiagnostics=useRef(-Infinity)
  useEffect(()=>{
    const c=controls.current;if(!c)return
    const r=region===null?null:regions[region];const regionAt=r?anchor(data,r[1],r[2]):null
@@ -62,7 +63,17 @@ function RealmMap({directory,coast,data,selected,revision,layer,pick,quality,sca
    if(requested!==level)setLevel(requested)
    if(next!==tier)setTier(next)
    if(++seen.current%10===0&&Math.hypot(c.target.x-near[0],c.target.z-near[1])>.10)setNear([c.target.x,c.target.z])
-   if(import.meta.env.DEV){gl.domElement.dataset.clearance=(camera.position.y-floor).toFixed(4);gl.domElement.dataset.distance=c.getDistance().toFixed(4);gl.domElement.dataset.lod=loaded.map(w=>w.level).join(',')||'island';gl.domElement.dataset.tile=loaded[loaded.length-1]?.id??'';gl.domElement.dataset.eye=camera.position.toArray().join(',');gl.domElement.dataset.target=c.target.toArray().map(n=>n.toFixed(4)).join(',');gl.domElement.dataset.draw=String(gl.info.render.calls);gl.domElement.dataset.triangles=String(gl.info.render.triangles)}
+   if(import.meta.env.DEV&&performance.now()-lastDiagnostics.current>=250){
+    lastDiagnostics.current=performance.now()
+    const diagnostics=gl.domElement.dataset
+    const sample={
+     clearance:(camera.position.y-floor).toFixed(4),distance:d.toFixed(4),
+     lod:loaded.map(w=>w.level).join(',')||'island',tile:loaded.at(-1)?.id??'',
+     eye:camera.position.toArray().join(','),target:c.target.toArray().map(n=>n.toFixed(4)).join(','),
+     draw:String(gl.info.render.calls),triangles:String(gl.info.render.triangles),
+    }
+    for(const [key,value] of Object.entries(sample))if(diagnostics[key]!==value)diagnostics[key]=value
+   }
  })
  const owner=(p:Mountain)=>directory.find(s=>s.mountain_id===p.id)
  const visible=points.filter(({p,at})=>p===selected || (tier===0?!!owner(p)&&p.name!=='玉山東峰':Math.hypot(at[0]-near[0],at[2]-near[1])<(tier===1?7:1.7)))
@@ -87,4 +98,4 @@ function RealmMap({directory,coast,data,selected,revision,layer,pick,quality,sca
  {sect&&focus&&tier===2&&<Suspense fallback={null}><Sanctuary color={sect.faction_color}/></Suspense>}
  </group>})}</>
 }
-export function Atlas(props:Props){return <Canvas camera={{position:[-5,39,26],near:.08,far:400,fov:48}} dpr={[1,props.quality===2?2:1]}><color attach="background" args={['#153e48']}/><RealmMap {...props}/></Canvas>}
+export const Atlas=memo(function Atlas(props:Props){return <Canvas camera={{position:[-5,39,26],near:.08,far:400,fov:48}} dpr={[1,props.quality===2?2:1]}><color attach="background" args={['#153e48']}/><RealmMap {...props}/></Canvas>})

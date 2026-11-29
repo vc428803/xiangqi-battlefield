@@ -20,6 +20,19 @@ it('keeps unapproved registration closed even for an established player',()=>{
  expect(readPeak).not.toHaveBeenCalled()
 })
 
+it('advances the draw clock using server time without re-reading the peak on each tick',async()=>{
+ vi.useFakeTimers()
+ vi.setSystemTime(1000)
+ vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
+ vi.mocked(readPeak).mockResolvedValue({enabled:true,serverTime:new Date(8000).toISOString(),nextDraw:new Date(68000).toISOString(),used:1,personal:0,participants:0,personalLimit:0,status:'idle',matchId:null})
+ render(<PeakRegistration mountainId="east" ready/>)
+ await act(()=>vi.advanceTimersByTimeAsync(1))
+ expect(screen.getByRole('timer')).toHaveTextContent('01:00')
+ await act(()=>vi.advanceTimersByTimeAsync(3500))
+ expect(screen.getByRole('timer')).toHaveTextContent('00:57')
+ expect(readPeak).toHaveBeenCalledTimes(1)
+})
+
 it('shares overlapping focus reads and refreshes once after a confirmed entry',async()=>{
  vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
  const status={enabled:true,serverTime:new Date().toISOString(),nextDraw:new Date(Date.now()+300000).toISOString(),used:0,participants:0,personal:0,personalLimit:0,matchId:null,status:'idle' as const}

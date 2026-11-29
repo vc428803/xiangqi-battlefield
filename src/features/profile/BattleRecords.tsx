@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {arenaAccessToken} from '../../lib/supabase/account'
+import {formatHistoryTime} from './historyTime'
 
 type Outcome='W'|'L'|'D'
 type Cursor={key:string;ended:number}
@@ -14,7 +15,6 @@ const modes={peak:'山峰對決',private:'私人好友對決'}
 const outcomes={W:'勝',L:'敗',D:'和'}
 const reasons:Record<string,string>={'general-captured':'吃掉掌門',timeout:'超時',resignation:'投降',repetition:'重複局面','no-progress':'無進展'}
 const percent=(n:number|null)=>n===null?'—':(100*n).toLocaleString('zh-TW',{maximumFractionDigits:1})+'%'
-const date=(t:number|null)=>t===null?'未留存':new Date(t).toLocaleString('zh-TW',{hour12:false})
 
 async function read(mode:string,signal:AbortSignal,cursor?:Cursor):Promise<Page>{
  const token=await arenaAccessToken()
@@ -69,7 +69,7 @@ function Results({mode,firstPages}:{mode:string;firstPages:FirstPages}){
  <p>勝率以全部有效完成對局為分母，包含和局。</p>
  {summary.count>0?<><h4>歷史對局</h4><ol className="record-list">{rows.map(g=><li key={g.key}><strong>{outcomes[g.outcome]} · {g.opponent??'對手名稱未留存'}</strong><br/>
  {g.key.startsWith('peak:')?modes.peak:modes.private}{g.mountain&&' · '+g.mountain} · {g.plies} 手 · {reasons[g.reason]??g.reason}<br/>
- 開始 {date(g.started)}<br/>結束 {date(g.ended)}</li>)}</ol>
+ 開始 {formatHistoryTime(g.started)}<br/>結束 {formatHistoryTime(g.ended)}</li>)}</ol>
  {next&&<button disabled={busy} onClick={()=>void more()}>載入較早對局</button>}</>:<p>此分類尚無有效完成對局。</p>}
  </>}
  </>

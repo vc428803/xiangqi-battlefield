@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest'
-import {remainingTurnSeconds} from './turnClock'
+import {remainingTurnSeconds} from '../../lib/useCountdown'
 
 it('bounds the first frame by the stored turn duration and keeps the deadline across reconnects',()=>{
  expect(remainingTurnSeconds(1000,31000,805)).toBe(30)

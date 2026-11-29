@@ -11,6 +11,8 @@ describe('Taiwan regional and summit terrain',()=>{
    const p=mountains.find(p=>p.name===name)!
    const choice=(tier:number)=>windowsFor(p.longitude,p.latitude,tier)
    expect(choice(0)).toHaveLength(0);expect(choice(1)).toHaveLength(1)
+   expect(windowsFor(p.longitude+dx/20,p.latitude,2)).toBe(choice(2))
+   expect(choice(1)).not.toBe(choice(2))
    const windows:WindowData[]=choice(2).map(w=>({...w,heights:raster('public/world/detail/'+w.file)}))
    expect(windows.map(w=>w.level)).toEqual(['region','peak'])
    for(const w of windows)expect(w.heights.length).toBe((w.span*w.sub+1)**2)

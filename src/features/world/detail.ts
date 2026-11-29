@@ -5,10 +5,28 @@ export type WindowSpec=typeof manifest[number]
 export type WindowData=WindowSpec & {heights:Int16Array}
 export const dx=(grid.east-grid.west)/(grid.cols-1), dy=(grid.north-grid.south)/(grid.rows-1)
 export const inside=(w:WindowSpec,u:number,v:number)=>u>=w.col && u<=w.col+w.span && v>=w.row && v<=w.row+w.span
+// Stable region/summit selections keep an in-flight tile request alive while panning inside it.
+const noWindows:readonly WindowSpec[]=[]
+const regions=manifest.filter(w=>w.level==='region').map(region=>({
+ region,regionOnly:[region],
+ summits:manifest.filter(w=>w.id===region.id&&w.level==='peak').map(peak=>({peak,files:[region,peak]})),
+}))
 export function windowsFor(lon:number,lat:number,level:number){
+ if(level<=0)return noWindows
  const u=(lon-grid.west)/dx,v=(grid.north-lat)/dy
- const region=manifest.filter(w=>w.level==='region'&&inside(w,u,v)).sort((a,b)=>Math.hypot(u-a.col-a.span/2,v-a.row-a.span/2)-Math.hypot(u-b.col-b.span/2,v-b.row-b.span/2))[0]
- return region && level>0 ? manifest.filter(w=>w.id===region.id&&(w.level==='region'||level===2&&inside(w,u,v))) : []
+ let closest:typeof regions[number]|undefined,best=Infinity
+ for(const group of regions){
+  const r=group.region
+  if(!inside(r,u,v))continue
+  const distance=(u-r.col-r.span/2)**2+(v-r.row-r.span/2)**2
+  if(distance<best){closest=group;best=distance}
+ }
+ if(!closest)return noWindows
+ if(level===2){
+  const summit=closest.summits.find(({peak})=>inside(peak,u,v))
+  if(summit)return summit.files
+ }
+ return closest.regionOnly
 }
 export function surface(data:Int16Array,windows:readonly WindowData[],lon:number,lat:number){
  const u=(lon-grid.west)/dx,v=(grid.north-lat)/dy
