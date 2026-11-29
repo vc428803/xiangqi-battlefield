@@ -34,8 +34,10 @@ try{
  await Promise.all(Array.from({length:99},(_,i)=>enter(902+i)))
  await db.query("update dao_peak.pools set opens=now()-interval '5 min',closes=now(),draw_after=now(),expires=now()+interval '5 min' where id=$1",[id])
  assert.equal((await as(901,'select dao_peak_status($1) v',[area])).awaitingWorker,true)
+ assert.ok((await rooms.nextWorkDelay())<=0)
  await Promise.all([rooms.tick(),rooms.tick(),rooms.tick()])
  const games=(await db.query('select * from dao_peak.matches where pool=$1',[id])).rows
+ assert.ok(Number.isFinite(await rooms.nextWorkDelay()))
  assert.equal(games.length,10);assert.equal(new Set(games.flatMap(m=>[m.red,m.black])).size,20)
  const outcomes=await Promise.all(Array.from({length:100},(_,i)=>as(901+i,'select dao_peak_status($1) v',[area])))
  assert.equal(outcomes.filter(x=>x.status==='lost').length,80)

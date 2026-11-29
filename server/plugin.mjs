@@ -1,4 +1,5 @@
 import {arenaAuthenticator} from './auth.mjs'
+import {checkPublicAssets} from './web-files.mjs'
 import {mkdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
@@ -14,16 +15,20 @@ import {postgresPrivate} from './postgres-private.mjs'
 import {postgresRecords,recordsApi} from './player-records.mjs'
 import {recordsGateway} from './records-gateway.mjs'
 import {stonesApi} from './spirit-stones.mjs'
+import {logTraffic} from './traffic.mjs'
 import * as rules from '../src/game/online/turn.ts'
 
 export function arenaPlugin(){
  let env
- async function setup(server){
+ async function setup(server,host){
   if(!server.httpServer)return
+  const selected=gameSession()
+  if(selected&&![undefined,false,'localhost','127.0.0.1','::1'].includes(host)){
+   throw Error('本機統一資料庫的維護連線僅允許 loopback 遊戲主機')
+  }
   const root=resolve('.local-ai/pvp')
   mkdirSync(root,{recursive:true})
   const authenticate=arenaAuthenticator(env)
-  const selected=gameSession()
   if(selected){
    const pool=await connectPeakCluster(resolve('.local-ai/peak-acceptance'),selected)
    let owner
@@ -38,12 +43,14 @@ export function arenaPlugin(){
     const peakEnabled=server.config.define?.['import.meta.env.VITE_PEAK_REGISTRATION']==='"enabled"'
     let stopPeak
     if(peakEnabled){
-     server.middlewares.use(peakApi(pool,authenticate))
-     stopPeak=attachArena(server.httpServer,peakRooms(pool,rules),authenticate,{formal:true})
+     const peaks=peakRooms(pool,rules)
+     server.middlewares.use(peakApi(pool,authenticate,peaks.entryCommitted))
+     stopPeak=attachArena(server.httpServer,peaks,authenticate,{formal:true})
     }
     const close=()=>{stopPeak?.();stop();owner.release(true);void pool.end()}
     owner.once('error',()=>server.httpServer.close())
     server.httpServer.once('close',close)
+    logTraffic(server.httpServer,authenticate,pool)
    }catch(error){owner?.release(true);await pool.end();throw error}
    return
   }
@@ -69,10 +76,15 @@ export function arenaPlugin(){
   }
   const rooms=openRooms(resolve(root,'matches.sqlite'),rules)
   const stop=attachArena(server.httpServer,rooms,authenticate)
+  logTraffic(server.httpServer,authenticate)
   server.httpServer.once('close',()=>{stop();rooms.close();owner.close()})
  }
- return {name:'dao-private-pvp',configResolved(config){env=loadEnv(config.mode,config.envDir,'VITE_SUPABASE_')},
-  configureServer:setup,configurePreviewServer:setup}
+ return {name:'dao-private-pvp',configResolved(config){
+  if(config.publicDir)checkPublicAssets(config.publicDir)
+  env=loadEnv(config.mode,config.envDir,'VITE_SUPABASE_')
+ },
+  configureServer:server=>setup(server,server.config.server.host),
+  configurePreviewServer:server=>setup(server,server.config.preview.host)}
 }
 
 

@@ -17,6 +17,14 @@ Thumbs.db
 /art/third-party/blender-studio/realistic_human_base.blend
 /art/local/art02/
 /.local-ai/
+/.codex-attachments/
+.pgpass
+pgpass.conf
+*.credential
+*.dump
+*.key
+*.pfx
+*.p12
 /tools/art02/__pycache__/
 /art/reference/art02/sect-master/*.png
 

@@ -2,6 +2,7 @@ import {createClient} from '@supabase/supabase-js'
 import {accountStore,type Gateway} from '../../features/auth/account'
 import type {Profile} from '../../features/profile/profile'
 import type {Membership} from '../../features/sect/membership'
+import {publicDirectory} from './sectDirectory'
 
 function createBackend(){
  const url=import.meta.env.VITE_SUPABASE_URL as string|undefined
@@ -14,16 +15,17 @@ function createBackend(){
 }
 const db=createBackend()
 export interface PeakStatus {enabled:boolean;serverTime:string;nextDraw:string;awaitingWorker?:boolean;used:number;personal:number;personalLimit:number;participants:number;matchId:string|null;status:'waiting'|'lost'|'selected'|'finished'|'idle'}
-async function peakRequest(op:'enter'|'status'|'cancel',mountain:string){
+async function peakRequest(op:'enter'|'status'|'cancel',mountain:string,signal?:AbortSignal){
  const token=await arenaAccessToken()
- const response=await fetch('/peak-api/'+op+'/'+encodeURIComponent(mountain),{method:op==='status'?'GET':'POST',headers:token?{Authorization:'Bearer '+token}:{},cache:'no-store'})
+ signal?.throwIfAborted()
+ const response=await fetch('/peak-api/'+op+'/'+encodeURIComponent(mountain),{method:op==='status'?'GET':'POST',headers:token?{Authorization:'Bearer '+token}:{},cache:'no-store',signal})
  if(!response.ok)throw Error('Peak request not confirmed')
  return response.json() as Promise<unknown>
 }
 export async function enterPeak(mountainId:string){await peakRequest('enter',mountainId)}
 export async function cancelPeak(mountainId:string){await peakRequest('cancel',mountainId)}
-export async function readPeak(mountainId:string):Promise<PeakStatus>{
- const value=await peakRequest('status',mountainId)
+export async function readPeak(mountainId:string,signal?:AbortSignal):Promise<PeakStatus>{
+ const value=await peakRequest('status',mountainId,signal)
  if(!value||typeof value!=='object')throw Error('Invalid peak response')
  const row=value as Partial<PeakStatus>
  if(typeof row.enabled!=='boolean'||typeof row.status!=='string'||!['idle','selected','waiting','finished','lost'].includes(row.status)||
@@ -37,12 +39,13 @@ export async function arenaAccessToken(){
  return session?.data.session?.access_token
 }
 export interface PublicSect {id:string;name:string;emblem:string;faction_color:string;mountain_id:string;mountain_name:string;elevation_meters:number;member_count:number}
-export async function readSectDirectory(){
+const directory=publicDirectory(async()=>{
  if(!db)throw Error("offline")
  const {data,error}=await db.from("sect_directory").select("id,name,emblem,faction_color,mountain_id,mountain_name,elevation_meters,member_count").order("id").returns<PublicSect[]>()
  if(error||data?.length!==5)throw Error("directory unavailable")
  return data
-}
+})
+export const readSectDirectory=()=>directory.read()
 function connect(client:NonNullable<typeof db>):Gateway{
  const db=client
  return {
@@ -78,6 +81,7 @@ function connect(client:NonNullable<typeof db>):Gateway{
   async save(id,profile){
    const {error}=await db.from('profiles').insert({id,...profile})
    if(error&&error.code!=='23505')throw error
+   directory.invalidate()
   },
   async login(){
    const {error}=await db.auth.signInWithOAuth({

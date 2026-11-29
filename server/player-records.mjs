@@ -1,4 +1,6 @@
 
+import {respondIfLimited} from './auth.mjs'
+import {hostTraffic} from './traffic.mjs'
 const size=20
 const current='xiangqi-capture-v1'
 const identifiers={private:/^private:[0-9a-f]{16}$/,peak:/^peak:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/}
@@ -22,9 +24,11 @@ export function makePage(rows,totals){
   summary:totals?{...totals,rate:totals.count?totals.wins/totals.count:null}:null}
 }
 export function recordsApi({authenticate,read}){
+ const traffic=hostTraffic(authenticate)
+ const firstPages=new Map()
  return async(req,res,next)=>{
+  if(req.url?.split('?',1)[0]!=='/pvp/records')return next()
   const url=new URL(req.url,'http://localhost')
-  if(url.pathname!=='/pvp/records')return next()
   res.setHeader('Cache-Control','private, no-store')
   res.setHeader('Content-Type','application/json')
   const fail=status=>{res.statusCode=status;res.end('{}')}
@@ -33,11 +37,25 @@ export function recordsApi({authenticate,read}){
   if(!Object.hasOwn(identifiers,mode)||url.searchParams.has('version'))return fail(400)
   const key=url.searchParams.get('key'),time=url.searchParams.get('ended')
   if((time===null)!==(key===null)||(key!==null&&(!identifiers[mode].test(key)||!/^\d{1,15}$/.test(time))))return fail(400)
+  const token=req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]
+  if(!token)return fail(401)
+  let release
   try{
-   const token=req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1],user=token&&await authenticate(token)
+   release=traffic.http(req,'read')
+   const user=await authenticate(token,'http')
    if(!user)return fail(401)
    if(!read)return fail(503)
-   res.end(JSON.stringify(await read(user.id,mode,key?{key,ended:Number(time)}:null)))
-  }catch{return fail(503)}
+   traffic.player(user.id,'read')
+   if(key){
+    res.end(JSON.stringify(await read(user.id,mode,{key,ended:Number(time)})))
+   }else{
+    const owner=user.id+'/'+mode
+    if(!firstPages.has(owner)){
+     const pending=Promise.resolve(read(user.id,mode,null)).finally(()=>firstPages.delete(owner))
+     firstPages.set(owner,pending)
+    }
+    res.end(JSON.stringify(await firstPages.get(owner)))
+   }
+  }catch(error){if(!respondIfLimited(res,error))fail(503)}finally{release?.()}
  }
 }

@@ -3,6 +3,13 @@ import {describe,it,expect,vi} from 'vitest'
 import {recordsApi,makePage} from './player-records.mjs'
 
 describe('論道戰績',()=>{
+ it('leaves unrelated request targets to the host without parsing them or invoking authentication',async()=>{
+  const next=vi.fn(),authenticate=vi.fn(),read=vi.fn()
+  await recordsApi({authenticate,read})({url:'/world'}, {}, next)
+  expect(next).toHaveBeenCalledOnce()
+  expect(authenticate).not.toHaveBeenCalled()
+  expect(read).not.toHaveBeenCalled()
+ })
  async function get(query,token='verified',read=vi.fn()){
   const api=recordsApi({read,authenticate:async t=>t==='verified'?{id:'owner'}:null})
   let body

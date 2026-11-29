@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 import pg from 'pg'
 import {rolldown} from 'rolldown'
 import {peakRooms} from '../../server/peak-rooms.mjs'
-import {peakApi} from '../../server/peak-api.mjs'
+import {peakApi,peakOperation} from '../../server/peak-api.mjs'
 import {attachArena} from '../../server/socket.mjs'
 import {WebSocket} from 'ws'
 const opts={host:'127.0.0.1',port:Number(process.argv[2]),database:'dao_peak_test',user:'dao_test_admin'}
@@ -28,7 +28,7 @@ const origin='127.0.0.1:'+http.address().port
 const peaks=(await db.query("select mountain_id from territories where territory_type='RESOURCE_ZONE' order by mountain_id")).rows.map(r=>r.mountain_id)
 assert.equal(peaks.length,99)
 function quant(s){s.sort((a,b)=>a-b);return [0.5,0.95,0.99].map(q=>Number((s[Math.ceil(q*s.length)-1]??0).toFixed(2)))}
-async function wsPair(m){
+async function preparePair(m){
  async function client(id){
   const ws=new WebSocket('ws://'+origin+'/peak/socket')
   await once(ws,'open')
@@ -44,21 +44,26 @@ async function wsPair(m){
   return {ws,snap}
  }
  const [red,black]=await Promise.all([client(m.red),client(m.black)])
- const samples=[]
- try{for(let seq=0;seq<8;seq++){
-  const start=performance.now(),responses=Promise.all([red.snap(seq+1),black.snap(seq+1)])
-  const side=seq%2?'black':'red',index=Math.floor(seq/2)
-  const column=2*index
-  const intent={kind:'MOVE',pieceId:side+'-SOLDIER-'+column,to:{column,row:side==='red'?5:4}}
-  ;(seq%2?black:red).ws.send(JSON.stringify({type:'action',code:m.id,request:'move-'+seq,version:seq,intent}))
-  const [a,b]=await responses;assert.deepEqual(a,b);samples.push(performance.now()-start)
- }}finally{red.ws.terminate();black.ws.terminate()}
- return samples
+ return async()=>{
+  const samples=[]
+  try{
+   for(let seq=0;seq<8;seq++){
+    const start=performance.now(),responses=Promise.all([red.snap(seq+1),black.snap(seq+1)])
+    const side=seq%2?'black':'red',column=2*Math.floor(seq/2)
+    const intent={kind:'MOVE',pieceId:side+'-SOLDIER-'+column,to:{column,row:side==='red'?5:4}}
+    const actor=seq%2?black:red
+    actor.ws.send(JSON.stringify({type:'action',code:m.id,request:'move-'+seq,version:seq,intent}))
+    const [a,b]=await responses
+    assert.deepEqual(a,b);samples.push(performance.now()-start)
+   }
+  }finally{red.ws.terminate();black.ws.terminate()}
+  return samples
+ }
 }
 async function scenario(count,mountains,long){
  await db.query('truncate dao_peak.applications,dao_peak.actions,dao_peak.seats,dao_peak.matches,dao_peak.entries,dao_peak.pools,dao_peak.days')
  await db.query('select pg_stat_statements_reset()')
- const start=performance.now(),cpu=process.cpuUsage(),times=[]
+ const start=performance.now(),cpu=process.cpuUsage(),times=[],admittedMs=[],limitedMs=[]
  let next=0,peakRSS=0,connections=0,lockMax=0,sampling=false
  const sample=setInterval(async()=>{
   if(sampling)return
@@ -72,10 +77,20 @@ async function scenario(count,mountains,long){
  try{
   await Promise.all(Array.from({length:32},async()=>{while(next<count){
    const i=next++,at=performance.now()
-   const r=await fetch('http://'+origin+'/peak-api/enter/'+peaks[i%mountains],{method:'POST',headers:{authorization:'Bearer '+ids[i]}})
-   if(!r.ok)throw Error('registration failed '+r.status)
-   await r.json();times.push(performance.now()-at)
+   // Measure database contention independently of the single loopback peer's HTTP budget.
+   await peakOperation(db,{id:ids[i],name:'測試弟子'},'enter',peaks[i%mountains])
+   times.push(performance.now()-at)
   }}))
+  await Promise.all(Array.from({length:32},async(_,i)=>{
+   const at=performance.now()
+   const r=await fetch('http://'+origin+'/peak-api/status/'+peaks[i%mountains],{headers:{authorization:'Bearer '+ids[i]}})
+   const body=await r.json()
+   if(r.ok)admittedMs.push(performance.now()-at)
+   else{
+    assert.ok([429,503].includes(r.status));assert.equal(body.code,'TRY_LATER')
+    limitedMs.push(performance.now()-at)
+   }
+  }))
   // Synchronize the closure in this fixture only. The long run then waits 300 real seconds.
   const seconds=long?300:1
   await db.query("update dao_peak.pools set opens=now()-interval '1 second',closes=now()+$1*interval '1 second',draw_after=now()+$1*interval '1 second',expires=now()+($1+300)*interval '1 second'",[seconds])
@@ -90,7 +105,9 @@ async function scenario(count,mountains,long){
   let ws=[]
   if(long){
    stop=attachArena(http,rooms,authenticate,{formal:true})
-   ws=(await Promise.all(games.slice(0,4).map(wsPair))).flat()
+   const play=[]
+   for(const match of games.slice(0,4))play.push(await preparePair(match))
+   ws=(await Promise.all(play.map(start=>start()))).flat()
    const until=Date.now()+150000
    while(Date.now()<until&&(await db.query('select 1 from dao_peak.matches where not finished limit 1')).rowCount){
     await Promise.all([rooms.tick(),rooms.tick(),rooms.tick()]);await sleep(500)
@@ -99,10 +116,13 @@ async function scenario(count,mountains,long){
   }
   const used=process.cpuUsage(cpu),secondsRun=(performance.now()-start)/1000
   const calls=(await db.query("select sum(calls)::bigint as n from pg_stat_statements where dbid=(select oid from pg_database where datname=current_database())")).rows[0].n
-  console.log('BENCH '+JSON.stringify({count,mountains,games:expected,secondsRun,apiMs:quant(times),drawLagMs:quant(games.map(g=>+g.delay)),wsBothSnapshotsMs:ws.length?quant(ws):null,secondsScheduled:seconds,sqlCalls:calls,maxConnections:connections,sampledMaxLockWaitMs:lockMax,nodePeakRSSMiB:Math.round(peakRSS/1048576),nodeCPUCorePercent:(used.user+used.system)/secondsRun/10000}))
+  console.log('BENCH '+JSON.stringify({count,mountains,games:expected,secondsRun,registrationTransactionMs:quant(times),
+   statusAccepted:admittedMs.length,statusAcceptedMs:quant(admittedMs),statusLimited:limitedMs.length,statusLimitedMs:quant(limitedMs),
+   drawLagMs:quant(games.map(g=>+g.delay)),wsBothSnapshotsMs:ws.length?quant(ws):null,secondsScheduled:seconds,sqlCalls:calls,maxConnections:connections,sampledMaxLockWaitMs:lockMax,nodePeakRSSMiB:Math.round(peakRSS/1048576),nodeCPUCorePercent:(used.user+used.system)/secondsRun/10000}))
  }finally{clearInterval(sample);stop?.()}
 }
 try{
  await db.query('create extension if not exists pg_stat_statements')
- for(const [n,k,long] of [[100,99,false],[1000,99,false],[5000,1,false],[5000,99,true]])await scenario(n,k,long)
+ const scenarios=process.argv.includes('--smoke')?[[100,1,false]]:[[100,99,false],[1000,99,false],[5000,1,false],[5000,99,true]]
+ for(const [n,k,long] of scenarios)await scenario(n,k,long)
 }finally{http.closeAllConnections();await new Promise(r=>http.close(r));await monitor.end();await db.end()}

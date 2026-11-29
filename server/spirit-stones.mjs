@@ -1,3 +1,5 @@
+import {respondIfLimited} from './auth.mjs'
+import {hostTraffic} from './traffic.mjs'
 const balanceSql='coalesce((select balance from dao_game.stone_wallets where player=$1),0)::text'
 const matchIds={private:/^[a-f0-9]{16}$/,peak:/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/}
 
@@ -21,6 +23,7 @@ export async function readStones(pool,player,params){
 }
 
 export function stonesApi(authenticate,pool){
+ const traffic=hostTraffic(authenticate)
  return async(req,res,next)=>{
   if(req.url?.split('?',1)[0]!=='/pvp/stones')return next()
   res.setHeader('Content-Type','application/json')
@@ -34,12 +37,17 @@ export function stonesApi(authenticate,pool){
   const history=params.get('history')==='1'&&((params.size===1&&before===null)||
     (params.size===2&&/^[1-9]\d{0,18}$/.test(before??'')&&BigInt(before)<=9223372036854775807n))
   if(!balance&&!receipt&&!history)return fail(400)
+  const token=req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]
+  if(!token)return fail(401)
+  let release
   try{
-   const token=req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]
-   const user=token&&await authenticate(token)
+   release=traffic.http(req,'read')
+   const user=await authenticate(token,'http')
    if(!user)return fail(401)
    if(!pool)return fail(503,'STONES_NOT_ENABLED')
+   traffic.player(user.id,'read')
    res.end(JSON.stringify(await readStones(pool,user.id,params)))
-  }catch(error){return fail(503,error?.code==='42P01'?'STONES_NOT_ENABLED':undefined)}
+  }catch(error){if(!respondIfLimited(res,error))fail(503,error?.code==='42P01'?'STONES_NOT_ENABLED':undefined)}
+  finally{release?.()}
  }
 }

@@ -1,13 +1,41 @@
 import {WebSocketServer,WebSocket} from 'ws'
+import {AuthCapacityError} from './auth.mjs'
+import {hostTraffic,peerAddress,TrafficBusy} from './traffic.mjs'
+import {startPeakWorker} from './peak-scheduler.mjs'
+
+// Only these game messages are intended for the player. Driver and parser errors stay private.
+const playerMessages=new Set([
+ '無效著法','無效房號','房間無法加入','已有對局','已在房內','已有對局，請繼續目前棋局',
+ '對戰儲存容量已達開房上限','無此對局權限','無此戰局權限','此對局無法行動','歷史對局僅供查閱',
+ '對局已結束','行動方或版本不符','對局版本已更新','目前無法行動','不合法的象棋著法',
+ '請從山峰報名','尚未加入房間','無效請求',
+])
+
+export function playerErrorMessage(error){
+ return playerMessages.has(error?.message)?error.message:'請求未完成'
+}
+
+export function acceptsGameOrigin(headers,socket){
+ const host=headers.host
+ if(typeof host!=='string')return false
+ const address=socket.localAddress?.replace(/^::ffff:/,'')
+ const localHost=address?.includes(':')?'['+address+']':address
+ const hostName=host.replace(/:\d{1,5}$/,'')
+ if(![localHost,'localhost','127.0.0.1','[::1]'].includes(hostName))return false
+ const expected=(socket.encrypted?'https://':'http://')+host
+ return headers.origin===undefined||headers.origin===expected
+}
 
 function intentFrom(raw){
  if(raw?.kind==='RESIGN'&&Object.keys(raw).length===1)return {kind:'RESIGN'}
  if(raw?.kind!=='MOVE'||typeof raw.pieceId!=='string'||raw.pieceId.length>80||
   Object.keys(raw).some(k=>!['kind','pieceId','to'].includes(k))||
-  !Number.isInteger(raw.to?.column)||!Number.isInteger(raw.to?.row))throw Error('無效著法')
+  !Number.isInteger(raw.to?.column)||raw.to.column<0||raw.to.column>8||
+  !Number.isInteger(raw.to?.row)||raw.to.row<0||raw.to.row>9)throw Error('無效著法')
  return {kind:'MOVE',pieceId:raw.pieceId,to:{column:raw.to.column,row:raw.to.row}}
 }
 export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthenticating=16,formal=false}={}){
+ const traffic=hostTraffic(authenticate)
  const wss=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:false})
  let authenticating=0
  const channels=new Map(), sessions=new Map()
@@ -16,21 +44,31 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
  function notify(changes){
   for(const change of changes)broadcast(change.code,ws=>send(ws,{type:'change',...change}))
  }
- let alarm,generation=0,stopped=false
+ let alarm,alarmAt=Infinity,checking=false,draining=false,dirty=false,stopped=false
+ function arm(at){
+  if(stopped||at>=alarmAt)return
+  clearTimeout(alarm);alarmAt=at
+  alarm=setTimeout(async()=>{
+   alarmAt=Infinity;draining=true
+   let failed=false
+   try{notify(await rooms.drain())}
+   catch{failed=true;console.error('Private deadline transaction failed')}
+   finally{draining=false;if(failed)arm(Date.now()+1000);else void schedule()}
+  },Math.max(0,at-Date.now()))
+ }
  async function schedule(){
   if(formal||stopped)return
-  const revision=++generation
-  clearTimeout(alarm)
+  if(checking||draining){dirty=true;return}
+  checking=true;dirty=false
   try{
    const next=await rooms.nextDeadline()
-   if(stopped||revision!==generation||next===null)return
-   alarm=setTimeout(async()=>{
-    try{notify(await rooms.drain())}
-    catch{console.error('Private deadline transaction failed')}
-    finally{void schedule()}
-   },Math.max(0,next-Date.now()))
+   if(next!==null)arm(next)
+   else if(!dirty){clearTimeout(alarm);alarmAt=Infinity}
   }catch{
-   if(!stopped&&revision===generation)alarm=setTimeout(()=>void schedule(),1000)
+   arm(Date.now()+1000)
+  }finally{
+   checking=false
+   if(dirty&&!draining)void schedule()
   }
  }
  function presence(ws,event){broadcast(ws.room,other=>{if(other.player!==ws.player)send(other,{type:event,side:ws.side,code:ws.room})})}
@@ -41,92 +79,127 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
   if(![...peers].some(peer=>peer.player===ws.player))presence(ws,'player.disconnected')
   if(!peers.size)channels.delete(ws.room)
  }
- async function sync(ws,code,after){
+ async function sync(ws,code,after,attach=false){
   if(!code){send(ws,{type:'snapshot',room:null});return}
   const room=await rooms.snapshot(ws.player,code)
-  if(ws.readyState!==WebSocket.OPEN)return
+  if(ws.readyState!==WebSocket.OPEN||(!attach&&ws.room!==code))return room
   if(ws.room!==code){
+   clearTimeout(ws.readTimer);ws.readTimer=null;ws.after=null
    leave(ws);ws.room=code;ws.side=room.side
    if(!channels.has(code))channels.set(code,new Set())
    const group=channels.get(code),first=![...group].some(other=>other.player===ws.player)
    group.add(ws)
    if(first)presence(ws,'player.reconnected')
   }
-  send(ws,{type:'snapshot',room,log:await rooms.history(ws.player,code,after)})
+  const log=await rooms.history(ws.player,code,after)
+  if(ws.room===code)send(ws,{type:'snapshot',room,log})
+  return room
+ }
+ // One running read and one trailing cursor per socket. A newer notification may
+ // arrive while a snapshot is reading, so never discard that trailing refresh.
+ function requestSnapshot(ws,after){
+  ws.after=Math.min(ws.after??after,after)
+  if(ws.reading||ws.readTimer||ws.readyState!==WebSocket.OPEN)return
+  let release
+  try{release=traffic.socket(ws.player,'sync')}catch(error){
+   if(!(error instanceof TrafficBusy))throw error
+   ws.readTimer=setTimeout(()=>{ws.readTimer=null;requestSnapshot(ws,ws.after??0)},error.retryAfter*1000+Math.random()*250)
+   return
+  }
+  const cursor=ws.after
+  ws.after=null;ws.reading=true
+  void sync(ws,ws.room,cursor).catch(()=>ws.close(1011)).finally(()=>{
+   release();ws.reading=false
+   if(ws.after!==null&&ws.readyState===WebSocket.OPEN)requestSnapshot(ws,ws.after)
+  })
  }
  function upgrade(req,socket,head){
   if(req.url!==(formal?'/peak/socket':'/pvp/socket'))return
-  if(req.headers.origin && !['http://'+req.headers.host,'https://'+req.headers.host].includes(req.headers.origin)){socket.destroy();return}
+  // Upgrade requests bypass Vite's regular HTTP host middleware.
+  if(!acceptsGameOrigin(req.headers,socket)){socket.destroy();return}
   if(wss.clients.size>=maxClients){socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');return}
-  wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws))
+  wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,peerAddress(socket)))
  }
  http.on('upgrade',upgrade)
  const heartbeat=setInterval(()=>{
   for(const ws of wss.clients){if(ws.alive===false){ws.terminate();continue}ws.alive=false;ws.ping()}
  },30_000)
- wss.on('connection',ws=>{
+ wss.on('connection',(ws,source)=>{
   let pending=false, credits=24, last=performance.now()
   ws.on('pong',()=>{ws.alive=true})
   let expires=setTimeout(()=>ws.close(1008),8000)
   ws.on('error',()=>ws.terminate())
-  ws.on('close',()=>{clearTimeout(expires);leave(ws)
+  ws.on('close',()=>{clearTimeout(expires);clearTimeout(ws.readTimer);leave(ws)
    if(ws.player){const count=sessions.get(ws.player)-1;if(count)sessions.set(ws.player,count);else sessions.delete(ws.player)}})
   ws.on('message',async bytes=>{
+   let release
    try{
     const now=performance.now()
     credits=Math.min(24,credits+(now-last)*0.006);last=now
     if(credits<1){ws.close(1008);return}
     credits--
     const m=JSON.parse(bytes.toString())
+    if(pending){ws.close(1008);return}
     if(!ws.player){
-     if(pending||m.type!=='auth'||typeof m.token!=='string'){ws.close(1008);return}
+     if(m?.type!=='auth'||typeof m.token!=='string'||(formal&&(typeof m.matchId!=='string'||!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(m.matchId)))){ws.close(1008);return}
      pending=true
      if(authenticating>=maxAuthenticating){ws.close(1013);return}
      authenticating++
-     let user
-     try{user=await authenticate(m.token)}finally{authenticating--}
+     let releaseRestore
+     release=()=>{releaseRestore?.();authenticating--}
+     const user=await authenticate(m.token,'socket',source)
      if(!user||user.expires<=Date.now()){ws.close(1008);return}
      if(ws.readyState!==WebSocket.OPEN)return
-     await rooms.rememberPlayer?.(user.id,user.name)
-     if(ws.readyState!==WebSocket.OPEN)return
      if((sessions.get(user.id)??0)>=4){ws.close(1013);return}
+     releaseRestore=traffic.restore(user.id)
      sessions.set(user.id,(sessions.get(user.id)??0)+1)
      ws.player=user.id;ws.validUntil=user.expires
      clearTimeout(expires);expires=setTimeout(()=>ws.close(4001),Math.min(user.expires-Date.now(),2147483647))
-     if(formal&&!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(m.matchId))throw Error('無效戰局')
-     await sync(ws,formal?m.matchId:await rooms.restore(ws.player),0);return
+     await rooms.rememberPlayer?.(user.id,user.name)
+     if(ws.readyState!==WebSocket.OPEN)return
+     await sync(ws,formal?m.matchId:await rooms.restore(ws.player),0,true)
+     pending=false
+     return
     }
     if(Date.now()>=ws.validUntil){ws.close(4001);return}
     if(['create','join','quick'].includes(m.type)){
      if(formal)throw Error('請從山峰報名')
      if(m.type==='join'&&!/^[a-f0-9]{16}$/.test(m.code))throw Error('無效房號')
+     release=traffic.socket(ws.player,'lobby')
      const code=await rooms.lobby(ws.player,m.type,m.type==='join'?m.code:undefined)
-     await sync(ws,code,0)
-     if((await rooms.snapshot(ws.player,code)).phase==='playing'){
-      broadcast(code,other=>{send(other,{type:'change',code,seq:0,events:['match.started','turn.started']});void sync(other,code,0).catch(()=>other.close(1011))})
+     const room=await sync(ws,code,0,true)
+     if(room?.phase==='playing'){
+      broadcast(code,other=>{
+       send(other,{type:'change',code,seq:0,events:['match.started','turn.started']})
+       if(other!==ws)requestSnapshot(other,0)
+      })
+      void schedule()
      }
-     schedule();return
+     return
     }
     if(!ws.room)throw Error('尚未加入房間')
-    if(m.type==='sync'){await sync(ws,ws.room,Number.isInteger(m.after)?m.after:0);return}
-    if(m.type!=='action'||m.code!==ws.room||!Number.isSafeInteger(m.version)||
+    if(m.type==='sync'){
+     const after=m.after??0
+     if(!Number.isInteger(after)||after<0||after>2147483647)throw Error('無效請求')
+     requestSnapshot(ws,after);return
+    }
+    if(m.type!=='action'||m.code!==ws.room||!Number.isInteger(m.version)||m.version<0||m.version>2147483647||
      typeof m.request!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(m.request))throw Error('無效請求')
-    const changes=await rooms.act(ws.player,{code:ws.room,request:m.request,version:m.version,intent:intentFrom(m.intent)})
+    const intent=intentFrom(m.intent)
+    release=traffic.socket(ws.player,'action')
+    const changes=await rooms.act(ws.player,{code:ws.room,request:m.request,version:m.version,intent})
     notify(changes)
-    if(!changes.length)await sync(ws,ws.room,m.version)
-    schedule()
+    if(!changes.length)requestSnapshot(ws,m.version)
+    else void schedule()
    }catch(e){
-    if(!ws.player){ws.close(1008);return}
-    send(ws,{type:'error',message:e instanceof Error&&!e.code?e.message.slice(0,100):'請求未完成'})
-   }
+    const busy=e instanceof TrafficBusy||e instanceof AuthCapacityError
+    if(pending||!ws.player){ws.close(busy?1013:1008);return}
+    if(busy){send(ws,{type:'busy',message:'目前請求較多，請稍後重試'});return}
+    send(ws,{type:'error',message:playerErrorMessage(e)})
+   }finally{release?.()}
   })
  })
  schedule()
- let worker
- async function runWorker(){
-  try{notify(await rooms.tick())}catch{console.error('Peak worker transaction failed')}
-  if(!stopped)worker=setTimeout(()=>void runWorker(),1000)
- }
- if(formal)void runWorker()
- return ()=>{stopped=true;clearTimeout(worker);clearInterval(heartbeat);clearTimeout(alarm);http.off('upgrade',upgrade);for(const ws of wss.clients)ws.terminate();wss.close()}
+ const stopWorker=formal?startPeakWorker(rooms,notify):null
+ return ()=>{stopped=true;stopWorker?.();clearInterval(heartbeat);clearTimeout(alarm);http.off('upgrade',upgrade);for(const ws of wss.clients)ws.terminate();wss.close()}
 }

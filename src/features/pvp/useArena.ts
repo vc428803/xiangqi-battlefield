@@ -8,7 +8,7 @@ import type {ChessTurn} from '../../game/online/xiangqi'
 interface Room {code:string;side:Faction;phase:'waiting'|'playing'|'finished';state:ArchivedTurn|ChessTurn|null;serverTime:number}
 interface Entry {seq:number;kind:string;side:Faction;result:Result|null}
 type Packet={type:'snapshot';room:Room|null;log?:Entry[]}|{type:'change';seq:number;code:string}|
- {type:'error';message:string}|{type:'player.disconnected'|'player.reconnected'}
+ {type:'error'|'busy';message:string}|{type:'player.disconnected'|'player.reconnected'}
 export function useArena(id:string|null,matchId?:string){
  const wire=useRef<WebSocket|null>(null)
  const last=useRef({code:'',seq:0})
@@ -16,8 +16,20 @@ export function useArena(id:string|null,matchId?:string){
  const [status,setStatus]=useState('連線中'),[message,setMessage]=useState('')
  const [offset,setOffset]=useState(0)
  useEffect(()=>{
-  let active=true,timer:ReturnType<typeof setTimeout>,attempt=0
+  let active=true,timer:ReturnType<typeof setTimeout>|undefined,attempt=0,waitingForNetwork=false
+  function retry(){
+   if(!active||timer!==undefined)return
+   waitingForNetwork=!navigator.onLine
+   setStatus(waitingForNetwork?'網路已離線':'重新連線中')
+   if(waitingForNetwork)return
+   const delay=Math.min(30000,1000*2**Math.min(5,attempt++))*(0.75+Math.random()*0.5)
+   timer=setTimeout(()=>{timer=undefined;void connect()},delay)
+  }
+  function online(){
+   if(waitingForNetwork){waitingForNetwork=false;retry()}
+  }
   async function connect(){
+   if(!navigator.onLine){retry();return}
    try{
     if(!window.isSecureContext){if(active)setStatus('跨裝置對戰需要受信任的 HTTPS 連線');return}
     const token=await arenaAccessToken()
@@ -26,28 +38,53 @@ export function useArena(id:string|null,matchId?:string){
     const url=new URL(matchId?'/peak/socket':'/pvp/socket',location.href)
     url.protocol=location.protocol==='https:'?'wss:':'ws:'
     const ws=new WebSocket(url);wire.current=ws
+    let announced:{code:string;seq:number}|null=null
+    let requestedThrough:number|null=null
+    function syncIfBehind(){
+     if(!announced||announced.code!==last.current.code||requestedThrough!==null)return
+     if(announced.seq<=last.current.seq){announced=null;return}
+     requestedThrough=announced.seq
+     ws.send(JSON.stringify({type:'sync',after:last.current.seq}))
+    }
     ws.onopen=()=>ws.send(JSON.stringify({type:'auth',token,matchId}))
     ws.onmessage=e=>{
      if(!active)return
      const p=JSON.parse(String(e.data)) as Packet
-     if(p.type==='error'){setMessage(p.message);return}
-     if(p.type==='change'){ws.send(JSON.stringify({type:'sync',after:last.current.seq}));return}
+     if(p.type==='busy'){setMessage(p.message);return}
+     if(p.type==='error'){
+      setMessage(p.message)
+      // The protocol has no request IDs. Recover a failed outstanding read via the auth snapshot.
+      if(requestedThrough!==null)ws.close(4000)
+      return
+     }
+     if(p.type==='change'){
+      // Sequence zero starts a match; the server pushes its initial snapshot.
+      if(p.seq===0||(p.code===last.current.code&&p.seq<=last.current.seq))return
+      if(announced?.code!==p.code||p.seq>announced.seq)announced={code:p.code,seq:p.seq}
+      syncIfBehind();return
+     }
      if(p.type!=='snapshot'){setMessage(p.type==='player.disconnected'?'對手已離線，倒數持續中':'對手已連線');return}
+     const code=p.room?.code??'', reset=last.current.code!==code
+     const seq=p.room?.state?.actionSequence??0
+     if(!reset&&seq<last.current.seq)return
      attempt=0;setStatus('已連線');setRoom(p.room)
      if(p.room)setOffset(p.room.serverTime-Date.now())
-     const code=p.room?.code??'', reset=last.current.code!==code
-     last.current={code,seq:p.room?.state?.actionSequence??0}
-     setLog(old=>Array.from(new Map([...(reset?[]:old),...p.log??[]].map(entry=>[entry.seq,entry])).values()))
+     last.current={code,seq}
+     if(reset||p.log?.length)setLog(old=>Array.from(new Map([...(reset?[]:old),...p.log??[]].map(entry=>[entry.seq,entry])).values()))
+     if(reset||(requestedThrough!==null&&seq>=requestedThrough))requestedThrough=null
+     syncIfBehind()
     }
     ws.onclose=e=>{
      if(!active)return
-     setStatus(e.code===1008?'身分驗證失敗':'重新連線中')
-     if(e.code!==1008)timer=setTimeout(()=>void connect(),Math.min(30000,1000*2**Math.min(5,attempt++))*(0.75+Math.random()*0.5))
+     wire.current=null
+     if(e.code===1008)setStatus('身分驗證失敗')
+     else retry()
     }
-   }catch{if(active){setStatus('重新連線中');timer=setTimeout(()=>void connect(),3000)}}
+   }catch{retry()}
   }
   if(id)void connect()
-  return ()=>{active=false;clearTimeout(timer);wire.current?.close();wire.current=null}
+  window.addEventListener('online',online)
+  return ()=>{active=false;clearTimeout(timer);window.removeEventListener('online',online);wire.current?.close();wire.current=null}
  },[id,matchId])
  const send=useCallback((data:object)=>{
   if(wire.current?.readyState!==WebSocket.OPEN){setMessage('連線尚未就緒');return}

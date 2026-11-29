@@ -1,22 +1,29 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {arenaAccessToken} from '../../lib/supabase/account'
 
 interface Wallet {balance:string}
 interface Receipt extends Wallet {amount:number|null}
 interface Entry {id:string;mode:'private'|'peak';matchId:string;amount:number;at:string}
 interface History extends Wallet {entries:Entry[];next:string|null}
+const balanceFreshMs=5000
 
 function useStones<T extends Wallet>(query:string,refreshOnReturn=false){
  const [attempt,setAttempt]=useState(0)
  const [result,setResult]=useState<{query:string;attempt:number;value?:T;error?:boolean;disabled?:boolean}>()
+ const pending=useRef(false),lastRead=useRef(-Infinity)
  useEffect(()=>{
   if(!refreshOnReturn)return
-  const refresh=()=>{if(document.visibilityState==='visible')setAttempt(n=>n+1)}
+  const refresh=()=>{
+   if(document.visibilityState!=='visible'||pending.current||Date.now()-lastRead.current<balanceFreshMs)return
+   pending.current=true
+   setAttempt(n=>n+1)
+  }
   document.addEventListener('visibilitychange',refresh)
   return ()=>document.removeEventListener('visibilitychange',refresh)
  },[refreshOnReturn])
  useEffect(()=>{
   const controller=new AbortController()
+  pending.current=true
   async function read(){
    const token=await arenaAccessToken()
    if(!token||controller.signal.aborted)throw Error()
@@ -34,6 +41,7 @@ function useStones<T extends Wallet>(query:string,refreshOnReturn=false){
    if(!controller.signal.aborted)setResult({query,attempt,value})
   }
   void read().catch(()=>{if(!controller.signal.aborted)setResult({query,attempt,error:true})})
+   .finally(()=>{if(!controller.signal.aborted){lastRead.current=Date.now();pending.current=false}})
   return ()=>controller.abort()
  },[query,attempt])
  const current=result?.query===query&&result.attempt===attempt?result:undefined

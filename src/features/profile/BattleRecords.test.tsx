@@ -3,7 +3,7 @@ import {afterEach,expect,it,vi} from 'vitest'
 import {cleanup,fireEvent,render,screen} from '@testing-library/react'
 import {BattleRecords} from './BattleRecords'
 vi.mock('../../lib/supabase/account',()=>({arenaAccessToken:()=>Promise.resolve('test-session')}))
-afterEach(()=>{cleanup();vi.unstubAllGlobals()})
+afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks()})
 it('shows only the two personal histories, totals, and actual results',async()=>{
  const fetcher=vi.fn().mockResolvedValueOnce(Response.json({
   summary:{count:1,wins:0,losses:0,draws:1,rate:0},
@@ -25,4 +25,41 @@ it('shows a dash and no invented matches for an empty category',async()=>{
  render(<BattleRecords/>)
  expect(await screen.findByText('此分類尚無有效完成對局。')).toBeVisible()
  expect(screen.getByText('—')).toBeVisible()
+})
+
+it('reads each recent category once in the same panel and reads again after reopening',async()=>{
+ const empty={summary:{count:0,wins:0,losses:0,draws:0,rate:null},page:[],next:null}
+ const fetcher=vi.fn().mockImplementation(()=>Promise.resolve(Response.json(empty)))
+ vi.stubGlobal('fetch',fetcher)
+ const view=render(<BattleRecords/>)
+ await screen.findByText('此分類尚無有效完成對局。')
+ for(const value of ['peak','private']){
+  fireEvent.change(screen.getByLabelText('對戰分類'),{target:{value}})
+  await screen.findByText('此分類尚無有效完成對局。')
+ }
+ expect(fetcher).toHaveBeenCalledTimes(2)
+ view.unmount()
+ render(<BattleRecords/>)
+ await screen.findByText('此分類尚無有效完成對局。')
+ expect(fetcher).toHaveBeenCalledTimes(3)
+})
+
+it('revalidates an expired first page and paginates with the current server cursor',async()=>{
+ const now=vi.spyOn(Date,'now').mockReturnValue(100000)
+ const empty={summary:{count:0,wins:0,losses:0,draws:0,rate:null},page:[],next:null}
+ const game={key:'private:2',started:1000,ended:2000,outcome:'W',opponent:'對手乙',mountain:null,reason:'timeout',plies:4}
+ const fetcher=vi.fn().mockResolvedValueOnce(Response.json(empty)).mockResolvedValueOnce(Response.json(empty))
+  .mockResolvedValueOnce(Response.json({summary:{count:2,wins:2,losses:0,draws:0,rate:1},page:[game],next:{key:game.key,ended:game.ended}}))
+  .mockResolvedValueOnce(Response.json({summary:null,page:[{...game,key:'private:1',opponent:'對手甲'}],next:null}))
+ vi.stubGlobal('fetch',fetcher)
+ render(<BattleRecords/>)
+ await screen.findByText('此分類尚無有效完成對局。')
+ fireEvent.change(screen.getByLabelText('對戰分類'),{target:{value:'peak'}})
+ await screen.findByText('此分類尚無有效完成對局。')
+ now.mockReturnValue(131000)
+ fireEvent.change(screen.getByLabelText('對戰分類'),{target:{value:'private'}})
+ fireEvent.click(await screen.findByRole('button',{name:'載入較早對局'}))
+ expect(await screen.findByText(/對手甲/)).toBeVisible()
+ expect(screen.getByText(/對手乙/)).toBeVisible()
+ expect(fetcher.mock.calls[3]?.[0]).toBe('/pvp/records?mode=private&ended=2000&key=private%3A2')
 })

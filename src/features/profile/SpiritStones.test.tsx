@@ -1,9 +1,9 @@
-import {cleanup,fireEvent,render,screen} from '@testing-library/react'
+import {act,cleanup,fireEvent,render,screen} from '@testing-library/react'
 import {afterEach,expect,it,vi} from 'vitest'
 import {StoneBalance,StoneHistory,VictorySummary} from './SpiritStones'
 
 vi.mock('../../lib/supabase/account',()=>({arenaAccessToken:()=>Promise.resolve('test-session')}))
-afterEach(()=>{cleanup();vi.unstubAllGlobals()})
+afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks()})
 
 it('confirms a private win without requesting a reward receipt',()=>{
  const fetcher=vi.fn()
@@ -12,6 +12,35 @@ it('confirms a private win without requesting a reward receipt',()=>{
  expect(screen.getByText('已計入私人好友對決戰績')).toBeVisible()
  expect(screen.getByRole('link',{name:'返回地圖'})).toBeVisible()
  expect(fetcher).not.toHaveBeenCalled()
+})
+
+it('coalesces four tab returns while the balance is fresh',async()=>{
+ const fetcher=vi.fn().mockImplementation(()=>Promise.resolve(Response.json({balance:'7'})))
+ vi.stubGlobal('fetch',fetcher)
+ render(<StoneBalance/>)
+ await screen.findByText(/靈石 7/)
+ for(let i=0;i<4;i++){
+  fireEvent(document,new Event('visibilitychange'))
+  await screen.findByText(/靈石 7/)
+ }
+ expect(fetcher).toHaveBeenCalledTimes(1)
+})
+
+it('refreshes a stale balance once even when visibility changes again before the response',async()=>{
+ let finish!: (response:Response)=>void
+ const now=vi.spyOn(Date,'now').mockReturnValue(100000)
+ const fetcher=vi.fn().mockResolvedValueOnce(Response.json({balance:'7'}))
+  .mockReturnValueOnce(new Promise(resolve=>{finish=resolve}))
+ vi.stubGlobal('fetch',fetcher)
+ render(<StoneBalance/>)
+ await screen.findByText(/靈石 7/)
+ now.mockReturnValue(106000)
+ fireEvent(document,new Event('visibilitychange'))
+ await vi.waitFor(()=>expect(fetcher).toHaveBeenCalledTimes(2))
+ fireEvent(document,new Event('visibilitychange'))
+ await act(()=>Promise.resolve().then(()=>finish(Response.json({balance:'9'}))))
+ expect(await screen.findByText(/靈石 9/)).toBeVisible()
+ expect(fetcher).toHaveBeenCalledTimes(2)
 })
 
 it('shows a pending receipt followed by the confirmed amount and total, and can retry after a failure',async()=>{

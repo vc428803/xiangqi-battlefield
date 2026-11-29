@@ -1,6 +1,15 @@
 import {resolveAction} from './settlement.mjs'
+import {EventEmitter} from 'node:events'
 // Only peak admission and settlement can consume a mountain slot.
 export function peakRooms(db,rules){
+ const admissions=new EventEmitter()
+ async function nextWorkDelay(){
+  const {rows:[{delay}]}=await db.query(`select extract(epoch from (least(
+   (select min(draw_after) from dao_peak.pools where scheduled and not drawn and exists(select from dao_peak.policy where enabled)),
+   (select min(deadline) from dao_peak.matches where not finished and ruleset_version='xiangqi-capture-v1')
+  )-clock_timestamp()))*1000 as delay`)
+  return delay===null?null:Number(delay)
+ }
  async function transaction(work){
   const client=await db.connect()
   try{await client.query('begin');const result=await work(client);await client.query('commit');return result}
@@ -63,5 +72,7 @@ export function peakRooms(db,rules){
   const {rows}=await db.query('select entry from dao_peak.actions a join dao_peak.seats s using(match_id) where s.player=$1 and match_id=$2 and seq>$3 order by seq limit 64',[player,code,after])
   return rows.map(r=>r.entry)
  }
- return {snapshot,act,history,tick}
+ return {snapshot,act,history,tick,nextWorkDelay,
+  entryCommitted:()=>admissions.emit('entry'),
+  onEntry(listener){admissions.on('entry',listener);return ()=>admissions.off('entry',listener)}}
 }

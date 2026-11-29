@@ -8,6 +8,8 @@ interface Summary {
  count:number;wins:number;losses:number;draws:number;rate:number|null
 }
 interface Page {page:Game[];next:Cursor|null;summary:Summary|null}
+type FirstPages=Map<string,{page:Page;received:number}>
+const firstPageFreshMs=30000
 const modes={peak:'山峰對決',private:'私人好友對決'}
 const outcomes={W:'勝',L:'敗',D:'和'}
 const reasons:Record<string,string>={'general-captured':'吃掉掌門',timeout:'超時',resignation:'投降',repetition:'重複局面','no-progress':'無進展'}
@@ -16,6 +18,7 @@ const date=(t:number|null)=>t===null?'未留存':new Date(t).toLocaleString('zh-
 
 async function read(mode:string,signal:AbortSignal,cursor?:Cursor):Promise<Page>{
  const token=await arenaAccessToken()
+ signal.throwIfAborted()
  if(!token)throw Error('請重新登入後查看戰績。')
  const params=new URLSearchParams({mode})
  if(cursor){params.set('ended',String(cursor.ended));params.set('key',cursor.key)}
@@ -24,21 +27,30 @@ async function read(mode:string,signal:AbortSignal,cursor?:Cursor):Promise<Page>
  return res.json() as Promise<Page>
 }
 
-function Results({mode}:{mode:string}){
+function Results({mode,firstPages}:{mode:string;firstPages:FirstPages}){
  const [summary,setSummary]=useState<Summary|null>(null),[rows,setRows]=useState<Game[]>([])
  const [next,setNext]=useState<Cursor|null>(null)
  const [error,setError]=useState(''),[busy,setBusy]=useState(true),[retry,setRetry]=useState(0)
  const request=useRef<AbortController|null>(null)
  useEffect(()=>{
-  const controller=new AbortController()
-  request.current=controller
-  read(mode,controller.signal).then(data=>{
-   if(controller.signal.aborted)return
+  function show(data:Page){
    setSummary(data.summary);setRows(data.page);setNext(data.next)
-  }).catch((e:Error)=>{if(!controller.signal.aborted)setError(e.message)})
-   .finally(()=>{if(!controller.signal.aborted)setBusy(false)})
+   setBusy(false)
+  }
+  const cached=firstPages.get(mode)
+  if(cached&&Date.now()-cached.received<firstPageFreshMs&&!retry){
+   show(cached.page)
+  }else{
+   const controller=new AbortController()
+   request.current=controller
+   read(mode,controller.signal).then(data=>{
+    if(controller.signal.aborted)return
+    firstPages.set(mode,{page:data,received:Date.now()})
+    show(data)
+   }).catch((e:Error)=>{if(!controller.signal.aborted){setError(e.message);setBusy(false)}})
+  }
   return ()=>request.current?.abort()
- },[mode,retry])
+ },[mode,retry,firstPages])
  async function more(){
   if(!next||busy)return
   const controller=new AbortController()
@@ -64,7 +76,8 @@ function Results({mode}:{mode:string}){
 }
 export function BattleRecords(){
  const [mode,setMode]=useState('private')
+ const [firstPages]=useState<FirstPages>(()=>new Map())
  return <section aria-label="論道戰績"><h3>論道戰績</h3><div className="record-filters">
  <label>對戰分類 <select value={mode} onChange={e=>setMode(e.target.value)}>{Object.entries(modes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
- </div><Results key={mode} mode={mode}/></section>
+ </div><Results key={mode} mode={mode} firstPages={firstPages}/></section>
 }

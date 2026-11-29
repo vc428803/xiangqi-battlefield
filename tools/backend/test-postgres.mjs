@@ -15,7 +15,8 @@ const env={SystemRoot:process.env.SystemRoot,PATH:process.env.PATH,TEMP:dir,TMP:
 const run=(bin,args)=>execFileSync(bin,args,{env,cwd:dir,stdio:['ignore','inherit','inherit'],windowsHide:true})
 writeFileSync(pw,password,{mode:0o600})
 try{run('initdb',['-D',data,'-U','dao_test_admin','--pwfile='+pw,'--auth=scram-sha-256','--encoding=UTF8','--locale=C'])}finally{unlinkSync(pw)}
-const load=process.argv.includes('--peak-load')
+const smoke=process.argv.includes('--peak-load-smoke')
+const load=smoke||process.argv.includes('--peak-load')
 run('pg_ctl',['-D',data,'-l',join(dir,'server.log'),'-o','-h 127.0.0.1 -c max_connections=130 '+(load?'-c shared_preload_libraries=pg_stat_statements ':'')+'-p '+port,'-w','start'])
 try{
  const files=['supabase/tests/local-auth-stub.sql','supabase/migrations/202611290001_identity.sql','supabase/migrations/202611290002_geography.sql','supabase/tests/policies.sql']
@@ -64,5 +65,5 @@ try{
  run(process.execPath,[resolve('tools/backend/test-peak-api.mjs'),String(port)])
  psql('-c','create database dao_midnight_test template postgres')
  run(process.execPath,[resolve('tools/backend/peak-midnight.mjs'),String(port)])
- if(load)run(process.execPath,[resolve('tools/backend/peak-load.mjs'),String(port)])
+ if(load)run(process.execPath,[resolve('tools/backend/peak-load.mjs'),String(port),...(smoke?['--smoke']:[])])
 }finally{run('pg_ctl',['-D',data,'-w','stop'])}
