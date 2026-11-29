@@ -3,7 +3,7 @@ import {resolveAction} from './settlement.mjs'
 import {randomBytes,randomInt} from 'node:crypto'
 
 // The same authoritative chess engine drives both modes. Only room admission and timeout policy differ.
-export function postgresPrivate(pool,rules,clock=Date.now){
+export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=180_000){
  async function transaction(work){
   const c=await pool.connect()
   try{await c.query('begin');const value=await work(c);await c.query('commit');return value}
@@ -20,7 +20,7 @@ export function postgresPrivate(pool,rules,clock=Date.now){
    if(op==='join'||code){
     const host=(await c.query("select s.side from dao_game.private_rooms r join dao_game.private_seats s using(code) where code=$1 and phase='waiting' for update of r",[code])).rows[0]
     if(!host)throw Error('房間無法加入')
-    const t=rules.startChess(clock())
+    const t=rules.startChess(clock(),newTurnMilliseconds)
     await c.query('insert into dao_game.private_seats values($1,$2,$3,true)',[code,player,host.side==='red'?'black':'red'])
     await c.query("update dao_game.private_rooms set phase='playing',state=$2,deadline=$3,started_at=$4 where code=$1",[code,t,t.turnDeadlineAt,t.turnStartedAt])
    }else{
@@ -39,7 +39,9 @@ export function postgresPrivate(pool,rules,clock=Date.now){
   return {...r,serverTime:clock()}
  }
  async function save(c,code,state,side,intent,request,player,now){
-  const {next,finished:end,entry,events}=resolveAction(rules,state,side,intent,now)
+  // The opening snapshot fixes the clock for this game, including after a host restart.
+  const duration=state.turnDeadlineAt-state.turnStartedAt
+  const {next,finished:end,entry,events}=resolveAction(rules,state,side,intent,now,undefined,duration)
   await c.query('insert into dao_game.private_actions values($1,$2,$3,$4,$5)',[code,entry.seq,player,request,entry])
   await c.query('update dao_game.private_rooms set phase=$2,state=$3,deadline=$4 where code=$1',[code,end?'finished':'playing',next,end?null:next.turnDeadlineAt])
   if(end)await c.query('update dao_game.private_seats set active=false where code=$1',[code])

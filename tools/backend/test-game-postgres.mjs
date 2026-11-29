@@ -56,9 +56,11 @@ export async function checkGameDatabase(db,archive){
  const red=(await rooms.snapshot(a,code)).side==='red'?a:b,black=red===a?b:a
  const action={code,version:0,request:'first',intent:{kind:'MOVE',pieceId:'red-CANNON-1',to:{column:1,row:0}}}
  await assert.rejects(rooms.act(black,action))
- const duplicate=await Promise.all([rooms.act(red,action),rooms.act(red,action)])
+ const reconnected=postgresPrivate(db,rules,()=>now,30_000)
+ const duplicate=await Promise.all([reconnected.act(red,action),reconnected.act(red,action)])
  assert.equal(duplicate.flat().length,1)
- const reconnected=postgresPrivate(db,rules,()=>now)
+ const previousClock=(await reconnected.snapshot(red,code)).state
+ assert.equal(previousClock.turnDeadlineAt-previousClock.turnStartedAt,180_000)
  assert.equal(await reconnected.restore(black),code)
  assert.deepEqual((await rooms.snapshot(red,code)).state,(await reconnected.snapshot(black,code)).state)
  await assert.rejects(rooms.snapshot(stranger,code))
@@ -67,10 +69,31 @@ export async function checkGameDatabase(db,archive){
  await Promise.all([rooms.drain(),reconnected.drain()])
  assert.equal((await rooms.snapshot(red,code)).state.timeoutLoser,'black')
  assert.equal((await rooms.history(black,code,0)).length,6)
+ // Resuming an old room under a new host default keeps its original time budget.
+ assert.equal((await rooms.snapshot(red,code)).state.turnStartedAt,1000+5*180_000)
  const first=await postgresRecords(db,red,'private',null)
  assert.deepEqual(first.summary,{count:1,wins:1,losses:0,draws:0,rate:1})
  assert.equal(first.page[0].reason,'timeout')
  assert.equal((await postgresRecords(db,red,'peak',null)).summary.count,0)
+ const fastA=randomUUID(),fastB=randomUUID()
+ const fast=await reconnected.lobby(fastA,'create')
+ await reconnected.lobby(fastB,'join',fast)
+ const opening=await reconnected.snapshot(fastA,fast)
+ assert.equal(opening.state.turnDeadlineAt-now,30_000)
+ now+=12_000
+ const restored=await rooms.snapshot(fastB,fast)
+ assert.equal(restored.state.turnDeadlineAt-now,18_000)
+ const mover=opening.side==='red'?fastA:fastB
+ await rooms.act(mover,{...action,code:fast})
+ const moved=(await reconnected.snapshot(fastB,fast)).state
+ assert.equal(moved.side,'black')
+ assert.equal(moved.turnDeadlineAt,now+30_000)
+ now=moved.turnDeadlineAt
+ await rooms.drain()
+ const expired=(await rooms.snapshot(fastA,fast)).state
+ assert.equal(expired.actionSequence,2)
+ assert.equal(expired.timeouts.black,1)
+ assert.equal(expired.turnDeadlineAt,now+30_000)
  for(let i=0;i<21;i++){
   const c=await rooms.lobby(a,'quick')
   assert.equal(await rooms.lobby(b,'quick'),c)

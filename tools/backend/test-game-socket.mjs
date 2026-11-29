@@ -11,7 +11,7 @@ import {postgresRecords} from '../../server/player-records.mjs'
 export async function checkGameSocket(pool,rules){
  const ids=[randomUUID(),randomUUID()]
  const server=createServer()
- const stop=attachArena(server,postgresPrivate(pool,rules),async token=>
+ const stop=attachArena(server,postgresPrivate(pool,rules,Date.now,30_000),async token=>
   ids.includes(token)?{id:token,name:'隔離測試',expires:Date.now()+60000}:null)
  await new Promise(r=>server.listen(0,'127.0.0.1',r))
  const peers=[]
@@ -42,8 +42,10 @@ export async function checkGameSocket(pool,rules){
   const {code}=(await a.take(m=>m.type==='snapshot')).room
   b.send({type:'join',code})
   const playing=m=>m.type==='snapshot'&&m.room?.phase==='playing'
-  const seat=(await a.take(playing)).room.side
-  await b.take(playing)
+  const first=(await a.take(playing)).room
+  const seat=first.side
+  assert.equal(first.state.turnDeadlineAt-first.state.turnStartedAt,30_000)
+  assert.deepEqual((await b.take(playing)).room.state,first.state)
   const sides=seat==='red'?[a,b]:[b,a]
   for(const [seq,[pieceId,column,row]] of [['red-CANNON-1',1,0],['black-ADVISOR-3',4,1],['red-CANNON-1',4,0]].entries()){
    const actor=sides[seq%2]
@@ -54,6 +56,7 @@ export async function checkGameSocket(pool,rules){
     return (await p.take(m=>m.type==='snapshot'&&m.room.state.actionSequence===seq+1)).room.state
    }))
    assert.deepEqual(states[0],states[1])
+   assert.equal(states[0].turnDeadlineAt-states[0].turnStartedAt,30_000)
    if(seq===0){
     const id=sides[1].id
     const closed=once(sides[1].ws,'close');sides[1].ws.close();await closed
