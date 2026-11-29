@@ -7,6 +7,7 @@ import './arena.css'
 import {ChessBoardPlay} from './ChessBoardPlay'
 import {chessVersion} from '../../game/online/xiangqi'
 import {remainingTurnSeconds} from './turnClock'
+import {VictoryStones} from '../profile/SpiritStones'
 
 function Clock({start,deadline,offset}:{start:number;deadline:number;offset:number}){
  const [now,setNow]=useState(Date.now)
@@ -27,6 +28,8 @@ function Table({id,matchId}:{id:string;matchId?:string}){
    <strong>{matchId?'山峰個人資源戰':'私人真人對戰'}</strong><p>房號 <code>{room.code}</code></p><p>{status} · {message}</p>
    {chess.match.ruleset_version===chessVersion&&room.phase==='playing'&&<button disabled={status!=='已連線'} onClick={()=>{if(window.confirm('確定投降並結束本局？'))act({kind:'RESIGN'})}}>投降</button>}
    {lobby}<a href="#world">返回世界地圖</a></div></details>}/>
+ {room.phase==='finished'&&(chess.timeoutLoser?chess.timeoutLoser!==room.side:chess.match.result?.winner.toLowerCase()===room.side)&&
+  <VictoryStones key={room.code} mode={matchId?'peak':'private'} match={room.code}/>}
  {status!=='已連線'||(message&&!message.startsWith('對手已連線'))?<p className="arena-notice" role="status">{status} {message}</p>:null}</section>
  return <><p role="status">{status} · {message}</p>{lobby}
  {room&&<p>房號 <code>{room.code}</code> · 你是{factionNames[room.side]} · {room.phase==='waiting'?'等待另一位修士加入':''}</p>}

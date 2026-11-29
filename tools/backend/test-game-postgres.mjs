@@ -6,6 +6,7 @@ import {postgresPrivate} from '../../server/postgres-private.mjs'
 import {postgresRecords} from '../../server/player-records.mjs'
 import {importPrivate} from './import-private.mjs'
 import {checkGameSocket} from './test-game-socket.mjs'
+import {checkSpiritStones} from './test-spirit-stones.mjs'
 import {backupPostgres} from './backup-game-postgres.mjs'
 import {checkPeakBackup} from './check-peak-backup.mjs'
 import {appendFileSync,copyFileSync,mkdtempSync,writeFileSync} from 'node:fs'
@@ -108,6 +109,8 @@ export async function checkGameDatabase(db,archive){
  assert.equal(tail.page.length,2);assert.equal(tail.next,null)
  assert.equal(new Set([...pages.page,...tail.page].map(p=>p.key)).size,22)
  assert.equal((await postgresRecords(db,stranger,'private',null)).summary.count,0)
+ assert.equal((await db.query('select count(*)::int n from dao_game.stone_rewards where player in ($1,$2)',[a,b])).rows[0].n,0)
+ await checkSpiritStones(db,rules)
  await checkGameSocket(db,rules)
  const backedUp=await backupPostgres(db)
  assert.ok(backedUp.tables>0)

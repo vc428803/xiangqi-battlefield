@@ -49,6 +49,7 @@ try{
  psql('-f',resolve('supabase/migrations/202611290007_peak_ruleset.sql'))
  psql('-f',resolve('supabase/migrations/202611290008_capture_ruleset.sql'))
  psql('-f',resolve('supabase/migrations/202611290009_unified_game.sql'))
+ psql('-f',resolve('supabase/migrations/202611290010_spirit_stones.sql'))
  run(process.execPath,[resolve('tools/backend/test-peak-lifecycle.mjs'),String(port)])
  psql('-c','create database dao_peak_test template postgres')
  const acceptance=['psql',[...connection,'-X','-w','-d','dao_peak_test','-v','ON_ERROR_STOP=1']]

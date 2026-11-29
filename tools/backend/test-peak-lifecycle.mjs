@@ -3,6 +3,7 @@ import pg from 'pg'
 import {rolldown} from 'rolldown'
 import {peakRooms} from '../../server/peak-rooms.mjs'
 import {postgresRecords} from '../../server/player-records.mjs'
+import {readStones} from '../../server/spirit-stones.mjs'
 const db=new pg.Pool({host:'127.0.0.1',port:Number(process.argv[2]),user:'dao_test_admin',database:'postgres'})
 const bundle=await rolldown({input:new URL('../../src/game/online/turn.ts',import.meta.url).pathname.replace(/^\/(\w:)/,'$1'),platform:'node'})
 const {output}=await bundle.generate({format:'es'});await bundle.close()
@@ -78,6 +79,16 @@ try{
   state=(await rooms.snapshot(normal[side],normal.id)).state
  }
  assert.ok(state.match.result);assert.equal(state.timeoutLoser,null)
+ for(const [match,winner] of [[m,m.red],[captureGame,captureGame.red],[normal,null]]){
+  const entries=(await db.query("select player,amount from dao_game.stone_rewards where mode='peak' and match_id=$1",[match.id])).rows
+  assert.equal(entries.length,winner?1:0)
+  if(winner){
+   assert.equal(entries[0].player,winner)
+   assert.ok(entries[0].amount>=1&&entries[0].amount<=5)
+   assert.equal((await readStones(db,match.black,new URLSearchParams({mode:'peak',match:match.id}))).amount,null)
+  }
+ }
+ console.log('Peak rewards: capture and timeout credited only the winner once; repetition draw awarded neither seat.')
  const result=(await db.query('select winner,end_reason,finished from dao_peak.matches where id=$1',[normal.id])).rows[0]
  assert.equal(result.finished,true);assert.equal(result.end_reason,state.match.result.criterion)
  assert.equal(result.winner,normal[state.match.result.winner.toLowerCase()]??null)

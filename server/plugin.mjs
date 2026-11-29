@@ -13,6 +13,7 @@ import {peakApi} from './peak-api.mjs'
 import {postgresPrivate} from './postgres-private.mjs'
 import {postgresRecords,recordsApi} from './player-records.mjs'
 import {recordsGateway} from './records-gateway.mjs'
+import {stonesApi} from './spirit-stones.mjs'
 import * as rules from '../src/game/online/turn.ts'
 
 export function arenaPlugin(){
@@ -32,6 +33,7 @@ export function arenaPlugin(){
     const {rows:[{owns}]}=await owner.query('select pg_try_advisory_lock(19794031,2) owns')
     if(!owns)throw Error('另一個服務正在主持私人戰局')
     server.middlewares.use(recordsApi({authenticate,read:postgresRecords.bind(null,pool)}))
+    server.middlewares.use(stonesApi(authenticate,pool))
     const stop=attachArena(server.httpServer,postgresPrivate(pool,rules,Date.now,30_000),authenticate)
     const peakEnabled=server.config.define?.['import.meta.env.VITE_PEAK_REGISTRATION']==='"enabled"'
     let stopPeak
@@ -46,6 +48,7 @@ export function arenaPlugin(){
    return
   }
   let reader
+  server.middlewares.use(stonesApi(authenticate,null))
   const localRecords=recordsApi({authenticate,read:(...args)=>{
    reader??=new DatabaseSync(resolve(root,'matches.sqlite'),{readOnly:true})
    return archiveRecords(reader,...args)
