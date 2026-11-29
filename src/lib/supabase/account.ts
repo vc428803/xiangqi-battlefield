@@ -3,14 +3,25 @@ import {accountStore,type Gateway} from '../../features/auth/account'
 import type {Profile} from '../../features/profile/profile'
 import type {Membership} from '../../features/sect/membership'
 
-function connect():Gateway|null{
+function createBackend(){
  const url=import.meta.env.VITE_SUPABASE_URL as string|undefined
  const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string|undefined
  if(!url||!key?.startsWith('sb_publishable_'))return null
  let host:URL
  try{host=new URL(url)}catch{return null}
  if(!(/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url)||/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(url)))return null
- const db=createClient(host.origin,key,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}})
+ return createClient(host.origin,key,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}})
+}
+const db=createBackend()
+export interface PublicSect {id:string;name:string;emblem:string;faction_color:string;mountain_id:string;mountain_name:string;elevation_meters:number;member_count:number}
+export async function readSectDirectory(){
+ if(!db)throw Error("offline")
+ const {data,error}=await db.from("sect_directory").select("id,name,emblem,faction_color,mountain_id,mountain_name,elevation_meters,member_count").order("id").returns<PublicSect[]>()
+ if(error||data?.length!==5)throw Error("directory unavailable")
+ return data
+}
+function connect(client:NonNullable<typeof db>):Gateway{
+ const db=client
  return {
   subscribe(listener){
    const {data}=db.auth.onAuthStateChange((event,s)=>{
@@ -55,4 +66,4 @@ function connect():Gateway|null{
   async logout(){const {error}=await db.auth.signOut({scope:'local'});if(error)throw error}
  }
 }
-export const account=accountStore(connect())
+export const account=accountStore(db?connect(db):null)

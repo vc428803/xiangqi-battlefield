@@ -23,3 +23,9 @@
 帳號 A 已從本機遊戲經 Google 登入，建立修士後，重新整理與登出再登入皆恢復同一修士；登出後重新整理顯示訪客。以雲端唯讀查詢比對原有 UUID，確認只有一個 Auth 使用者、一筆 Google identity、一筆 profile。Supabase 後台顯示 Email 提供者停用。遊戲登入要求 Google 顯示帳戶選擇器，方便同一裝置切換測試玩家。帳號 B 與雙方真實 Session 的互寫隔離仍待端到端驗收。
 
 東京開發環境已唯讀比對兩名白名單玩家，各有一筆 Google identity 及一筆 profile，且 Auth ID 各自獨立。Chrome 與 Edge 的玩家面板分別顯示與雲端相同的 ID。既有 PostgreSQL 測試在回滾交易內驗證資料列存取政策；雙向真實 Session 的後端讀寫隔離仍待實測。
+
+## 固定宗門權限驗收
+
+Phase 10.1A 兩個真實 Session 各自能讀回本人的 profile。對另一方 ID 的查詢與更新皆為零筆，兩位玩家保留原名及 ID。Phase 10.2 部署後，兩個 Session 嘗試更新對方成員紀錄皆收到 PostgreSQL 權限錯誤 42501。普通玩家只能讀本人的成員紀錄，訪客可查公開宗門名錄與聚合人數。
+
+建立 profile 的觸發器核對 auth.uid()，私有分配函式核對 Google identity。兩個函式固定空 search_path，已撤銷客戶端 EXECUTE。profile 的名稱更新授權已撤銷。山門領地與正式戰局均有資料庫觸發器守護。

@@ -15,9 +15,16 @@ const env={SystemRoot:process.env.SystemRoot,PATH:process.env.PATH,TEMP:dir,TMP:
 const run=(bin,args)=>execFileSync(bin,args,{env,cwd:dir,stdio:['ignore','inherit','inherit'],windowsHide:true})
 writeFileSync(pw,password,{mode:0o600})
 try{run('initdb',['-D',data,'-U','dao_test_admin','--pwfile='+pw,'--auth=scram-sha-256','--encoding=UTF8','--locale=C'])}finally{unlinkSync(pw)}
-run('pg_ctl',['-D',data,'-l',join(dir,'server.log'),'-o','-h 127.0.0.1 -p '+port,'-w','start'])
+run('pg_ctl',['-D',data,'-l',join(dir,'server.log'),'-o','-h 127.0.0.1 -c max_connections=130 -p '+port,'-w','start'])
 try{
  const files=['supabase/tests/local-auth-stub.sql','supabase/migrations/202611290001_identity.sql','supabase/migrations/202611290002_geography.sql','supabase/tests/policies.sql']
  files.push('supabase/dev/google-test-access.sql','supabase/tests/google-test-access.sql')
+ files.push('supabase/migrations/202611290003_fixed_sects.sql','supabase/tests/fixed-sects.sql')
  for(const file of files)run('psql',['-X','-w','-h','127.0.0.1','-p',String(port),'-U','dao_test_admin','-d','postgres','-v','ON_ERROR_STOP=1','-f',resolve(file)])
+ const connection=['-h','127.0.0.1','-p',String(port),'-U','dao_test_admin']
+ run('pgbench',[...connection,'-n','-c','100','-j','8','-t','1','-f',resolve('supabase/tests/parallel-sects.sql'),'postgres'])
+ const duplicate=join(dir,'multi-tab.sql')
+ writeFileSync(duplicate,"begin; select set_config('request.jwt.claim.sub',public.fixture_player(5001)::text,true); set local role authenticated; insert into public.profiles(id,display_name) values(auth.uid(),'多頁弟子') on conflict(id) do nothing; commit;")
+ run('pgbench',[...connection,'-n','-c','10','-t','1','-f',duplicate,'postgres'])
+ run('psql',[...connection,'-d','postgres','-v','ON_ERROR_STOP=1','-c',`do $$ begin if (select max(member_count)-min(member_count)>1 or sum(member_count)<>101 from public.sect_directory) or (select count(*) from public.audit_logs)<>101 then raise exception 'Concurrent allocation mismatch'; end if; end $$; select name,member_count from public.sect_directory order by id`])
 }finally{run('pg_ctl',['-D',data,'-w','stop'])}

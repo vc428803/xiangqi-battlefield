@@ -11,3 +11,7 @@ src/game/commands/round.ts 及 combat、movement、skillResolution、terrain/obj
 ## 重新整理與切換身分
 
 已連接帳號服務時，首次畫面先顯示「正在讀取修士身分…」。Session 恢復後以該使用者 ID 查詢雲端 profile，再顯示名稱。切換身分會清除舊 profile 與宗門資料；較早發出的查詢即使延遲回應，也不能覆寫新玩家。玩家可在修士面板核對 ID。
+
+## 五宗人口分配
+
+profile INSERT、有效成員與分配稽核共用同一交易。dao_assign_member 在 READ COMMITTED 下取得交易級 advisory lock (102,5)，重新檢查既有成員，再讀取五宗人口。每宗只計 ACTIVE 成員；外鍵連到 profile，指派前須有 Google identity。現有 partial unique index 約束同一人只能有一筆有效成員。前端從 sect_directory 讀取公開據點、海拔、徽記及真人數；帳號服務與單機演練各自獨立。

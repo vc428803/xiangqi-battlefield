@@ -1,15 +1,16 @@
 import {useEffect,useRef,useState} from 'react'
 import {useStore} from 'zustand'
-import {account} from '../../lib/supabase/account'
+import {account,type PublicSect} from '../../lib/supabase/account'
 import {avatars,validName} from '../profile/profile'
 import {titles} from '../sect/membership'
 import './account.css'
 
-export function AccountPanel({model=account}:{model?:typeof account}){
+interface AccountPanelProps {model?:typeof account;sect?:PublicSect;visit?:()=>void}
+export function AccountPanel({model=account,sect,visit}:AccountPanelProps){
  const id=useStore(model.store,state=>state.id)
- return <AccountDialog key={id??'guest'} model={model}/>
+ return <AccountDialog key={id??'guest'} model={model} sect={sect} visit={visit}/>
 }
-function AccountDialog({model}:{model:typeof account}){
+function AccountDialog({model,sect,visit}:AccountPanelProps & {model:typeof account}){
  const state=useStore(model.store)
  const {id,phase,profile,membership,message,busy}=state
  const dialog=useRef<HTMLDialogElement>(null)
@@ -29,9 +30,9 @@ function AccountDialog({model}:{model:typeof account}){
  <label htmlFor="dao-name">修士名稱</label><input id="dao-name" value={name} onChange={e=>setName(e.target.value)} maxLength={16} autoComplete="off" required aria-describedby="name-help"/>
  <small id="name-help">2–16 個中文字、英文字母或數字</small>
  <fieldset><legend>頭像（選填）</legend>{[null,...avatars].map((a,i)=><button key={i} type="button" aria-pressed={avatar===a} onClick={()=>setAvatar(a)}>{a&&<img src={a} alt=""/>}{['略過','青玉','山印'][i]}</button>)}</fieldset>
- <button className="account-primary" disabled={!validName(name)||busy}>建立散修身分</button></form>
+ <button className="account-primary" disabled={!validName(name)||busy}>建立修士並分配宗門</button></form>
  :phase==='loading'?<p>讀取修士資料中…</p>:phase==='error'?<button onClick={()=>void model.retry()}>重新讀取</button>
- :profile?<section><p>玩家 ID <code>{id}</code></p><h3>我的宗門</h3><p>{membership?membership.name+' · '+titles[membership.role]:'散修 · 尚未加入宗門'}</p><p>正式線上領地戰尚未開放。</p></section>
+ :profile?<section><p>玩家 ID <code>{id}</code></p><h3>我的宗門</h3><p>{membership?membership.name+' · '+titles[membership.role]:'散修 · 尚未加入宗門'}</p>{sect&&<><p><b style={{color:sect.faction_color}}>{sect.emblem}</b> {sect.mountain_name} · {sect.elevation_meters} 公尺 · 真人弟子 {sect.member_count} 人</p><button onClick={()=>{close();visit?.()}}>前往宗門山門</button></>}<p>正式線上領地戰尚未開放。</p></section>
  :<><p>{model.connected?'使用 Google 帳號建立或找回你的修士身分。':'此環境尚未連接玩家帳號服務。訪客可以遊覽全島與單機演練。'}</p>
  <button className="account-primary" disabled={!model.connected||busy} onClick={()=>void model.login()}>使用 Google 帳號登入</button></>}
  {message&&<p role="alert">{message}</p>}
