@@ -8,17 +8,18 @@ import {Lighting} from '../../game/realm/Lighting'
 import {bridgeLift} from '../../game/realm/quality'
 import {fromWorld,toWorld,type Position} from '../../game/board'
 import {CaptureEffect} from './CaptureEffect'
-import {Cultivator,CultivatorStudio} from '../../game/cultivation/CultivatorStudio'
-import {DetailProvider} from '../../game/assets/DetailProvider'
+import {captureCue,characterArt} from './characterArt'
 import type {Match} from '../../game/commands/round'
 import {maxHP,type Unit} from '../../game/commands/unitStats'
 import {PieceBatch,registry,roles} from '../../game/cultivation/pieceBatch'
 import {BoardInstances} from '../../game/cultivation/BoardInstances'
-import {PaintedActors} from '../../game/cultivation/PaintedActors'
+
 import {classes} from '../../game/cultivation/classes'
 import type {ChessTurn} from '../../game/online/xiangqi'
 import type {Piece,Faction} from '../../game/pieces'
 import {squareName} from './arenaTargets'
+
+const ActorBatch=characterArt.ActorBatch
 
 interface Marker {pos:Position;label:string;kind:'piece'|'move'|'attack'|'skill'}
 function BoardCamera({side}:{side:Faction}){
@@ -54,7 +55,7 @@ function ProjectMarkers({markers,layer}:{markers:Marker[];layer:RefObject<HTMLDi
  return null
 }
 
-function Anchor({unit,entries,move,choose,selected}:{unit:Piece;choose?:(p:Position)=>void;selected:boolean;move?:ChessTurn['lastMove'];entries:ReturnType<typeof registry>}){
+function Anchor({unit,entries,actors,move,selected}:{unit:Piece;selected:boolean;move?:ChessTurn['lastMove'];entries:ReturnType<typeof registry>;actors:ReturnType<typeof registry>}){
  const ref=useRef<Group>(null)
  const elapsed=useRef(1)
  useLayoutEffect(()=>{elapsed.current=move?0:1},[move])
@@ -66,10 +67,13 @@ function Anchor({unit,entries,move,choose,selected}:{unit:Piece;choose?:(p:Posit
   ref.current.position.set(x,bridgeLift(x,z)+Math.sin(f*Math.PI)*.12,z)
  })
  useLayoutEffect(()=>{
-  if(ref.current)return entries.register({piece:unit,body:ref.current,health:'hp' in unit?(unit as Unit).hp/maxHP(unit):1})
- },[unit,entries])
+  if(!ref.current)return
+  const anchor={piece:unit,body:ref.current,health:'hp' in unit?(unit as Unit).hp/maxHP(unit):1}
+  const removeBase=entries.register(anchor),removeActor=actors.register(anchor)
+  return ()=>{removeBase();removeActor()}
+ },[unit,entries,actors])
  const [x,,z]=toWorld(unit.position)
- return <group ref={ref} position={[x,bridgeLift(x,z),z]} onClick={e=>{if(choose&&e.delta<=5){e.stopPropagation();choose(unit.position)}}}>{choose&&<Cultivator piece={unit}/>} {selected&&<mesh rotation={[-Math.PI/2,0,0]} position-y={.1}><ringGeometry args={[.35,.39,40]}/><meshBasicMaterial color="#ffdb86"/></mesh>}</group>
+ return <group ref={ref} position={[x,bridgeLift(x,z),z]}>{selected&&<mesh raycast={()=>null} rotation={[-Math.PI/2,0,0]} position-y={.1}><ringGeometry args={[.35,.39,40]}/><meshBasicMaterial color="#ffdb86"/></mesh>}</group>
 }
 interface BoardProps {
  match:Match|ChessTurn['match'];move?:ChessTurn['lastMove'];selected:string;choose:(p:Position)=>void;side:Faction;actingSide?:Faction;mine:boolean
@@ -78,7 +82,8 @@ interface BoardProps {
 export default function ArenaBoard({match,move,selected,choose:onChoose,side,actingSide=side,mine,targets,targetKind,coordinates}:BoardProps){
  const pointers=useRef(new Map<number,{x:number;y:number}>()),gesture=useRef(false)
  const choose=(p:Position)=>{if(!gesture.current)onChoose(p)}
- const entries=useMemo(()=>registry(),[])
+ const entries=useMemo(()=>registry(),[]),actors=useMemo(()=>registry(),[])
+ const echo=useMemo(()=>captureCue(),[])
  const layer=useRef<HTMLDivElement>(null)
  const markers=useMemo<Marker[]>(()=>{
   if(!mine)return []
@@ -107,9 +112,10 @@ export default function ArenaBoard({match,move,selected,choose:onChoose,side,act
   if(e.delta>5)return
   const pos=fromWorld(e.point.x,e.point.z);if(pos){e.stopPropagation();choose(pos)}
  }}><planeGeometry args={[9,10]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
- <DetailProvider settings={{quality:'standard',master:true,gate:true}} gallery={false}><CultivatorStudio idle><PieceBatch.Provider value={entries}>{match.pieces.filter(p=>!('alive' in p)||p.alive).map(p=><Anchor key={p.id} entries={entries} selected={selected===p.id} choose={'formations' in match?undefined:choose} unit={p} move={p.id===move?.id?move:undefined}/>)}
- {'formations' in match&&roles.map(role=><PaintedActors key={role} entries={entries} role={role} gallery={false} selected={selected} select={pick}/>)}
- {move?.capture&&<CaptureEffect key={move.id+move.capture} move={move}/>}<BoardInstances health={'formations' in match} choose={pick}/></PieceBatch.Provider></CultivatorStudio></DetailProvider>
+ <PieceBatch.Provider value={entries}>{match.pieces.filter(p=>!('alive' in p)||p.alive).map(p=><Anchor key={p.id} entries={entries} actors={actors} selected={selected===p.id} unit={p} move={p.id===move?.id?move:undefined}/>)}
+ {roles.map(role=><ActorBatch key={role} entries={actors} directions={characterArt.directions} role={role} gallery={false} selected={selected} select={pick} cue={echo.read}/>)}
+ {move?.capture&&<CaptureEffect key={move.id+move.capture} move={move} actors={actors} echo={echo}/>}
+ <BoardInstances health={'formations' in match} choose={pick}/></PieceBatch.Provider>
  {('formations' in match?match.formations:[]).filter(f=>f.status==='ACTIVE').flatMap(f=>[f.centerPosition,...f.nodePositions].map((pos,i)=>{
   const [x,,z]=toWorld(pos)
   return <mesh key={f.id+i} position={[x,.08,z]} rotation={[-Math.PI/2,0,0]} raycast={()=>null}>

@@ -1,8 +1,7 @@
 import {useState} from 'react'
 import {Canvas} from '@react-three/fiber'
 import {CultivationGallery} from '../../game/cultivation/Gallery'
-import {CultivatorStudio} from '../../game/cultivation/CultivatorStudio'
-import {DetailProvider} from '../../game/assets/DetailProvider'
+import {characterArt} from './characterArt'
 import {classes} from '../../game/cultivation/classes'
 import {roles} from '../../game/cultivation/pieceBatch'
 import type {Faction,PieceType} from '../../game/pieces'
@@ -19,6 +18,6 @@ export default function ChessPractice({locationName}:{locationName?:string}){
  <button onClick={()=>show(!gallery)}>{gallery?'返回棋盤':'兵種展示'}</button>
  {gallery?<><select aria-label="修仙職業" value={role} onChange={e=>setRole(e.target.value as PieceType)}>{roles.map(r=><option value={r} key={r}>{classes[r][1]}</option>)}</select>
  <button onClick={()=>setSide(side==='red'?'black':'red')}>{side==='red'?'紅方':'黑方'}</button>
- <div className="arena-realm"><Canvas><DetailProvider settings={{quality:'standard',master:true,gate:true}} gallery><CultivatorStudio idle><CultivationGallery type={role} faction={side} painted={false} lineup={false}/></CultivatorStudio></DetailProvider></Canvas></div></>:
+ <div className="arena-realm"><Canvas><CultivationGallery type={role} faction={side} painted={characterArt.paintedGallery} lineup={false}/></Canvas></div></>:
  <ChessBoardPlay turn={turn} view="red" enabled={!turn.match.result} act={intent=>setTurn(advanceChess(turn,turn.side,intent,turn.turnStartedAt))}/>}</main>
 }

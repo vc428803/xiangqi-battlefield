@@ -30,6 +30,10 @@ try{
    await cmd('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1})
    await cmd('Page.navigate',{url:host.resolvedUrls.local[0]+'tools/backend/tablet-arena.html'})
    await point('法修 B8')
+   const roles={GENERAL:2,ADVISOR:4,ELEPHANT:4,CHARIOT:4,HORSE:4,CANNON:4,SOLDIER:10}
+   for(const [role,count] of Object.entries(roles)){
+    assert.equal(await read('Number(document.documentElement.dataset.ink'+role+')'),count)
+   }
    const canvas=await read('document.querySelector("canvas").getBoundingClientRect().toJSON()')
    assert.equal(canvas.width,width);assert.ok(canvas.height>=height*.86)
    for(const [role,from,to,kind] of [
@@ -42,6 +46,16 @@ try{
     const settled='document.body.innerText.includes('+JSON.stringify(from+' → '+to)+')'
     for(let i=0;i<30&&!await read(settled);i++)await wait(100)
     assert.ok(await read(settled),role+' did not settle '+from+' → '+to)
+    if(role==='法修'){
+     // The captured horse briefly occupies the painted batch, then leaves it.
+     for(let i=0;i<40&&await read('document.documentElement.dataset.inkHORSE')!=='3';i++)await wait(50)
+     assert.equal(await read('document.documentElement.dataset.inkHORSE'),'3')
+     const paths=await read("performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname)")
+     for(const name of Object.keys(roles))for(const map of ['cardinal-red.webp','diagonal-red.webp','cloth.png']){
+      assert.ok(paths.includes('/portraits/'+name+'/'+map),'Missing painted asset '+name+'/'+map)
+     }
+     assert.deepEqual(paths.filter(path=>path.endsWith('.glb')&&!path.includes('/gate-')),[])
+    }
     await read('Array.from(document.querySelectorAll("button")).find(b=>b.textContent==="重設測試局").click()')
     await point(role+' '+from)
    }
