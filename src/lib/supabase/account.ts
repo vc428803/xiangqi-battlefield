@@ -13,6 +13,10 @@ function createBackend(){
  return createClient(host.origin,key,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}})
 }
 const db=createBackend()
+export async function arenaAccessToken(){
+ const session=await db?.auth.getSession()
+ return session?.data.session?.access_token
+}
 export interface PublicSect {id:string;name:string;emblem:string;faction_color:string;mountain_id:string;mountain_name:string;elevation_meters:number;member_count:number}
 export async function readSectDirectory(){
  if(!db)throw Error("offline")

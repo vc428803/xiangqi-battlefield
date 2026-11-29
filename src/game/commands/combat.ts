@@ -11,10 +11,9 @@ export function attackError(units:readonly Unit[],a:Unit|undefined,d:Unit|undefi
 }
 
 // Revalidate against the same post-movement snapshot for every attacker.
-export function combat(units:readonly Unit[],results:Result[],formations:readonly Formation[]=[]) {
+export function combat(units:readonly Unit[],results:Result[],formations:readonly Formation[]=[],effects=emptyEffects()) {
   const hits=new Map<string,number>()
   const resolved=results.map(r=>({...r}))
-  const effects=emptyEffects()
   const attacks=resolved.flatMap(r=>{
     const o=r.order, p=units.find(u=>u.id===o.pieceId)
     if(!p || r.error || o.type==='MOVE' || o.type==='FORMATION') return []

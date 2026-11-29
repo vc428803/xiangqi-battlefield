@@ -29,3 +29,7 @@
 Phase 10.1A 兩個真實 Session 各自能讀回本人的 profile。對另一方 ID 的查詢與更新皆為零筆，兩位玩家保留原名及 ID。Phase 10.2 部署後，兩個 Session 嘗試更新對方成員紀錄皆收到 PostgreSQL 權限錯誤 42501。普通玩家只能讀本人的成員紀錄，訪客可查公開宗門名錄與聚合人數。
 
 建立 profile 的觸發器核對 auth.uid()，私有分配函式核對 Google identity。兩個函式固定空 search_path，已撤銷客戶端 EXECUTE。profile 的名稱更新授權已撤銷。山門領地與正式戰局均有資料庫觸發器守護。
+
+## 私人對戰授權
+
+房號提供配對入口，讀取快照及提交行動另查本人席位。身分驗證固定指向東京 Auth，並檢查 token 的 issuer、audience、subject、role、到期時間與 Google identity；已建角才可連線。伺服器自行選色、驗證並計算戰果。對戰程序對宗門、領地及資源沒有寫入介面。連線、握手、訊息與磁碟開房門檻見[容量與部署](PVP_CAPACITY.md)。

@@ -15,3 +15,7 @@ src/game/commands/round.ts 及 combat、movement、skillResolution、terrain/obj
 ## 五宗人口分配
 
 profile INSERT、有效成員與分配稽核共用同一交易。dao_assign_member 在 READ COMMITTED 下取得交易級 advisory lock (102,5)，重新檢查既有成員，再讀取五宗人口。每宗只計 ACTIVE 成員；外鍵連到 profile，指派前須有 Google identity。現有 partial unique index 約束同一人只能有一筆有效成員。前端從 sect_directory 讀取公開據點、海拔、徽記及真人數；帳號服務與單機演練各自獨立。
+
+## 私人真人對戰
+
+Node WebSocket 主機負責配對、權威輪流制與集中式截止排程，SQLite WAL 將事件及快照放在同一交易。Supabase 負責驗證玩家，既有 PostgreSQL 宗門交易與普通對戰相互獨立。詳見[線上規則及協定](ONLINE_PVP.md)與[負載及免費部署選項](PVP_CAPACITY.md)。

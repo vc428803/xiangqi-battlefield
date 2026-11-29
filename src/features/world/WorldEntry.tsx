@@ -6,6 +6,7 @@ import {mountains,type Mountain} from './catalog'
 import '../../styles.css'
 const World=lazy(()=>import('./World'))
 const Board=lazy(()=>import('../../App'))
+const Arena=lazy(()=>import('../pvp/Arena'))
 export default function Entry(){
  useEffect(()=>account.start(),[])
  const [hash,setHash]=useState(location.hash),[selected,select]=useState<Mountain|null>(null)
@@ -19,7 +20,7 @@ export default function Entry(){
   useGameStore.getState().restart('CULTIVATION');select(p);location.hash=p?'battle/'+p.id:'battle'
  }
 
- return <Suspense fallback={<p>載入界域…</p>}>{board?<Board worldLink={<>
+ return <Suspense fallback={<p>載入界域…</p>}>{hash==='#pvp'?<Arena/>:board?<Board worldLink={<>
  {territory&&<span data-territory={territory.territoryId}>{territory.name} · {territory.elevationMeters} m · 單機演武</span>}
  <button onClick={()=>{if(territory)select(territory);location.hash='world'}}>返回世界地圖</button></>}/>:<World initial={selected} battle={enter}/>}</Suspense>
 }

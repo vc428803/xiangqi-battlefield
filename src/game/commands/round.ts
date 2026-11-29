@@ -28,7 +28,7 @@ export type Order=MoveOrder|AttackOrder|SkillOrder|FormationOrder
 export interface Hit {targetId:string; damage:number; previousHP:number}
 export interface Result { order:Order; error:string|null; accepted?:boolean; moved?:boolean; affected?:string[]; hits?:Hit[]; previousHP?:number; damage?:number }
 export interface Match {
-  rules:RulesMode; formations:Formation[]
+  ruleset_version:'offline-sync-v1'|'online-turn-v1'; rules:RulesMode; formations:Formation[]
   phase:Phase; roundNumber:number; pieces:readonly Unit[]; orders:Order[]
   result:MatchResult|null; statistics:Statistics; history:readonly RoundHistory[]
   strategy:ReturnType<typeof initialStrategy>
@@ -37,7 +37,7 @@ export interface Match {
 }
 export function freshMatch(rules:RulesMode='CLASSIC_WAR'):Match {
   const pieces=initialPieces.map(enlist)
-  return {rules,formations:[],phase:'RED_PLANNING',roundNumber:1,pieces,result:null,history:[],statistics:{red:armyStats(pieces,'red'),black:armyStats(pieces,'black')},
+  return {ruleset_version:'offline-sync-v1',rules,formations:[],phase:'RED_PLANNING',roundNumber:1,pieces,result:null,history:[],statistics:{red:armyStats(pieces,'red'),black:armyStats(pieces,'black')},
   strategy:initialStrategy(),nextAvailableRound:{},orders:[],submittedFactions:[],resolutionResults:[]}
 }
 export const planner=(m:Match):Faction|null=>m.phase==='RED_PLANNING'?'red':m.phase==='BLACK_PLANNING'?'black':null
@@ -90,7 +90,7 @@ export function cancel(m:Match,id:string):Match {
   return {...m,orders:m.orders.filter(o=>o.id!==id || o.faction!==planner(m))}
 }
 
-export function adjudicateOrders(m:Match) {
+export function adjudicateOrders(m:Match,effects?:Parameters<typeof combat>[3]) {
   const results:Result[]=m.orders.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(order=>{
     let error=validate(m,order)
     if(m.orders.filter(o=>o.faction===order.faction).length>ORDER_LIMIT) error='陣營指令超額'
@@ -118,11 +118,11 @@ export function adjudicateOrders(m:Match) {
     active.push({id:o.id,formationType:o.formationType,faction:o.faction,casterId:o.pieceId,centerPosition:o.to,
       nodePositions:nodes(o.to),participantIds:ids,createdRound:m.roundNumber,status:'ACTIVE'})
   }
-  const outcome=combat(pieces,results,active)
+  const outcome=combat(pieces,results,active,effects)
   return {...outcome,formations:maintain(active,outcome.pieces,m.roundNumber,true),nextAvailableRound}
 }
 export function resolveRound(m:Match):Match {
-  if(m.result || m.phase!=='BLACK_PLANNING' || !(['red','black'] as const).every(f=>m.submittedFactions.includes(f))) return m
+  if(m.ruleset_version!=='offline-sync-v1' || m.result || m.phase!=='BLACK_PLANNING' || !(['red','black'] as const).every(f=>m.submittedFactions.includes(f))) return m
   const outcome=adjudicateOrders(m)
   const strategy=scoreObjectives(m.strategy,outcome.pieces,m.roundNumber)
   const record=recordRound(m,outcome.pieces,outcome.resolutionResults,strategy,outcome.nextAvailableRound)
@@ -130,7 +130,7 @@ export function resolveRound(m:Match):Match {
   return {...m,phase:'RESOLVING',...outcome,strategy,...record,result}
 }
 export function submit(m:Match,faction:Faction):Match {
-  if(planner(m)!==faction || m.submittedFactions.includes(faction)) return m
+  if(m.ruleset_version!=='offline-sync-v1' || planner(m)!==faction || m.submittedFactions.includes(faction)) return m
   const locked={...m,submittedFactions:[...m.submittedFactions,faction]}
   return faction==='red'?{...locked,phase:'BLACK_PLANNING'}:resolveRound(locked)
 }
