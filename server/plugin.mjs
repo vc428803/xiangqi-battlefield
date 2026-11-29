@@ -5,6 +5,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {loadEnv} from 'vite'
 import {openRooms} from './rooms.mjs'
 import {attachArena} from './socket.mjs'
+import {recordsApi} from './player-records.mjs'
 import * as rules from '../src/game/online/turn.ts'
 
 export function arenaPlugin(){
@@ -22,6 +23,8 @@ export function arenaPlugin(){
   }
   const rooms=openRooms(resolve(root,'matches.sqlite'),rules)
   const authenticate=arenaAuthenticator(env)
+  if(!Object.keys(server.config.server.proxy??{}).some(route=>route.startsWith('^/pvp/records')))
+   server.middlewares.use(recordsApi({authenticate,privateSource:rooms.records}))
   const stop=attachArena(server.httpServer,rooms,authenticate)
   server.httpServer.once('close',()=>{stop();rooms.close();owner.close()})
  }

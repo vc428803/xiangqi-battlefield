@@ -81,6 +81,7 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
      if(!user||user.expires<=Date.now()){ws.close(1008);return}
      if(ws.readyState!==WebSocket.OPEN)return
      if((sessions.get(user.id)??0)>=4){ws.close(1013);return}
+     rooms.rememberPlayer?.(user.id,user.name)
      sessions.set(user.id,(sessions.get(user.id)??0)+1)
      ws.player=user.id;ws.validUntil=user.expires
      clearTimeout(expires);expires=setTimeout(()=>ws.close(4001),Math.min(user.expires-Date.now(),2147483647))

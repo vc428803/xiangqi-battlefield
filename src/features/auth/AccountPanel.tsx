@@ -3,6 +3,7 @@ import {useStore} from 'zustand'
 import {account,type PublicSect} from '../../lib/supabase/account'
 import {avatars,validName} from '../profile/profile'
 import {titles} from '../sect/membership'
+import {BattleRecords} from '../profile/BattleRecords'
 import './account.css'
 
 interface AccountPanelProps {model?:typeof account;sect?:PublicSect;visit?:()=>void}
@@ -14,6 +15,7 @@ function AccountDialog({model,sect,visit}:AccountPanelProps & {model:typeof acco
  const state=useStore(model.store)
  const {id,phase,profile,membership,message,busy}=state
  const dialog=useRef<HTMLDialogElement>(null)
+ const [records,setRecords]=useState(false)
  const [name,setName]=useState(''),[avatar,setAvatar]=useState<string|null>(null)
  useEffect(()=>{
   if(phase==='new'||phase==='error'||message)dialog.current?.showModal()
@@ -23,9 +25,11 @@ function AccountDialog({model,sect,visit}:AccountPanelProps & {model:typeof acco
  const label=profile?.display_name??(loading?'正在讀取修士身分…':id?'修士身分':'訪客身分')
  return <div className="dao-account"><button type="button" className="account-trigger" onClick={()=>dialog.current?.showModal()}>
  {profile?.avatar_url&&<img src={profile.avatar_url} alt=""/>}{label}{!loading&&<span>{profile?(membership?.name??'散修')+' · 我的宗門':id?'我的宗門':'登入'}</span>}</button>
- <dialog ref={dialog} className="account-dialog" aria-labelledby="account-title">
+ <dialog ref={dialog} className={'account-dialog'+(records?' account-records':'')} aria-labelledby="account-title" onClose={()=>setRecords(false)}>
  <button className="account-close" aria-label="關閉帳號面板" onClick={close}>×</button>
  <header><img src={profile?.avatar_url??'/avatars/peak.svg'} alt=""/><h2 id="account-title">{phase==='new'?'建立修士身分':profile?profile.display_name:'弈道：修仙戰場'}</h2></header>
+ {profile&&<button type="button" aria-pressed={records} onClick={()=>setRecords(!records)}>{records?'返回個人檔案':'論道戰績'}</button>}
+ {profile&&records?<BattleRecords/>:<>
  {phase==='new'?<form onSubmit={e=>{e.preventDefault();void model.create(name,avatar)}}>
  <label htmlFor="dao-name">修士名稱</label><input id="dao-name" value={name} onChange={e=>setName(e.target.value)} maxLength={16} autoComplete="off" required aria-describedby="name-help"/>
  <small id="name-help">2–16 個中文字、英文字母或數字</small>
@@ -35,6 +39,7 @@ function AccountDialog({model,sect,visit}:AccountPanelProps & {model:typeof acco
  :profile?<section><p>玩家 ID <code>{id}</code></p><h3>我的宗門</h3><p>{membership?membership.name+' · '+titles[membership.role]:'散修 · 尚未加入宗門'}</p>{sect&&<><p><b style={{color:sect.faction_color}}>{sect.emblem}</b> {sect.mountain_name} · {sect.elevation_meters} 公尺 · 真人弟子 {sect.member_count} 人</p><button onClick={()=>{close();visit?.()}}>前往宗門山門</button></>}<p>正式線上領地戰尚未開放。</p></section>
  :<><p>{model.connected?'使用 Google 帳號建立或找回你的修士身分。':'此環境尚未連接玩家帳號服務。訪客可以遊覽全島與單機演練。'}</p>
  <button className="account-primary" disabled={!model.connected||busy} onClick={()=>void model.login()}>使用 Google 帳號登入</button></>}
+ </>}
  {message&&<p role="alert">{message}</p>}
  <footer><button onClick={close}>{id?'返回修真世界':'訪客遊覽修真世界'}</button>{id&&<button disabled={busy} onClick={()=>void model.logout()}>登出</button>}</footer>
  </dialog></div>
