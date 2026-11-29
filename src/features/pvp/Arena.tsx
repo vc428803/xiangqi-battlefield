@@ -11,6 +11,7 @@ import './arena.css'
 import {classes} from '../../game/cultivation/classes'
 import {controlNames} from '../../game/terrain/objectives'
 import {ChessBoardPlay} from './ChessBoardPlay'
+import {chessVersion} from '../../game/online/xiangqi'
 const ArenaBoard=lazy(()=>import('./ArenaBoard'))
 
 function Clock({deadline,offset}:{deadline:number;offset:number}){
@@ -48,6 +49,7 @@ function Table({id,matchId}:{id:string;matchId?:string}){
   clock={room.phase==='playing'?<Clock deadline={chess.turnDeadlineAt} offset={offset}/>:null}
   roomInfo={<details className="arena-info"><summary>對局資訊</summary><div>
    <strong>{matchId?'山峰個人資源戰':'私人真人對戰'}</strong><p>房號 <code>{room.code}</code></p><p>{status} · {message}</p>
+   {chess.match.ruleset_version===chessVersion&&room.phase==='playing'&&<button disabled={status!=='已連線'} onClick={()=>{if(window.confirm('確定投降並結束本局？'))act({kind:'RESIGN'})}}>投降</button>}
    {lobby}<a href="#world">返回世界地圖</a></div></details>}/>
  {status!=='已連線'||(message&&!message.startsWith('對手已連線'))?<p className="arena-notice" role="status">{status} {message}</p>:null}</section>
  return <><p role="status">{status} · {message}</p>{lobby}

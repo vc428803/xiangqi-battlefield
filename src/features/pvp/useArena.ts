@@ -53,6 +53,6 @@ export function useArena(id:string|null,matchId?:string){
   if(wire.current?.readyState!==WebSocket.OPEN){setMessage('連線尚未就緒');return}
   setMessage('');wire.current.send(JSON.stringify(data))
  },[])
- function act(intent:Intent){send({type:'action',code:room?.code,version:room?.state?.actionSequence,request:crypto.randomUUID(),intent})}
+ function act(intent:Intent|{kind:'RESIGN'}){send({type:'action',code:room?.code,version:room?.state?.actionSequence,request:crypto.randomUUID(),intent})}
  return {room,log,status,message,offset,send,act}
 }

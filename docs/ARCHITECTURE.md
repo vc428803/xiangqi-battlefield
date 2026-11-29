@@ -2,6 +2,8 @@
 
 仙域象棋由 `src/game/online/xiangqi.ts` 提供純規則。單機演武在本機呼叫同一引擎。SQLite 私人房與 PostgreSQL 山峰戰在原交易中驗證玩家、期限、版本、著手及冪等鍵。資料列與畫面都依戰局版本選擇規則。Migration 007 為已抽選但尚未走第一手的舊山峰局保留舊版本，新列預設採象棋。部署須協調 worker 與 migration，避免舊 worker 處理已標記為象棋的新局。
 
+Migration 008 僅擴充版本約束並將新列預設切至 `xiangqi-capture-v1`。尚未走第一手的對局依資料列版本初始化，已落子的對局依保存快照恢復。吃掉掌門時，擊敗者占位、棋局終態與個人勝者在同一交易保存；私人房仍使用獨立 SQLite。
+
 線上象棋使用全視窗對局版面，操作列與著手資訊位於 Canvas 外。初始取景依 Canvas 寬高比、視野與棋盤邊界決定；觸控旋轉或縮放時會抑制落子。前端送交棋子 ID 與目標座標，權威快照同時反映吃子及占位。
 
 Phase 10.1 將玩家 Auth、profile 與宗門關係接到世界地圖導覽；本機戰場與正式領地資料分離。PostgreSQL 以 RLS、欄位授權及唯一索引控制寫入。[後端架構](BACKEND_ARCHITECTURE.md) · [資料表](DATABASE_SCHEMA.md) · [安全模型](SECURITY_MODEL.md)

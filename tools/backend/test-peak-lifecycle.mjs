@@ -52,6 +52,20 @@ try{
  assert.equal(await field('select count(*)::int v from dao_peak.matches where pool=$1',[id]),10)
  assert.equal(await field("select (dao_peak.next_draw('2026-11-29 23:59:59+08',5)='2026-11-30 00:00:00+08') v"),true)
  // Play legal intents through the authoritative adapter until a non-timeout result.
+ const captureGame=games[2]
+ const captureMoves=[['red-CANNON-1',1,0],['black-ADVISOR-3',4,1],['red-CANNON-1',4,0]]
+ for(const [version,[pieceId,column,row]] of captureMoves.entries()){
+  const player=version%2?captureGame.black:captureGame.red
+  const action={code:captureGame.id,request:'capture-'+version,version,intent:{kind:'MOVE',pieceId,to:{column,row}}}
+  await rooms.act(player,action)
+  assert.deepEqual(await rooms.act(player,action),[])
+ }
+ const captured=(await db.query('select * from dao_peak.matches where id=$1',[captureGame.id])).rows[0]
+ assert.equal(captured.finished,true);assert.equal(captured.winner,captureGame.red);assert.equal(captured.end_reason,'general-captured')
+ assert.equal(captured.state.lastMove.capture,'black-GENERAL-4')
+ assert.deepEqual(captured.state.match.pieces.find(p=>p.id==='red-CANNON-1').position,{column:4,row:0})
+ assert.ok(!captured.state.match.pieces.some(p=>p.id==='black-GENERAL-4'))
+ console.log('PostgreSQL persisted general capture in three plies; duplicate requests did not settle twice.')
  const normal=games[1]
  let state=(await rooms.snapshot(normal.red,normal.id)).state
  while(!rules.finished(state)){

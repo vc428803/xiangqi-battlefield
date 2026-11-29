@@ -8,9 +8,11 @@ import {decideVictory} from '../match/victory'
 import {scoreObjectives} from '../terrain/objectives'
 
 import {advanceChess,type ChessTurn} from './xiangqi'
-export {startChess,advanceChess,chessVersion} from './xiangqi'
-export function resolveTurn(t:Turn|ChessTurn,side:Faction,intent:Intent|null,now:number,limit?:number,duration?:number){
- return 'history' in t?advanceChess(t,side,intent,now,limit,duration):advance(t,side,intent,now,limit,duration)
+export {startChess,advanceChess,chessVersion,isChessVersion} from './xiangqi'
+export function resolveTurn(t:Turn|ChessTurn,side:Faction,intent:Intent|{kind:'RESIGN'}|null,now:number,limit?:number,duration?:number){
+ if('history' in t)return advanceChess(t,side,intent,now,limit,duration)
+ if(intent?.kind==='RESIGN')throw Error('本規則版本不支援投降')
+ return advance(t,side,intent,now,limit,duration)
 }
 export const turnDuration=30_000
 export type Intent={kind:'MOVE'|'ATTACK'|'SKILL'|'FORMATION';pieceId:string;to?:Position;targetId?:string}

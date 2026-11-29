@@ -1,7 +1,7 @@
 import {useMemo,useState,type ReactNode} from 'react'
 import {factionNames,labels as chessNames,type Faction,type PieceType} from '../../game/pieces'
 import {classes} from '../../game/cultivation/classes'
-import {chessTargets,inCheck,type ChessTurn} from '../../game/online/xiangqi'
+import {chessTargets,inCheck,legacyChessVersion,type ChessTurn} from '../../game/online/xiangqi'
 import type {Position} from '../../game/board'
 import {squareName} from './arenaTargets'
 import ArenaBoard from './ArenaBoard'
@@ -21,7 +21,7 @@ export function ChessBoardPlay({turn,view,enabled,act,clock,roomInfo}:{turn:Ches
  const [invalid,setInvalid]=useState(false)
  const {match,side,lastMove}=turn
  const piece=enabled&&selection?.seq===turn.actionSequence?match.pieces.find(p=>p.id===selection.id):undefined
- const targets=useMemo(()=>piece?chessTargets(match.pieces,piece):[],[piece,match.pieces])
+ const targets=useMemo(()=>piece?chessTargets(match.pieces,piece,match.ruleset_version):[],[piece,match.pieces,match.ruleset_version])
  const choose=(to:Position)=>{
   if(!enabled)return
   if(piece&&targets.some(p=>p.column===to.column&&p.row===to.row)){
@@ -31,10 +31,10 @@ export function ChessBoardPlay({turn,view,enabled,act,clock,roomInfo}:{turn:Ches
   setInvalid(!ally&&!!piece)
   if(ally)select({id:ally.id,seq:turn.actionSequence})
  }
- const reason=match.result&&({checkmate:'將死',stalemate:'困斃',repetition:'重複局面', 'perpetual-check':'長將', 'no-progress':'無進展'}[match.result.criterion])
+ const reason=match.result&&({'general-captured':'吃掉掌門',resignation:'投降',checkmate:'將死',stalemate:'困斃',repetition:'重複局面', 'perpetual-check':'長將', 'no-progress':'無進展'}[match.result.criterion])
  return <><div className="chess-toolbar">{roomInfo&&<span className={'seat-tag '+view}>你是{factionNames[view]}</span>}<strong role="status">{turn.timeoutLoser?factionNames[turn.timeoutLoser]+'超時敗北':match.result?
   (match.result.winner==='DRAW'?'和棋':match.result.winner==='RED'?'紅勝':'黑勝')+' · '+reason:
-  factionNames[side]+(inCheck(match.pieces,side)?'被將，必須應將':'行棋')}</strong>{clock}
+  factionNames[side]+(match.ruleset_version===legacyChessVersion&&inCheck(match.pieces,side)?'被將，必須應將':'行棋')}</strong>{clock}
  <button aria-pressed={coordinates} onClick={()=>labels(!coordinates)}>棋位標籤</button>{roomInfo}</div>
  <div className="arena-layout"><ArenaBoard match={match} move={turn.actionSequence>joinedAt?lastMove:null} side={view} mine={enabled} actingSide={side}
  selected={piece?.id??''} choose={choose} targets={targets} targetKind="move" coordinates={coordinates}/>

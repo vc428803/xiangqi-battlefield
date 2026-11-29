@@ -1,12 +1,15 @@
 import {isValid,positions,type Position} from '../board'
 import {initialPieces,type Piece,type Faction} from '../pieces'
 
-export const chessVersion='xiangqi-casual-v1'
+export const legacyChessVersion='xiangqi-casual-v1'
+export const chessVersion='xiangqi-capture-v1'
+type ChessVersion=typeof legacyChessVersion|typeof chessVersion
+export const isChessVersion=(v:unknown):v is ChessVersion=>v===legacyChessVersion||v===chessVersion
 const opposite=(side:Faction):Faction=>side==='red'?'black':'red'
 const same=(a:Position,b:Position)=>a.column===b.column&&a.row===b.row
 export interface ChessTurn {
- match:{ruleset_version:typeof chessVersion;pieces:readonly Piece[];roundNumber:number;
-  result:{winner:'RED'|'BLACK'|'DRAW';criterion:'checkmate'|'stalemate'|'no-progress'|'repetition'|'perpetual-check'}|null}
+ match:{ruleset_version:ChessVersion;pieces:readonly Piece[];roundNumber:number;
+  result:{winner:'RED'|'BLACK'|'DRAW';criterion:'general-captured'|'resignation'|'checkmate'|'stalemate'|'no-progress'|'repetition'|'perpetual-check'}|null}
  side:Faction;actionSequence:number;turnStartedAt:number;turnDeadlineAt:number
  timeoutLoser:Faction|null;timeouts:Record<Faction,number>
  history:{key:string;check:boolean}[]
@@ -18,8 +21,8 @@ function key(pieces:readonly Piece[],side:Faction){
  for(const p of pieces)squares[p.position.row*9+p.position.column]=p.faction==='red'?symbols[p.type].toUpperCase():symbols[p.type]
  return side[0]+squares.join('')
 }
-export function startChess(now:number,duration=180_000):ChessTurn{
- return {match:{ruleset_version:chessVersion,pieces:initialPieces,roundNumber:1,result:null},side:'red',
+export function startChess(now:number,duration=180_000,version:ChessVersion=chessVersion):ChessTurn{
+ return {match:{ruleset_version:version,pieces:initialPieces,roundNumber:1,result:null},side:'red',
   actionSequence:0,turnStartedAt:now,turnDeadlineAt:now+duration,timeoutLoser:null,timeouts:{red:0,black:0},
   history:[{key:key(initialPieces,'red'),check:false}],lastMove:null}
 }
@@ -55,10 +58,13 @@ function relocated(pieces:readonly Piece[],p:Piece,to:Position){
 function legal(pieces:readonly Piece[],p:Piece,to:Position){
  return reaches(pieces,p,to)&&!pieces.some(q=>q.type==='GENERAL'&&same(q.position,to))&&!inCheck(relocated(pieces,p,to),p.faction)
 }
-export const chessTargets=(pieces:readonly Piece[],p:Piece)=>positions.filter(to=>legal(pieces,p,to))
-export function advanceChess(t:ChessTurn,actor:Faction,intent:{kind:string;pieceId:string;to?:Position;targetId?:string}|null,now:number,timeoutLimit=3,duration=180_000):ChessTurn{
- if(t.match.ruleset_version!==chessVersion)throw Error('Unsupported chess ruleset')
- if(t.match.result||t.timeoutLoser||actor!==t.side||(intent===null)!==(now>=t.turnDeadlineAt))throw Error('目前無法行動')
+function moveRule(version:ChessVersion){return version===legacyChessVersion?legal:reaches}
+export const chessTargets=(pieces:readonly Piece[],p:Piece,version:ChessVersion)=>positions.filter(to=>moveRule(version)(pieces,p,to))
+export function advanceChess(t:ChessTurn,actor:Faction,intent:{kind:string;pieceId?:string;to?:Position;targetId?:string}|null,now:number,timeoutLimit=3,duration=180_000):ChessTurn{
+ const version=t.match.ruleset_version
+ if(!isChessVersion(version))throw Error('Unsupported chess ruleset')
+ const resign=version===chessVersion&&intent?.kind==='RESIGN'
+ if(t.match.result||t.timeoutLoser||(!resign&&actor!==t.side)||(intent===null)!==(now>=t.turnDeadlineAt))throw Error('目前無法行動')
  const side=opposite(actor),seq=t.actionSequence+1
  const next:ChessTurn={...t,side,actionSequence:seq,turnStartedAt:now,turnDeadlineAt:now+duration,
   match:{...t.match,roundNumber:t.match.roundNumber+Number(actor==='black')},
@@ -68,16 +74,22 @@ export function advanceChess(t:ChessTurn,actor:Faction,intent:{kind:string;piece
   next.history=[{key:key(t.match.pieces,side),check:false}]
   return next
  }
+ if(resign){
+  next.match.result={winner:side==='red'?'RED':'BLACK',criterion:'resignation'}
+  return next
+ }
  const p=t.match.pieces.find(q=>q.id===intent.pieceId),to=intent.to
- if(intent.kind!=='MOVE'||intent.targetId!==undefined||!to||!p||p.faction!==actor||!legal(t.match.pieces,p,to))throw Error('不合法的象棋著法')
- const capture=t.match.pieces.find(q=>same(q.position,to))?.id??null
- const pieces=relocated(t.match.pieces,p,to),check=inCheck(pieces,side)
+ if(intent.kind!=='MOVE'||intent.targetId!==undefined||!to||!p||p.faction!==actor||!moveRule(version)(t.match.pieces,p,to))throw Error('不合法的象棋著法')
+ const victim=t.match.pieces.find(q=>same(q.position,to)),capture=victim?.id??null
+ const pieces=relocated(t.match.pieces,p,to),check=version===legacyChessVersion&&inCheck(pieces,side)
  next.match.pieces=pieces
  next.lastMove={id:p.id,from:p.position,to,capture}
  const stamp=key(pieces,side)
  next.history=[...(capture||(p.type==='SOLDIER'&&to.row!==p.position.row)?[]:t.history),{key:stamp,check}]
  const win=(s:Faction)=>s==='red'?'RED':'BLACK'
- if(!pieces.some(q=>q.faction===side&&positions.some(pos=>legal(pieces,q,pos)))){
+ if(version===chessVersion&&victim?.type==='GENERAL'){
+  next.match.result={winner:win(actor),criterion:'general-captured'}
+ }else if(version===legacyChessVersion&&!pieces.some(q=>q.faction===side&&positions.some(pos=>legal(pieces,q,pos)))){
   next.match.result={winner:win(actor),criterion:check?'checkmate':'stalemate'}
  }else{
   const repeats=next.history.flatMap((entry,index)=>entry.key===stamp?[index]:[])

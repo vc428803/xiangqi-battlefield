@@ -1,7 +1,11 @@
 import {describe,it,expect} from 'vitest'
 import {initialPieces,type Piece,type PieceType,type Faction} from '../pieces'
 import {classes} from '../cultivation/classes'
-import {advanceChess,chessTargets,inCheck,startChess,type ChessTurn} from './xiangqi'
+import {advanceChess,chessTargets as targets,inCheck,startChess as start,legacyChessVersion,type ChessTurn} from './xiangqi'
+
+// Replays of saved casual-v1 games must retain the original check and mate rules.
+const startChess=(now:number)=>start(now,180_000,legacyChessVersion)
+const chessTargets=(pieces:readonly Piece[],p:Piece)=>targets(pieces,p,legacyChessVersion)
 
 const pos=(column:number,row:number)=>({column,row})
 const unit=(type:PieceType,column:number,row:number,faction:Faction='red'):Piece=>({

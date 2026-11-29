@@ -90,6 +90,15 @@ for(const count of sizes.length?sizes:[10,100,500,1000,5000]){
   const [sa,sb]=await Promise.all([a,b].map(c=>c.snapshot(r=>r?.state?.actionSequence===1)))
   assert.deepEqual(sa.state,sb.state)
   latencies.push(performance.now()-at)
+  if(n===0){
+   const redSeat=ra.side==='red'?a:b,blackSeat=redSeat===a?b:a
+   blackSeat.send({type:'action',code:ra.code,request:'open-file',version:1,intent:{kind:'MOVE',pieceId:'black-ADVISOR-3',to:{column:4,row:1}}})
+   await Promise.all([a,b].map(c=>c.snapshot(r=>r?.state?.actionSequence===2)))
+   redSeat.send({type:'action',code:ra.code,request:'take-general',version:2,intent:{kind:'MOVE',pieceId:'red-CANNON-1',to:{column:4,row:0}}})
+   const [end,other]=await Promise.all([a,b].map(c=>c.snapshot(r=>r?.phase==='finished')))
+   assert.deepEqual(end.state,other.state)
+   assert.deepEqual(end.state.match.result,{winner:'RED',criterion:'general-captured'})
+  }
  }
  try{
   for(let i=0;i<count;i+=50){

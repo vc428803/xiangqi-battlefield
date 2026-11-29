@@ -1,6 +1,7 @@
 import {WebSocketServer,WebSocket} from 'ws'
 
 function intentFrom(raw){
+ if(raw?.kind==='RESIGN'&&Object.keys(raw).length===1)return {kind:'RESIGN'}
  if(!raw||typeof raw.pieceId!=='string'||raw.pieceId.length>80||
   !['MOVE','ATTACK','SKILL','FORMATION'].includes(raw.kind))throw Error('指令格式錯誤')
  if(Object.keys(raw).some(k=>!['pieceId','kind','targetId','to'].includes(k)))throw Error('不接受結算欄位')

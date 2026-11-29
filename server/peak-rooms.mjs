@@ -5,7 +5,13 @@ export function peakRooms(db,rules){
   try{await client.query('begin');const result=await work(client);await client.query('commit');return result}
   catch(error){await client.query('rollback');throw error}finally{client.release()}
  }
- const board=m=>m.state??(m.ruleset_version==='online-turn-v1'?rules.startTurn:m.ruleset_version===rules.chessVersion?rules.startChess:()=>{throw Error('Unknown peak ruleset')})(m.started_at.getTime(),m.turn_seconds*1000)
+ function board(m){
+  if(m.state)return m.state
+  const start=m.started_at.getTime(),duration=m.turn_seconds*1000
+  if(m.ruleset_version==='online-turn-v1')return rules.startTurn(start,duration)
+  if(rules.isChessVersion(m.ruleset_version))return rules.startChess(start,duration,m.ruleset_version)
+  throw Error('Unknown peak ruleset')
+ }
  async function member(client,player,code,lock=false){
   const {rows}=await client.query('select * from dao_peak.matches where id=$1 and $2 in(red,black) and started_at is not null'+(lock?' for update':''),[code,player])
   if(!rows.length)throw Error('無此戰局權限')
@@ -16,7 +22,7 @@ export function peakRooms(db,rules){
   return {code,side:m.red===player?'red':'black',phase:m.finished?'finished':'playing',state:board(m),serverTime:Date.now()}
  }
  async function save(client,m,t,actor,request,intent,now){
-  const before=t.side
+  const before=actor===null?t.side:actor===m.red?'red':'black'
   const next=rules.resolveTurn(t,before,intent,now,intent?undefined:1,m.turn_seconds*1000)
   const end=rules.finished(next), result=next.match.result
   const winningSide=next.timeoutLoser?(before==='red'?'black':'red'):result?.winner?.toLowerCase()
@@ -36,7 +42,7 @@ export function peakRooms(db,rules){
    if(m.finished)throw Error('對局已結束')
    const now=(await c.query('select clock_timestamp() as ts')).rows[0].ts.getTime()
    if(now>=t.turnDeadlineAt)return [await save(c,m,t,null,null,null,t.turnDeadlineAt)]
-   if(version!==t.actionSequence||player!==m[t.side])throw Error('行動方或版本不符')
+   if(version!==t.actionSequence||(intent?.kind!=='RESIGN'&&player!==m[t.side]))throw Error('行動方或版本不符')
    return [await save(c,m,t,player,request,intent,now)]
   })
  }
