@@ -5,7 +5,8 @@ import {DatabaseSync} from 'node:sqlite'
 import {loadEnv} from 'vite'
 import {openRooms} from './rooms.mjs'
 import {attachArena} from './socket.mjs'
-import {recordsApi} from './player-records.mjs'
+import {privateRecords,recordsApi} from './player-records.mjs'
+import {recordsGateway} from './records-gateway.mjs'
 import * as rules from '../src/game/online/turn.ts'
 
 export function arenaPlugin(){
@@ -14,7 +15,16 @@ export function arenaPlugin(){
   if(!server.httpServer)return
   const root=resolve('.local-ai/pvp')
   mkdirSync(root,{recursive:true})
-  // A second scheduler must never serve unsynchronised sockets against the same file.
+  const authenticate=arenaAuthenticator(env)
+  let reader
+  const localRecords=recordsApi({authenticate,privateSource:(...args)=>{
+   reader??=new DatabaseSync(resolve(root,'matches.sqlite'),{readOnly:true})
+   return privateRecords(reader,...args)
+  }})
+  server.httpServer.once('close',()=>reader?.close())
+  const peakProxy=Object.keys(server.config.server.proxy??{}).some(route=>route.startsWith('^/pvp/records'))
+  server.middlewares.use(recordsGateway(localRecords,peakProxy))
+  // Reads do not require ownership of the singleton match scheduler.
   const owner=new DatabaseSync(resolve(root,'host.sqlite'))
   try{owner.exec('begin exclusive')}catch{
    owner.close()
@@ -22,9 +32,6 @@ export function arenaPlugin(){
    return
   }
   const rooms=openRooms(resolve(root,'matches.sqlite'),rules)
-  const authenticate=arenaAuthenticator(env)
-  if(!Object.keys(server.config.server.proxy??{}).some(route=>route.startsWith('^/pvp/records')))
-   server.middlewares.use(recordsApi({authenticate,privateSource:rooms.records}))
   const stop=attachArena(server.httpServer,rooms,authenticate)
   server.httpServer.once('close',()=>{stop();rooms.close();owner.close()})
  }
