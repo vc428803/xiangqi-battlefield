@@ -2,13 +2,10 @@ import {WebSocketServer,WebSocket} from 'ws'
 
 function intentFrom(raw){
  if(raw?.kind==='RESIGN'&&Object.keys(raw).length===1)return {kind:'RESIGN'}
- if(!raw||typeof raw.pieceId!=='string'||raw.pieceId.length>80||
-  !['MOVE','ATTACK','SKILL','FORMATION'].includes(raw.kind))throw Error('指令格式錯誤')
- if(Object.keys(raw).some(k=>!['pieceId','kind','targetId','to'].includes(k)))throw Error('不接受結算欄位')
- const {pieceId,kind,targetId,to}=raw
- if(targetId!==undefined&&typeof targetId!=='string')throw Error('無效目標')
- if(to!==undefined&&(!to||!Number.isInteger(to.column)||!Number.isInteger(to.row)))throw Error('無效座標')
- return {kind,pieceId,targetId,to:to&&{column:to.column,row:to.row}}
+ if(raw?.kind!=='MOVE'||typeof raw.pieceId!=='string'||raw.pieceId.length>80||
+  Object.keys(raw).some(k=>!['kind','pieceId','to'].includes(k))||
+  !Number.isInteger(raw.to?.column)||!Number.isInteger(raw.to?.row))throw Error('無效著法')
+ return {kind:'MOVE',pieceId:raw.pieceId,to:{column:raw.to.column,row:raw.to.row}}
 }
 export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthenticating=16,formal=false}={}){
  const wss=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:false})
@@ -19,12 +16,22 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
  function notify(changes){
   for(const change of changes)broadcast(change.code,ws=>send(ws,{type:'change',...change}))
  }
- let alarm
- function schedule(){
-  if(formal)return
+ let alarm,generation=0,stopped=false
+ async function schedule(){
+  if(formal||stopped)return
+  const revision=++generation
   clearTimeout(alarm)
-  const next=rooms.nextDeadline()
-  if(next!==null)alarm=setTimeout(()=>{notify(rooms.drain());schedule()},Math.max(0,next-Date.now()))
+  try{
+   const next=await rooms.nextDeadline()
+   if(stopped||revision!==generation||next===null)return
+   alarm=setTimeout(async()=>{
+    try{notify(await rooms.drain())}
+    catch{console.error('Private deadline transaction failed')}
+    finally{void schedule()}
+   },Math.max(0,next-Date.now()))
+  }catch{
+   if(!stopped&&revision===generation)alarm=setTimeout(()=>void schedule(),1000)
+  }
  }
  function presence(ws,event){broadcast(ws.room,other=>{if(other.player!==ws.player)send(other,{type:event,side:ws.side,code:ws.room})})}
  function leave(ws){
@@ -80,21 +87,22 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
      try{user=await authenticate(m.token)}finally{authenticating--}
      if(!user||user.expires<=Date.now()){ws.close(1008);return}
      if(ws.readyState!==WebSocket.OPEN)return
+     await rooms.rememberPlayer?.(user.id,user.name)
+     if(ws.readyState!==WebSocket.OPEN)return
      if((sessions.get(user.id)??0)>=4){ws.close(1013);return}
-     rooms.rememberPlayer?.(user.id,user.name)
      sessions.set(user.id,(sessions.get(user.id)??0)+1)
      ws.player=user.id;ws.validUntil=user.expires
      clearTimeout(expires);expires=setTimeout(()=>ws.close(4001),Math.min(user.expires-Date.now(),2147483647))
      if(formal&&!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(m.matchId))throw Error('無效戰局')
-     await sync(ws,formal?m.matchId:rooms.restore(ws.player),0);return
+     await sync(ws,formal?m.matchId:await rooms.restore(ws.player),0);return
     }
     if(Date.now()>=ws.validUntil){ws.close(4001);return}
     if(['create','join','quick'].includes(m.type)){
      if(formal)throw Error('請從山峰報名')
      if(m.type==='join'&&!/^[a-f0-9]{16}$/.test(m.code))throw Error('無效房號')
-     const code=rooms.lobby(ws.player,m.type,m.type==='join'?m.code:undefined)
+     const code=await rooms.lobby(ws.player,m.type,m.type==='join'?m.code:undefined)
      await sync(ws,code,0)
-     if(rooms.snapshot(ws.player,code).phase==='playing'){
+     if((await rooms.snapshot(ws.player,code)).phase==='playing'){
       broadcast(code,other=>{send(other,{type:'change',code,seq:0,events:['match.started','turn.started']});void sync(other,code,0).catch(()=>other.close(1011))})
      }
      schedule();return
@@ -114,7 +122,7 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
   })
  })
  schedule()
- let stopped=false,worker
+ let worker
  async function runWorker(){
   try{notify(await rooms.tick())}catch{console.error('Peak worker transaction failed')}
   if(!stopped)worker=setTimeout(()=>void runWorker(),1000)

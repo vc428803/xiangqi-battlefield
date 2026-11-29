@@ -14,7 +14,7 @@ export function recordsGateway(localRecords,peakProxy,request=fetch,clock=Date.n
  return async(req,res,next)=>{
   if(req.url?.split('?')[0]!=='/pvp/records')return next()
   const mode=new URL(req.url,'http://localhost').searchParams.get('mode')
-  if(peakProxy&&mode!=='private'){
+  if(peakProxy&&mode==='peak'){
    if(clock()>=checkedUntil)await (pending??=probe())
    if(supported)return next()
   }

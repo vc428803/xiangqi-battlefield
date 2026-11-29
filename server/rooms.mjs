@@ -1,6 +1,5 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes,randomInt} from 'node:crypto'
-import {privateRecords} from './player-records.mjs'
 
 export function openRooms(path,rules,clock=Date.now,observeTransaction){
  const db=new DatabaseSync(path)
@@ -17,8 +16,6 @@ export function openRooms(path,rules,clock=Date.now,observeTransaction){
  if(!db.prepare('pragma table_info(rooms)').all().some(column=>column.name==='started_at'))
   db.exec('alter table rooms add column started_at integer')
  db.exec('create table if not exists private_player_names(player text primary key,name text not null)')
- // All unversioned rows in this dedicated arena DB originated in the first alternating-turn release.
- db.exec("update rooms set state=json_set(state,'$.match.ruleset_version','online-turn-v1') where state is not null and json_type(state,'$.match.ruleset_version') is null")
  const stmt=new Map()
  let queryCount=0
  function sql(q){queryCount++;if(!stmt.has(q))stmt.set(q,db.prepare(q));return stmt.get(q)}
@@ -72,7 +69,7 @@ export function openRooms(path,rules,clock=Date.now,observeTransaction){
   return {code,seq,entry,events:[intent?'action.resolved':'turn.timeout',end?'match.finished':'turn.started']}
  }
  function expire(code,now){
-  const row=sql('select state from rooms where code=? and deadline<=?').get(code,now)
+  const row=sql("select state from rooms where code=? and deadline<=? and json_extract(state,'$.match.ruleset_version')='xiangqi-capture-v1'").get(code,now)
   if(!row)return []
   let state=JSON.parse(row.state)
   const changes=[]
@@ -101,8 +98,8 @@ export function openRooms(path,rules,clock=Date.now,observeTransaction){
  function rememberPlayer(id,name){
   if(name)sql('insert into private_player_names values(?,?) on conflict(player) do update set name=excluded.name where name<>excluded.name').run(id,name)
  }
- return {lobby,snapshot,act,history,rememberPlayer,records:privateRecords.bind(null,db),restore:id=>active(id)?.code??sql('select code from seats where player=? order by rowid desc limit 1').get(id)?.code,
-  nextDeadline:()=>sql('select min(deadline) as d from rooms where deadline is not null').get().d,
-  drain:()=>transaction(()=>sql('select code from rooms where deadline<=? order by deadline limit 64').all(clock()).flatMap(r=>expire(r.code,clock()))),
+ return {lobby,snapshot,act,history,rememberPlayer,restore:id=>active(id)?.code??sql('select code from seats where player=? order by rowid desc limit 1').get(id)?.code,
+  nextDeadline:()=>sql("select min(deadline) as d from rooms where deadline is not null and json_extract(state,'$.match.ruleset_version')='xiangqi-capture-v1'").get().d,
+  drain:()=>transaction(()=>sql("select code from rooms where deadline<=? and json_extract(state,'$.match.ruleset_version')='xiangqi-capture-v1' order by deadline limit 64").all(clock()).flatMap(r=>expire(r.code,clock()))),
   queryCount:()=>queryCount,close:()=>db.close()}
 }

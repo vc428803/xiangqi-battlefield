@@ -14,7 +14,7 @@ it('shares anonymous capability checks and recovers after a legacy host is upgra
  const local=vi.fn(),next=vi.fn()
  const request=vi.fn().mockResolvedValueOnce(new Response('<html/>')).mockResolvedValueOnce(Response.json({},{status:401}))
  const handle=recordsGateway(local,true,request,()=>now)
- const req={url:'/pvp/records?mode=all',headers:{authorization:'test-only'}}
+ const req={url:'/pvp/records?mode=peak',headers:{authorization:'test-only'}}
  await Promise.all([handle(req,{},next),handle(req,{},next)])
  expect(request).toHaveBeenCalledTimes(1)
  expect(request.mock.calls[0][1].headers).toBeUndefined()

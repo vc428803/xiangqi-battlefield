@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import pg from 'pg'
 import {rolldown} from 'rolldown'
 import {peakRooms} from '../../server/peak-rooms.mjs'
-import {peakRecords} from '../../server/player-records.mjs'
+import {postgresRecords} from '../../server/player-records.mjs'
 const db=new pg.Pool({host:'127.0.0.1',port:Number(process.argv[2]),user:'dao_test_admin',database:'postgres'})
 const bundle=await rolldown({input:new URL('../../src/game/online/turn.ts',import.meta.url).pathname.replace(/^\/(\w:)/,'$1'),platform:'node'})
 const {output}=await bundle.generate({format:'es'});await bundle.close()
@@ -82,12 +82,12 @@ try{
  assert.equal(result.finished,true);assert.equal(result.end_reason,state.match.result.criterion)
  assert.equal(result.winner,normal[state.match.result.winner.toLowerCase()]??null)
  for(const [player,match,outcome,reason] of [[m.red,m,'W','timeout'],[captureGame.black,captureGame,'L','general-captured'],[normal.red,normal,'D','repetition']]){
-  const rows=await peakRecords(db,player,rules.chessVersion,null,true)
+  const rows=(await postgresRecords(db,player,'peak',null)).page
   const row=rows.find(r=>r.key==='peak:'+match.id)
   assert.ok(row?.opponent&&row.mountain&&row.ended>=row.started)
   assert.equal(row.outcome,outcome);assert.equal(row.reason,reason)
   assert.ok(row.plies>0)
-  assert.ok(!(await peakRecords(db,player,rules.chessVersion,row,true)).some(r=>r.key===row.key))
+  assert.ok(!(await postgresRecords(db,player,'peak',row)).page.some(r=>r.key===row.key))
  }
  console.log('Simulated normal match: '+state.actionSequence+' legal actions, '+result.end_reason+', '+state.match.result.winner)
  console.log('Peak lifecycle passed: 100 registrations, 20 selected, 80 unsuccessful, 10 immutable slots, stable ticket, concurrent workers, restored board, duplicate action, first timeout and personal settlement.')

@@ -1,4 +1,5 @@
-// PostgreSQL owns both the permanent slot and its result. SQLite private rooms never enter this adapter.
+import {resolveAction} from './settlement.mjs'
+// Only peak admission and settlement can consume a mountain slot.
 export function peakRooms(db,rules){
  async function transaction(work){
   const client=await db.connect()
@@ -8,9 +9,8 @@ export function peakRooms(db,rules){
  function board(m){
   if(m.state)return m.state
   const start=m.started_at.getTime(),duration=m.turn_seconds*1000
-  if(m.ruleset_version==='online-turn-v1')return rules.startTurn(start,duration)
-  if(rules.isChessVersion(m.ruleset_version))return rules.startChess(start,duration,m.ruleset_version)
-  throw Error('Unknown peak ruleset')
+  if(m.ruleset_version!==rules.chessVersion||m.finished)return null
+  return rules.startChess(start,duration)
  }
  async function member(client,player,code,lock=false){
   const {rows}=await client.query('select * from dao_peak.matches where id=$1 and $2 in(red,black) and started_at is not null'+(lock?' for update':''),[code,player])
@@ -23,22 +23,19 @@ export function peakRooms(db,rules){
  }
  async function save(client,m,t,actor,request,intent,now){
   const before=actor===null?t.side:actor===m.red?'red':'black'
-  const next=rules.resolveTurn(t,before,intent,now,intent?undefined:1,m.turn_seconds*1000)
-  const end=rules.finished(next), result=next.match.result
-  const winningSide=next.timeoutLoser?(before==='red'?'black':'red'):result?.winner?.toLowerCase()
+  const {next,finished:end,winner:winningSide,reason,entry,events}=resolveAction(rules,t,before,intent,now,1,m.turn_seconds*1000)
   const winner=winningSide==='red'?m.red:winningSide==='black'?m.black:null
-  const reason=next.timeoutLoser?'timeout':result?.criterion??null
-  const entry={seq:next.actionSequence,side:before,kind:intent?.kind??'TIMEOUT',move:next.lastMove??null,result:next.match.resolutionResults?.[0]??null}
   await client.query('insert into dao_peak.actions values($1,$2,$3,$4,$5)',[m.id,entry.seq,actor,request,entry])
   await client.query('update dao_peak.matches set state=$2,deadline=$3,ended_at=$4,end_reason=$5 where id=$1',
    [m.id,next,end?null:new Date(next.turnDeadlineAt),end?new Date(now):null,reason])
   if(end)await client.query('select dao_peak.finish($1,$2)',[m.id,winner])
-  return {code:m.id,seq:entry.seq,events:[intent?'action.resolved':'turn.timeout',end?'match.finished':'turn.started']}
+  return {code:m.id,seq:entry.seq,events}
  }
  async function act(player,{code,intent,request,version}){
   return transaction(async c=>{
    const m=await member(c,player,code,true),t=board(m)
    if((await c.query('select 1 from dao_peak.actions where match_id=$1 and player=$2 and request=$3',[code,player,request])).rowCount)return []
+   if(m.ruleset_version!==rules.chessVersion)throw Error('歷史對局僅供查閱')
    if(m.finished)throw Error('對局已結束')
    const now=(await c.query('select clock_timestamp() as ts')).rows[0].ts.getTime()
    if(now>=t.turnDeadlineAt)return [await save(c,m,t,null,null,null,t.turnDeadlineAt)]
@@ -55,7 +52,7 @@ export function peakRooms(db,rules){
     if(p.valid)await c.query('select dao_peak.draw($1)',[p.id])
     else await c.query('update dao_peak.pools set drawn=true where id=$1',[p.id])
    }
-   const due=await c.query(`select * from dao_peak.matches where not finished and deadline<=clock_timestamp()
+   const due=await c.query(`select * from dao_peak.matches where not finished and ruleset_version='xiangqi-capture-v1' and deadline<=clock_timestamp()
     order by deadline limit 32 for update skip locked`)
    const changes=[]
    for(const m of due.rows){const t=board(m);changes.push(await save(c,m,t,null,null,null,t.turnDeadlineAt))}
