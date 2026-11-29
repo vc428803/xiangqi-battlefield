@@ -22,9 +22,8 @@ async function manifest(client){
  return tables
 }
 // Call only after connectPeakCluster authenticated and verified the actual loopback data directory.
-export async function backupPostgres(pool){
+export async function backupPostgres(pool,root=resolve('.local-ai/database-backups')){
  const client=await pool.connect()
- const root=resolve('.local-ai/database-backups')
  mkdirSync(root,{recursive:true})
  const dir=mkdtempSync(join(root,'postgres-')),file=join(dir,'game.dump')
  const restoreDb='dao_restore_'+randomBytes(8).toString('hex')
@@ -38,13 +37,17 @@ export async function backupPostgres(pool){
    system_identifier::text as "systemIdentifier",current_setting('server_version_num') as "serverVersion",
    transaction_timestamp() as "snapshotTime" from pg_control_system()`)
   const expected=await manifest(client)
-  await run('pg_dump',[...args,'-Fc','--snapshot='+snap,'-f',file,database],{windowsHide:true})
+  // The verified local pool may authenticate with a user-bound DPAPI credential.
+  // libpq tools need the same credential, scoped to their child process only.
+  const password=typeof pool.options.password==='function'?await pool.options.password():pool.options.password
+  const child={windowsHide:true,env:password?{...process.env,PGPASSWORD:password}:process.env}
+  await run('pg_dump',[...args,'-Fc','--snapshot='+snap,'-f',file,database],child)
   await client.query('commit')
   const dumpSha256=await fileSha256(file)
   await client.query('create database '+ident(restoreDb)+' template template0')
   // On failure retain the isolated restore and dump for diagnosis. Never target an existing database.
-  await run('pg_restore',[...args,'--exit-on-error','--single-transaction','-d',restoreDb,file],{windowsHide:true})
-  const restored=new pg.Client({host,port,user,database:restoreDb,ssl:false})
+  await run('pg_restore',[...args,'--exit-on-error','--single-transaction','-d',restoreDb,file],child)
+  const restored=new pg.Client({host,port,user,password,database:restoreDb,ssl:false})
   try{
    await restored.connect();await restored.query("set time zone 'UTC'")
    assert.deepEqual(await manifest(restored),expected)

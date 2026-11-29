@@ -32,7 +32,7 @@ export function arenaPlugin(){
     const {rows:[{owns}]}=await owner.query('select pg_try_advisory_lock(19794031,2) owns')
     if(!owns)throw Error('另一個服務正在主持私人戰局')
     server.middlewares.use(recordsApi({authenticate,read:postgresRecords.bind(null,pool)}))
-    const stop=attachArena(server.httpServer,postgresPrivate(pool,rules),authenticate)
+    const stop=attachArena(server.httpServer,postgresPrivate(pool,rules,Date.now,30_000),authenticate)
     const peakEnabled=server.config.define?.['import.meta.env.VITE_PEAK_REGISTRATION']==='"enabled"'
     let stopPeak
     if(peakEnabled){

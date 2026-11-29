@@ -40,6 +40,11 @@ try{
   assert.equal(JSON.parse(initial).session,sessions[0])
   assert.match(run(),/already selected/)
   assert.equal(readFileSync(marker,'utf8'),initial)
+  const selected=await connectPeakCluster(root,sessions[0])
+  try{
+   const {rows}=await selected.query("select column_default from information_schema.columns where table_schema='dao_peak' and table_name='matches' and column_name='turn_seconds'")
+   assert.equal(Number(rows[0].column_default),30)
+  }finally{await selected.end()}
   console.log('Verified the cutover command and restart-safe selection on isolated copies.')
  }
  assert.deepEqual(readdirSync(root),sessions)

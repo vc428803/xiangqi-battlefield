@@ -6,11 +6,12 @@ import {useArena} from './useArena'
 import './arena.css'
 import {ChessBoardPlay} from './ChessBoardPlay'
 import {chessVersion} from '../../game/online/xiangqi'
+import {remainingTurnSeconds} from './turnClock'
 
-function Clock({deadline,offset}:{deadline:number;offset:number}){
+function Clock({start,deadline,offset}:{start:number;deadline:number;offset:number}){
  const [now,setNow]=useState(Date.now)
  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),200);return ()=>clearInterval(t)},[])
- return <time>{Math.max(0,Math.ceil((deadline-now-offset)/1000))} 秒</time>
+ return <time>{remainingTurnSeconds(start,deadline,now+offset)} 秒</time>
 }
 function Table({id,matchId}:{id:string;matchId?:string}){
  const {room,status,message,offset,send,act}=useArena(id,matchId)
@@ -21,7 +22,7 @@ function Table({id,matchId}:{id:string;matchId?:string}){
  <button onClick={()=>send({type:'join',code})}>加入房間</button><button onClick={()=>send({type:'quick'})}>快速配對</button></div>
  if(chess&&room)return <section className="arena-live" aria-label={matchId?'山峰個人資源戰':'私人真人對戰'}>
  <ChessBoardPlay turn={chess} view={room.side} enabled={status==='已連線'&&room.phase==='playing'&&room.side===chess.side} act={act}
-  clock={room.phase==='playing'?<Clock deadline={chess.turnDeadlineAt} offset={offset}/>:null}
+  clock={room.phase==='playing'?<Clock start={chess.turnStartedAt} deadline={chess.turnDeadlineAt} offset={offset}/>:null}
   roomInfo={<details className="arena-info"><summary>對局資訊</summary><div>
    <strong>{matchId?'山峰個人資源戰':'私人真人對戰'}</strong><p>房號 <code>{room.code}</code></p><p>{status} · {message}</p>
    {chess.match.ruleset_version===chessVersion&&room.phase==='playing'&&<button disabled={status!=='已連線'} onClick={()=>{if(window.confirm('確定投降並結束本局？'))act({kind:'RESIGN'})}}>投降</button>}

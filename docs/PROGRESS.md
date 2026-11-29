@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-11-29 本機統一 PostgreSQL
+
+5173 已切換至同一本機 PostgreSQL，私人與山峰模式各新增兩場真實帳號對局。原有 5 場對局逐列核對通過，切換後共 9 場。七星山完成第一手超時與三手吃掌門兩種結算。Vitest 195 項、Meshy 離線 9 項、Lint、Build、本機 PostgreSQL 及 WebSocket 回歸通過。美術清單 122 個檔案雜湊相符。東京環境及靈石功能維持原狀。備份與回退程序見[資料庫交接](DATABASE_CUTOVER.md)，實機證據見[個人論道戰績](PLAYER_RECORDS.md)。
+
 ## Phase 10.1 玩家登入與後端基礎
 
 157 項 Vitest（原 150 項加 7 項帳號測試）及 9 項 Meshy 離線測試通過。獨立 PostgreSQL 18.1 實際執行兩份 migration，測試兩個模擬 Auth 身分的政策與約束。Chromium 驗證訪客搜尋、演練、未設定服務回呼、重新整理及離線建角。尚未連接 Hosted Supabase、完成 Google OAuth 或發布 Pages。[世界地圖](account/world.jpg) · [登入面板](account/login.jpg) · [建角測試畫面](account/profile-mock.jpg)

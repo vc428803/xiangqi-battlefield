@@ -22,8 +22,7 @@ function inspect(path){
  }finally{db.close()}
 }
 
-export async function backupPrivate(){
- const root=resolve('.local-ai/database-backups')
+export async function backupPrivate(root=resolve('.local-ai/database-backups')){
  mkdirSync(root,{recursive:true})
  const dest=mkdtempSync(join(root,'private-'))
  const file=join(dest,'matches.sqlite')
