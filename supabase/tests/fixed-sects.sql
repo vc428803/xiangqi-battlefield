@@ -24,6 +24,34 @@ do $$ declare i int; counts integer[]; begin
  raise exception 'unexpected profile'; exception when insufficient_privilege then null; end;
  if exists(select from public.profiles where id=auth.uid()) then raise exception 'partial profile'; end if;
 end $$;
+-- Inspect a representative populated database before discarding the fixtures.
+analyze public.sect_members;
+analyze public.profiles;
+explain (analyze, buffers) select * from public.sect_directory order by id;
+set local role authenticated;
+select set_config('request.jwt.claim.sub',fixture_player(1)::text,true);
+explain (analyze, buffers) select role from public.sect_members
+ where user_id=auth.uid() and membership_status='ACTIVE';
+explain (analyze, buffers) select display_name,avatar_url from public.profiles where id=auth.uid();
+do $$
+declare player int; affected int;
+begin
+ for player in 1..2 loop
+  perform set_config('request.jwt.claim.sub', public.fixture_player(player)::text, true);
+  if (select count(*) from public.profiles) <> 1
+   or (select count(*) from public.sect_members) <> 1
+   or not exists(select from public.profiles where id=auth.uid())
+   or not exists(select from public.sect_members where user_id=auth.uid() and role='MEMBER')
+  then raise exception 'Private player or membership visibility failed'; end if;
+  update public.profiles set avatar_url=null where id=public.fixture_player(3-player);
+  get diagnostics affected=row_count;
+  if affected<>0 then raise exception 'Peer profile writable'; end if;
+  begin
+   update public.sect_members set role='MEMBER' where user_id=public.fixture_player(3-player);
+   raise exception 'Peer membership writable';
+  exception when insufficient_privilege then null; end;
+ end loop;
+end $$;
 rollback;
 do $$ declare h record; begin
  if (select count(*) from public.territories where territory_type='RESOURCE_ZONE' and owner_sect_id is null)<>99 then raise exception 'resource count'; end if;
