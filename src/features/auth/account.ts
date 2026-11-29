@@ -14,7 +14,8 @@ type Phase='guest'|'loading'|'new'|'ready'|'error'
 interface State {phase:Phase;id:string|null;profile:Profile|null;membership:Membership|null;message:string;busy:boolean}
 const guest:State={phase:'guest',id:null,profile:null,membership:null,message:'',busy:false}
 export function accountStore(api:Gateway|null){
- const store=createStore<State>(()=>({...guest}))
+ const initial:State={...guest,phase:api?'loading':'guest'}
+ const store=createStore<State>(()=>({...initial}))
  let generation=0
  async function identify(id:string|null,force=false){
   const state=store.getState()
@@ -39,9 +40,9 @@ export function accountStore(api:Gateway|null){
    let active=true,events=0
    const unsub=api.subscribe(id=>{events++;if(active)void identify(id)})
    void api.restore().then(id=>{if(active&&!events)void identify(id)}).catch(()=>{
-    if(active)store.setState({message:'登入回傳或工作階段恢復失敗，請重新登入。'})
+    if(active&&!events)store.setState({...guest,message:'登入回傳或工作階段恢復失敗，請重新登入。'})
    })
-   return ()=>{active=false;generation++;unsub();store.setState({...guest})}
+   return ()=>{active=false;generation++;unsub();store.setState({...initial})}
   },
   retry:()=>identify(store.getState().id,true),
   async login(){

@@ -12,6 +12,23 @@ function fixture(){
 }
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0))
 describe('Dao player account',()=>{
+ it('shows loading until restoration and ignores late profile reads after switching players',async()=>{
+  const f=fixture()
+  let finishA=()=>{}
+  f.api.load.mockImplementation(id=>id==='player-a'
+   ?new Promise(resolve=>{finishA=()=>resolve({profile:{display_name:'測試甲',avatar_url:null},membership:null})})
+   :Promise.resolve({profile:{display_name:'測試乙',avatar_url:null},membership:null}))
+  f.model.start()
+  expect(f.state()).toMatchObject({phase:'loading',profile:null})
+  await tick()
+  f.event(null)
+  expect(f.state()).toMatchObject({phase:'guest',id:null,profile:null})
+  f.event('player-b')
+  await tick()
+  finishA();await tick()
+  expect(f.state()).toMatchObject({phase:'ready',id:'player-b',profile:{display_name:'測試乙'}})
+  expect(f.api.load.mock.calls).toEqual([['player-a'],['player-b']])
+ })
  it('permits offline guests and separates rehearsal from online territory authority',()=>{
   const m=accountStore(null);m.start();expect(m.connected).toBe(false);expect(m.store.getState().id).toBeNull()
   expect(territoryAccess(null,null)).toContain('訪客');expect(territoryAccess('player-a',null)).toContain('尚無宗門')
