@@ -8,7 +8,7 @@ interface Room {code:string;side:Faction;phase:'waiting'|'playing'|'finished';st
 interface Entry {seq:number;kind:string;side:Faction;result:Result|null}
 type Packet={type:'snapshot';room:Room|null;log?:Entry[]}|{type:'change';seq:number;code:string}|
  {type:'error';message:string}|{type:'player.disconnected'|'player.reconnected'}
-export function useArena(id:string|null){
+export function useArena(id:string|null,matchId?:string){
  const wire=useRef<WebSocket|null>(null)
  const last=useRef({code:'',seq:0})
  const [room,setRoom]=useState<Room|null>(null),[log,setLog]=useState<Entry[]>([])
@@ -22,10 +22,10 @@ export function useArena(id:string|null){
     const token=await arenaAccessToken()
     if(!active)return
     if(!token){setStatus('請先登入');return}
-    const url=new URL('/pvp/socket',location.href)
+    const url=new URL(matchId?'/peak/socket':'/pvp/socket',location.href)
     url.protocol=location.protocol==='https:'?'wss:':'ws:'
     const ws=new WebSocket(url);wire.current=ws
-    ws.onopen=()=>ws.send(JSON.stringify({type:'auth',token}))
+    ws.onopen=()=>ws.send(JSON.stringify({type:'auth',token,matchId}))
     ws.onmessage=e=>{
      if(!active)return
      const p=JSON.parse(String(e.data)) as Packet
@@ -47,7 +47,7 @@ export function useArena(id:string|null){
   }
   if(id)void connect()
   return ()=>{active=false;clearTimeout(timer);wire.current?.close();wire.current=null}
- },[id])
+ },[id,matchId])
  const send=useCallback((data:object)=>{
   if(wire.current?.readyState!==WebSocket.OPEN){setMessage('連線尚未就緒');return}
   setMessage('');wire.current.send(JSON.stringify(data))

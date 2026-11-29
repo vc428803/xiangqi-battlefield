@@ -31,7 +31,7 @@ function enqueue(m:Match,i:Intent){
   if(i.kind==='SKILL')return deploySkill(m,p.id,{skillId:skills[p.type].id,targetId:i.targetId},i.to)
   return m
 }
-export function advance(t:Turn,actor:Faction,intent:Intent|null,now:number):Turn {
+export function advance(t:Turn,actor:Faction,intent:Intent|null,now:number,timeoutLimit=3):Turn {
   if(t.match.ruleset_version!=='online-turn-v1')throw Error('Unsupported online ruleset')
   if(finished(t)||actor!==t.side)throw Error('目前無法行動')
   if((intent===null)!==(now>=t.turnDeadlineAt))throw Error('行動期限不符')
@@ -56,7 +56,7 @@ export function advance(t:Turn,actor:Faction,intent:Intent|null,now:number):Turn
   const {statistics}=recordRound(before,outcome.pieces,outcome.resolutionResults,strategy,outcome.nextAvailableRound)
   statistics.red.rounds=statistics.black.rounds=before.roundNumber-(endRound?0:1)
   const timeouts={...t.timeouts,[actor]:intent?0:t.timeouts[actor]+1}
-  const timeoutLoser=timeouts[actor]>=3?actor:null
+  const timeoutLoser=timeouts[actor]>=timeoutLimit?actor:null
   const adjudication=decideVictory(outcome.pieces,statistics,before.roundNumber)
   const result=!timeoutLoser&&(endRound||adjudication?.criterion==='general')?adjudication:null
   const side=actor==='red'?'black':'red'

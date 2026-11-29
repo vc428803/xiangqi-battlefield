@@ -13,10 +13,24 @@ function createBackend(){
  return createClient(host.origin,key,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}})
 }
 const db=createBackend()
-export async function enterPeak(mountainId:string){
- if(!db)throw Error('offline')
- const {data,error}=await db.rpc('dao_enter_peak',{mountain_id:mountainId}).returns<string>()
- if(error||typeof data!=='string')throw Error('Peak entry not confirmed')
+export interface PeakStatus {enabled:boolean;serverTime:string;nextDraw:string;used:number;personal:number;personalLimit:number;participants:number;matchId:string|null;status:'waiting'|'lost'|'selected'|'finished'|'idle'}
+async function peakRequest(op:'enter'|'status'|'cancel',mountain:string){
+ const token=await arenaAccessToken()
+ const response=await fetch('/peak-api/'+op+'/'+encodeURIComponent(mountain),{method:op==='status'?'GET':'POST',headers:token?{Authorization:'Bearer '+token}:{},cache:'no-store'})
+ if(!response.ok)throw Error('Peak request not confirmed')
+ return response.json() as Promise<unknown>
+}
+export async function enterPeak(mountainId:string){await peakRequest('enter',mountainId)}
+export async function cancelPeak(mountainId:string){await peakRequest('cancel',mountainId)}
+export async function readPeak(mountainId:string):Promise<PeakStatus>{
+ const value=await peakRequest('status',mountainId)
+ if(!value||typeof value!=='object')throw Error('Invalid peak response')
+ const row=value as Partial<PeakStatus>
+ if(typeof row.enabled!=='boolean'||typeof row.status!=='string'||!['idle','selected','waiting','finished','lost'].includes(row.status)||
+    ![row.used,row.personal,row.personalLimit,row.participants].every(Number.isSafeInteger)||
+    ![row.serverTime,row.nextDraw].every(v=>typeof v==='string'&&Number.isFinite(Date.parse(v)))||
+    !(row.matchId===null||typeof row.matchId==='string'))throw Error('Invalid peak response')
+ return row as PeakStatus
 }
 export async function arenaAccessToken(){
  const session=await db?.auth.getSession()

@@ -17,8 +17,10 @@ export function arenaAuthenticator(env,request=fetch){
   if(!auth.ok)return null
   const user=await auth.json()
   if(user.id!==claims.sub||!user.identities?.some(i=>i.provider==='google'))return null
-  const profile=await get('/rest/v1/profiles?select=id&id=eq.'+encodeURIComponent(user.id))
-  if(!profile.ok||(await profile.json())[0]?.id!==user.id)return null
-  return {id:user.id,expires:claims.exp*1000}
+  const profile=await get('/rest/v1/profiles?select=id,display_name&id=eq.'+encodeURIComponent(user.id))
+  if(!profile.ok)return null
+  const row=(await profile.json())[0]
+  if(row?.id!==user.id)return null
+  return {id:user.id,name:row.display_name,expires:claims.exp*1000}
  }
 }

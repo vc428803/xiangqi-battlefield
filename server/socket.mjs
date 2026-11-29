@@ -9,7 +9,7 @@ function intentFrom(raw){
  if(to!==undefined&&(!to||!Number.isInteger(to.column)||!Number.isInteger(to.row)))throw Error('無效座標')
  return {kind,pieceId,targetId,to:to&&{column:to.column,row:to.row}}
 }
-export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthenticating=16}={}){
+export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthenticating=16,formal=false}={}){
  const wss=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:false})
  let authenticating=0
  const channels=new Map(), sessions=new Map()
@@ -20,6 +20,7 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
  }
  let alarm
  function schedule(){
+  if(formal)return
   clearTimeout(alarm)
   const next=rooms.nextDeadline()
   if(next!==null)alarm=setTimeout(()=>{notify(rooms.drain());schedule()},Math.max(0,next-Date.now()))
@@ -32,9 +33,10 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
   if(![...peers].some(peer=>peer.player===ws.player))presence(ws,'player.disconnected')
   if(!peers.size)channels.delete(ws.room)
  }
- function sync(ws,code,after){
+ async function sync(ws,code,after){
   if(!code){send(ws,{type:'snapshot',room:null});return}
-  const room=rooms.snapshot(ws.player,code)
+  const room=await rooms.snapshot(ws.player,code)
+  if(ws.readyState!==WebSocket.OPEN)return
   if(ws.room!==code){
    leave(ws);ws.room=code;ws.side=room.side
    if(!channels.has(code))channels.set(code,new Set())
@@ -42,10 +44,10 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
    group.add(ws)
    if(first)presence(ws,'player.reconnected')
   }
-  send(ws,{type:'snapshot',room,log:rooms.history(ws.player,code,after)})
+  send(ws,{type:'snapshot',room,log:await rooms.history(ws.player,code,after)})
  }
  function upgrade(req,socket,head){
-  if(req.url!=='/pvp/socket')return
+  if(req.url!==(formal?'/peak/socket':'/pvp/socket'))return
   if(req.headers.origin && !['http://'+req.headers.host,'https://'+req.headers.host].includes(req.headers.origin)){socket.destroy();return}
   if(wss.clients.size>=maxClients){socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');return}
   wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws))
@@ -81,25 +83,27 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
      sessions.set(user.id,(sessions.get(user.id)??0)+1)
      ws.player=user.id;ws.validUntil=user.expires
      clearTimeout(expires);expires=setTimeout(()=>ws.close(4001),Math.min(user.expires-Date.now(),2147483647))
-     sync(ws,rooms.restore(ws.player),0);return
+     if(formal&&!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(m.matchId))throw Error('無效戰局')
+     await sync(ws,formal?m.matchId:rooms.restore(ws.player),0);return
     }
     if(Date.now()>=ws.validUntil){ws.close(4001);return}
     if(['create','join','quick'].includes(m.type)){
+     if(formal)throw Error('請從山峰報名')
      if(m.type==='join'&&!/^[a-f0-9]{16}$/.test(m.code))throw Error('無效房號')
      const code=rooms.lobby(ws.player,m.type,m.type==='join'?m.code:undefined)
-     sync(ws,code,0)
+     await sync(ws,code,0)
      if(rooms.snapshot(ws.player,code).phase==='playing'){
-      broadcast(code,other=>{send(other,{type:'change',code,seq:0,events:['match.started','turn.started']});sync(other,code,0)})
+      broadcast(code,other=>{send(other,{type:'change',code,seq:0,events:['match.started','turn.started']});void sync(other,code,0).catch(()=>other.close(1011))})
      }
      schedule();return
     }
     if(!ws.room)throw Error('尚未加入房間')
-    if(m.type==='sync'){sync(ws,ws.room,Number.isInteger(m.after)?m.after:0);return}
+    if(m.type==='sync'){await sync(ws,ws.room,Number.isInteger(m.after)?m.after:0);return}
     if(m.type!=='action'||m.code!==ws.room||!Number.isSafeInteger(m.version)||
      typeof m.request!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(m.request))throw Error('無效請求')
-    const changes=rooms.act(ws.player,{code:ws.room,request:m.request,version:m.version,intent:intentFrom(m.intent)})
+    const changes=await rooms.act(ws.player,{code:ws.room,request:m.request,version:m.version,intent:intentFrom(m.intent)})
     notify(changes)
-    if(!changes.length)sync(ws,ws.room,m.version)
+    if(!changes.length)await sync(ws,ws.room,m.version)
     schedule()
    }catch(e){
     if(!ws.player){ws.close(1008);return}
@@ -108,5 +112,11 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
   })
  })
  schedule()
- return ()=>{clearInterval(heartbeat);clearTimeout(alarm);http.off('upgrade',upgrade);for(const ws of wss.clients)ws.terminate();wss.close()}
+ let stopped=false,worker
+ async function runWorker(){
+  try{notify(await rooms.tick())}catch{console.error('Peak worker transaction failed')}
+  if(!stopped)worker=setTimeout(()=>void runWorker(),1000)
+ }
+ if(formal)void runWorker()
+ return ()=>{stopped=true;clearTimeout(worker);clearInterval(heartbeat);clearTimeout(alarm);http.off('upgrade',upgrade);for(const ws of wss.clients)ws.terminate();wss.close()}
 }

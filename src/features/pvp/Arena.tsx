@@ -16,8 +16,8 @@ function Clock({deadline,offset}:{deadline:number;offset:number}){
  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),200);return ()=>clearInterval(t)},[])
  return <time>{Math.max(0,Math.ceil((deadline-now-offset)/1000))} 秒</time>
 }
-function Table({id}:{id:string}){
- const {room,status,log,message,offset,send,act}=useArena(id)
+function Table({id,matchId}:{id:string;matchId?:string}){
+ const {room,status,log,message,offset,send,act}=useArena(id,matchId)
  const [code,setCode]=useState(''),[selected,select]=useState(''),[mode,setMode]=useState<Intent['kind']>('MOVE')
  const [tactical,setTactical]=useState(false)
  const [destination,setDestination]=useState<Position|null>(null)
@@ -39,12 +39,12 @@ function Table({id}:{id:string}){
   else if(target)act({kind:mode,pieceId:piece.id,targetId:target.id,to:mode==='SKILL'&&destination?destination:undefined})
  }
  return <><p role="status">{status} · {message}</p>
- {(!room||room.phase==='finished')&&<div className="arena-actions"><button onClick={()=>send({type:'create'})}>建立房間</button>
+ {!matchId&&(!room||room.phase==='finished')&&<div className="arena-actions"><button onClick={()=>send({type:'create'})}>建立房間</button>
  <label>房號 <input value={code} maxLength={16} onChange={e=>setCode(e.target.value.trim().toLowerCase())}/></label>
  <button onClick={()=>send({type:'join',code})}>加入房間</button><button onClick={()=>send({type:'quick'})}>快速配對</button></div>}
  {room&&<p>房號 <code>{room.code}</code> · 你是{factionNames[room.side]} · {room.phase==='waiting'?'等待另一位修士加入':''}</p>}
  {t&&m&&<><p>第 {m.roundNumber} 回合 · 第 {t.actionSequence} 手已結算 · {room?.phase==='finished'?
- (t.timeoutLoser?factionNames[t.timeoutLoser]+'連續超時三次，敗北':m.result?.winner==='DRAW'?'平局':m.result?.winner==='RED'?'紅方勝':'黑方勝'):
+ (t.timeoutLoser?factionNames[t.timeoutLoser]+(matchId?'超時，敗北':'連續超時三次，敗北'):m.result?.winner==='DRAW'?'平局':m.result?.winner==='RED'?'紅方勝':'黑方勝'):
  <>{factionNames[t.side]}行動 · <Clock deadline={t.turnDeadlineAt} offset={offset}/></>}</p>
  <button onClick={()=>setTactical(v=>!v)}>{tactical?'顯示仙域棋盤':'顯示座標棋盤'}</button>
  <div className="arena-layout">{!tactical?<Suspense fallback={<p>載入仙域棋盤…</p>}><ArenaBoard match={m} selected={selected} choose={choose} black={side==='black'}/></Suspense>:<div className="arena-board">{positions.map(pos=>{
@@ -63,8 +63,8 @@ function Table({id}:{id:string}){
  <details><summary>戰鬥紀錄（{log.length}）</summary>{log.map(e=><p key={e.seq}>{e.seq} · {factionNames[e.side]} · {e.result?.order.type==='SKILL'?e.result.order.skillId:e.kind} {e.result?.damage!==undefined?'傷害 '+e.result.damage:''}</p>)}</details>
  </aside></div></>}</>
 }
-export default function Arena(){
+export default function Arena({matchId}:{matchId?:string}){
  const {id,phase}=useStore(account.store)
- return <main className="arena"><header><h1>真人對戰</h1><a href="#world">返回世界地圖</a></header>
- {id&&phase==='ready'?<Table key={id} id={id}/>:<p>{phase==='loading'?'讀取修士身分中':'請先在世界地圖使用 Google 登入並完成建角。'}</p>}</main>
+ return <main className="arena"><header><h1>{matchId?'山峰個人資源戰':'真人對戰'}</h1><a href="#world">返回世界地圖</a></header>
+ {id&&phase==='ready'?<Table key={id+(matchId??'')} id={id} matchId={matchId}/>:<p>{phase==='loading'?'讀取修士身分中':'請先在世界地圖使用 Google 登入並完成建角。'}</p>}</main>
 }

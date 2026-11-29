@@ -20,7 +20,7 @@ export default function Entry(){
   useGameStore.getState().restart('CULTIVATION');select(p);location.hash=p?'battle/'+p.id:'battle'
  }
 
- return <Suspense fallback={<p>載入界域…</p>}>{hash==='#pvp'?<Arena/>:board?<Board worldLink={<>
+ return <Suspense fallback={<p>載入界域…</p>}>{hash.startsWith('#peak-battle/')?<Arena matchId={hash.slice(13)}/>:hash==='#pvp'?<Arena/>:board?<Board worldLink={<>
  {territory&&<span data-territory={territory.territoryId}>{territory.name} · {territory.elevationMeters} m · 單機演武</span>}
  <button onClick={()=>{if(territory)select(territory);location.hash='world'}}>返回世界地圖</button></>}/>:<World initial={selected} battle={enter}/>}</Suspense>
 }

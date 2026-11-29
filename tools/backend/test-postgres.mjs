@@ -15,7 +15,8 @@ const env={SystemRoot:process.env.SystemRoot,PATH:process.env.PATH,TEMP:dir,TMP:
 const run=(bin,args)=>execFileSync(bin,args,{env,cwd:dir,stdio:['ignore','inherit','inherit'],windowsHide:true})
 writeFileSync(pw,password,{mode:0o600})
 try{run('initdb',['-D',data,'-U','dao_test_admin','--pwfile='+pw,'--auth=scram-sha-256','--encoding=UTF8','--locale=C'])}finally{unlinkSync(pw)}
-run('pg_ctl',['-D',data,'-l',join(dir,'server.log'),'-o','-h 127.0.0.1 -c max_connections=130 -p '+port,'-w','start'])
+const load=process.argv.includes('--peak-load')
+run('pg_ctl',['-D',data,'-l',join(dir,'server.log'),'-o','-h 127.0.0.1 -c max_connections=130 '+(load?'-c shared_preload_libraries=pg_stat_statements ':'')+'-p '+port,'-w','start'])
 try{
  const files=['supabase/tests/local-auth-stub.sql','supabase/migrations/202611290001_identity.sql','supabase/migrations/202611290002_geography.sql','supabase/tests/policies.sql']
  files.push('supabase/dev/google-test-access.sql','supabase/tests/google-test-access.sql')
@@ -43,4 +44,10 @@ try{
  psql('-f',resolve('supabase/tests/peak-assert.sql'))
  run('pgbench',[...connection,'-n','-c','32','-j','8','-t','1','-f',resolve('supabase/tests/peak-race.sql'),'postgres'])
  psql('-f',resolve('supabase/tests/peak-race-result.sql'))
+ psql('-f',resolve('supabase/migrations/202611290005_peak_lifecycle.sql'))
+ run(process.execPath,[resolve('tools/backend/test-peak-lifecycle.mjs'),String(port)])
+ psql('-c','create database dao_peak_test template postgres')
+ const acceptance=['psql',[...connection,'-X','-w','-d','dao_peak_test','-v','ON_ERROR_STOP=1']]
+ for(const f of ['tools/backend/peak-acceptance.sql','supabase/tests/peak-mirror.sql'])run(acceptance[0],[...acceptance[1],'-f',resolve(f)])
+ if(load)run(process.execPath,[resolve('tools/backend/peak-load.mjs'),String(port)])
 }finally{run('pg_ctl',['-D',data,'-w','stop'])}

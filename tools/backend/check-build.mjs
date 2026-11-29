@@ -11,6 +11,7 @@ for(const p of files){
  if(bytes>25*1024**2||/(^|\/)(fixtures?|tools|supabase|\.env)(\/|$)/i.test(path)||(/\.html$/.test(path)&&path!=='index.html'))throw Error('Unexpected release file: '+path)
  if(!/\.(js|html|json|css|map)$/.test(path))continue
  const body=await readFile(p,'utf8')
+ if(/mirror_verified_player|DAO_PEAK_DATABASE_URL|dao_peak_local|dao_acceptance\./.test(body))throw Error('Acceptance backend in release: '+path)
  if(/sb_secret_[A-Za-z0-9_-]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|GOCSPX-[\w-]{12,}|postgres(?:ql)?:\/\/[^\s/]+:[^\s/@]+@/.test(body))throw Error('Credential pattern in '+path)
  for(const token of body.matchAll(/eyJ[\w-]+\.([\w-]+)\.[\w-]+/g)){
   if(Buffer.from(token[1],'base64url').toString().includes('service_role'))throw Error('Privileged JWT in '+path)
