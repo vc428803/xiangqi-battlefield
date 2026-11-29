@@ -55,12 +55,10 @@ try{
  const normal=games[1]
  let state=(await rooms.snapshot(normal.red,normal.id)).state
  while(!rules.finished(state)){
-  const side=state.side,alive=state.match.pieces.filter(p=>p.alive)
-  const intents=alive.filter(p=>p.faction===side).flatMap(p=>[
-   ...alive.filter(enemy=>enemy.faction!==side).map(enemy=>({kind:'ATTACK',pieceId:p.id,targetId:enemy.id})),
-   ...Array.from({length:90},(_,i)=>({kind:'MOVE',pieceId:p.id,to:{column:i%9,row:Math.floor(i/9)}}))])
-  const intent=intents.find(i=>{try{rules.advance(state,side,i,state.turnStartedAt);return true}catch{return false}})
-  assert.ok(intent);assert.ok(state.actionSequence<60)
+  assert.equal(state.match.ruleset_version,rules.chessVersion)
+  const side=state.side,home=side==='red'?9:0,back=state.actionSequence%4>=2
+  const intent={kind:'MOVE',pieceId:side+'-HORSE-1',to:{column:back?1:2,row:back?home:side==='red'?7:2}}
+  assert.ok(state.actionSequence<8)
   await rooms.act(normal[side],{code:normal.id,request:'normal-'+state.actionSequence,version:state.actionSequence,intent})
   state=(await rooms.snapshot(normal[side],normal.id)).state
  }

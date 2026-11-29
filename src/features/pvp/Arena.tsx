@@ -10,6 +10,7 @@ import {useArena} from './useArena'
 import './arena.css'
 import {classes} from '../../game/cultivation/classes'
 import {controlNames} from '../../game/terrain/objectives'
+import {ChessBoardPlay} from './ChessBoardPlay'
 const ArenaBoard=lazy(()=>import('./ArenaBoard'))
 
 function Clock({deadline,offset}:{deadline:number;offset:number}){
@@ -22,7 +23,8 @@ function Table({id,matchId}:{id:string;matchId?:string}){
  const [code,setCode]=useState(''),[selected,select]=useState(''),[mode,setMode]=useState<Intent['kind']>('MOVE')
  const [coordinates,setCoordinates]=useState(false)
  const [destination,setDestination]=useState<Position|null>(null)
- const t=room?.state,m=t?.match,side=room?.side
+ const chess=room?.state&&'history' in room.state?room.state:null
+ const t=room?.state&&'buffs' in room.state?room.state:null,m=t?.match,side=room?.side
  const mine=status==='已連線'&&room?.phase==='playing'&&side===t?.side
  const piece=m?.pieces.find(p=>p.id===selected&&p.alive&&p.faction===side)
  const skill=piece&&skills[piece.type]
@@ -38,12 +40,19 @@ function Table({id,matchId}:{id:string;matchId?:string}){
   }
   if(target&&target.faction===side){select(target.id);setDestination(null);setMode('MOVE');return}
  }
- return <><p role="status">{status} · {message}</p>
- {!matchId&&(!room||room.phase==='finished')&&<div className="arena-actions"><button onClick={()=>send({type:'create'})}>建立房間</button>
+ const lobby=!matchId&&(!room||room.phase==='finished')&&<div className="arena-actions"><button onClick={()=>send({type:'create'})}>建立房間</button>
  <label>房號 <input value={code} maxLength={16} onChange={e=>setCode(e.target.value.trim().toLowerCase())}/></label>
- <button onClick={()=>send({type:'join',code})}>加入房間</button><button onClick={()=>send({type:'quick'})}>快速配對</button></div>}
+ <button onClick={()=>send({type:'join',code})}>加入房間</button><button onClick={()=>send({type:'quick'})}>快速配對</button></div>
+ if(chess&&room)return <section className="arena-live" aria-label={matchId?'山峰個人資源戰':'私人真人對戰'}>
+ <ChessBoardPlay turn={chess} view={room.side} enabled={status==='已連線'&&room.phase==='playing'&&room.side===chess.side} act={act}
+  clock={room.phase==='playing'?<Clock deadline={chess.turnDeadlineAt} offset={offset}/>:null}
+  roomInfo={<details className="arena-info"><summary>對局資訊</summary><div>
+   <strong>{matchId?'山峰個人資源戰':'私人真人對戰'}</strong><p>房號 <code>{room.code}</code></p><p>{status} · {message}</p>
+   {lobby}<a href="#world">返回世界地圖</a></div></details>}/>
+ {status!=='已連線'||(message&&!message.startsWith('對手已連線'))?<p className="arena-notice" role="status">{status} {message}</p>:null}</section>
+ return <><p role="status">{status} · {message}</p>{lobby}
  {room&&<p>房號 <code>{room.code}</code> · 你是{factionNames[room.side]} · {room.phase==='waiting'?'等待另一位修士加入':''}</p>}
- {t&&m&&<><p>第 {m.roundNumber} 回合 · 第 {t.actionSequence} 手已結算 · {room?.phase==='finished'?
+ {t&&m&&room&&<><p>第 {m.roundNumber} 回合 · 第 {t.actionSequence} 手已結算 · {room?.phase==='finished'?
  (t.timeoutLoser?factionNames[t.timeoutLoser]+(matchId?'超時，敗北':'連續超時三次，敗北'):m.result?.winner==='DRAW'?'平局':m.result?.winner==='RED'?'紅方勝':'黑方勝'):
  <>{factionNames[t.side]}行動 · <Clock deadline={t.turnDeadlineAt} offset={offset}/></>}</p>
  <button aria-pressed={coordinates} onClick={()=>setCoordinates(v=>!v)}>棋位標籤</button>

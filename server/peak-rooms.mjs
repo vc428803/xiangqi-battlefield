@@ -5,7 +5,7 @@ export function peakRooms(db,rules){
   try{await client.query('begin');const result=await work(client);await client.query('commit');return result}
   catch(error){await client.query('rollback');throw error}finally{client.release()}
  }
- const board=m=>m.state??rules.startTurn(m.started_at.getTime(),m.turn_seconds*1000)
+ const board=m=>m.state??(m.ruleset_version==='online-turn-v1'?rules.startTurn:m.ruleset_version===rules.chessVersion?rules.startChess:()=>{throw Error('Unknown peak ruleset')})(m.started_at.getTime(),m.turn_seconds*1000)
  async function member(client,player,code,lock=false){
   const {rows}=await client.query('select * from dao_peak.matches where id=$1 and $2 in(red,black) and started_at is not null'+(lock?' for update':''),[code,player])
   if(!rows.length)throw Error('無此戰局權限')
@@ -17,12 +17,12 @@ export function peakRooms(db,rules){
  }
  async function save(client,m,t,actor,request,intent,now){
   const before=t.side
-  const next=rules.advance(t,before,intent,now,intent?undefined:1,m.turn_seconds*1000)
+  const next=rules.resolveTurn(t,before,intent,now,intent?undefined:1,m.turn_seconds*1000)
   const end=rules.finished(next), result=next.match.result
   const winningSide=next.timeoutLoser?(before==='red'?'black':'red'):result?.winner?.toLowerCase()
   const winner=winningSide==='red'?m.red:winningSide==='black'?m.black:null
   const reason=next.timeoutLoser?'timeout':result?.criterion??null
-  const entry={seq:next.actionSequence,side:before,kind:intent?.kind??'TIMEOUT',result:next.match.resolutionResults[0]??null}
+  const entry={seq:next.actionSequence,side:before,kind:intent?.kind??'TIMEOUT',move:next.lastMove??null,result:next.match.resolutionResults?.[0]??null}
   await client.query('insert into dao_peak.actions values($1,$2,$3,$4,$5)',[m.id,entry.seq,actor,request,entry])
   await client.query('update dao_peak.matches set state=$2,deadline=$3,ended_at=$4,end_reason=$5 where id=$1',
    [m.id,next,end?null:new Date(next.turnDeadlineAt),end?new Date(now):null,reason])

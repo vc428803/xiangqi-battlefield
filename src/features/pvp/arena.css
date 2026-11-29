@@ -14,3 +14,28 @@
 .arena .arena-marker.skill{background:#463568;border-color:#decaff}
 .arena .arena-marker.piece{opacity:0;pointer-events:none;background:#213537}
 .arena .show-squares .piece,.arena .arena-marker.piece:focus-visible{opacity:1;pointer-events:auto}
+
+.arena:has(.arena-live){height:100dvh;padding:0;overflow:hidden}
+.arena:has(.arena-live)>header{display:none}
+.arena-live{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);background:#13292b}
+.chess-toolbar,.arena-live aside{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem}
+.arena-live .chess-toolbar,.arena-live aside{padding:.2rem max(.75rem,env(safe-area-inset-right)) .2rem max(.75rem,env(safe-area-inset-left))}
+.arena-live .chess-toolbar{padding-top:max(.2rem,env(safe-area-inset-top));border-bottom:1px solid #786541}
+.chess-toolbar time{font-variant-numeric:tabular-nums;color:#f2d89d}
+.chess-toolbar button,.arena-info summary,.arena-info a{display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.arena-live .chess-toolbar button{margin-left:auto;background:transparent;border:0}
+.seat-tag{border-left:4px solid #9cc9d1;padding-left:.45rem}.seat-tag.red{border-color:#ec9379}
+.arena-live .arena-layout{display:grid;height:100%;grid-template-rows:minmax(0,1fr) auto;gap:0;align-items:stretch}
+.arena-live .arena-realm{width:100%;min-width:0;height:100%;min-height:0}
+.arena-realm canvas{touch-action:none}
+.arena-live aside{max-width:none;min-height:30px;padding-bottom:max(.2rem,env(safe-area-inset-bottom));font-size:.9rem}
+.arena-live aside p{margin:0}
+.arena-info{position:relative;z-index:3}
+.arena-info>div,.arena-notice{background:#172d30;color:#fff0cf;padding:.75rem;border:1px solid #99835c}
+.arena-info>div{position:absolute;right:0;top:100%;width:min(19rem,88vw);max-height:70dvh;overflow:auto}
+.arena-notice{position:absolute;top:3.2rem;left:.5rem;max-width:90%;pointer-events:none}
+@media(pointer:coarse){
+ .arena-markers .arena-marker{pointer-events:none}
+ .arena-markers.show-squares .arena-marker{pointer-events:none}
+ .arena .arena-marker{font-size:.72rem;padding:.12rem .2rem}
+}

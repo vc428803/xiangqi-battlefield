@@ -1,5 +1,9 @@
 # 戰場架構
 
+仙域象棋由 `src/game/online/xiangqi.ts` 提供純規則。單機演武在本機呼叫同一引擎。SQLite 私人房與 PostgreSQL 山峰戰在原交易中驗證玩家、期限、版本、著手及冪等鍵。資料列與畫面都依戰局版本選擇規則。Migration 007 為已抽選但尚未走第一手的舊山峰局保留舊版本，新列預設採象棋。部署須協調 worker 與 migration，避免舊 worker 處理已標記為象棋的新局。
+
+線上象棋使用全視窗對局版面，操作列與著手資訊位於 Canvas 外。初始取景依 Canvas 寬高比、視野與棋盤邊界決定；觸控旋轉或縮放時會抑制落子。前端送交棋子 ID 與目標座標，權威快照同時反映吃子及占位。
+
 Phase 10.1 將玩家 Auth、profile 與宗門關係接到世界地圖導覽；本機戰場與正式領地資料分離。PostgreSQL 以 RLS、欄位授權及唯一索引控制寫入。[後端架構](BACKEND_ARCHITECTURE.md) · [資料表](DATABASE_SCHEMA.md) · [安全模型](SECURITY_MODEL.md)
 
 世界地圖的島嶼底圖、區域分塊與山頂分塊使用同一經緯度投影。地形資產由離線工具裁切，領地對局只使用既有領地識別及戰鬥入口。[分塊與錨點架構](WORLD_MAP_ARCHITECTURE.md)

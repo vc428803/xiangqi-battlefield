@@ -24,7 +24,7 @@ rooms.lobby('second','join',code)
 const red=rooms.snapshot('first',code).side==='red'?'first':'second'
 const black=red==='first'?'second':'first'
 assert.throws(()=>rooms.snapshot('stranger',code))
-const first={code,version:0,request:'first-action',intent:{kind:'MOVE',pieceId:'red-SOLDIER-0',to:{column:0,row:5}}}
+const first={code,version:0,request:'first-action',intent:{kind:'MOVE',pieceId:'red-CANNON-1',to:{column:1,row:0}}}
 assert.throws(()=>rooms.act(black,first))
 assert.equal(rooms.act(red,first).length,1)
 assert.equal(rooms.act(red,first).length,0)
@@ -32,9 +32,13 @@ assert.throws(()=>rooms.act(black,{...first,request:'stale'}))
 rooms.close();rooms=openRooms(path,rules,()=>now)
 assert.equal(rooms.restore(black),code)
 assert.equal(rooms.snapshot(black,code).state.actionSequence,1)
-now+=30_000
+const restored=rooms.snapshot(black,code).state
+assert.equal(restored.match.pieces.length,31)
+assert.equal(restored.lastMove.capture,'black-HORSE-1')
+assert.deepEqual(restored.match.pieces.find(p=>p.id==='black-CANNON-1').position,{column:1,row:2})
+now+=180_000
 assert.equal(rooms.act(black,{...first,request:'late',version:1})[0].entry.kind,'TIMEOUT')
-now+=120_000
+now+=720_000
 rooms.drain()
 assert.equal(rooms.snapshot(red,code).state.timeoutLoser,'black')
 assert.equal(rooms.history(black,code,0).length,6)

@@ -28,7 +28,7 @@ run('pg_ctl',['-D',data,'-l',join(dir,'postgres.log'),'-o','-h 127.0.0.1 -p '+po
 let server,pool,stop
 try{
  run('createdb',[env.PGDATABASE])
- for(const f of ['supabase/tests/local-auth-stub.sql',...['001_identity','002_geography','003_fixed_sects','004_personal_peak_contests','005_peak_lifecycle','006_peak_validation_policy'].map(x=>'supabase/migrations/202611290'+x+'.sql'),'tools/backend/peak-acceptance.sql']){
+ for(const f of ['supabase/tests/local-auth-stub.sql',...['001_identity','002_geography','003_fixed_sects','004_personal_peak_contests','005_peak_lifecycle','006_peak_validation_policy','007_peak_ruleset'].map(x=>'supabase/migrations/202611290'+x+'.sql'),'tools/backend/peak-acceptance.sql']){
   run('psql',['-X','-w','-v','ON_ERROR_STOP=1','-f',resolve(f)])
  }
  pool=new pg.Pool({host:'127.0.0.1',port,user:env.PGUSER,password,database:env.PGDATABASE,max:8})

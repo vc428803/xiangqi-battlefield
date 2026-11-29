@@ -39,7 +39,7 @@ export function openRooms(path,rules,clock=Date.now,observeTransaction){
     if(!sql("select 1 from rooms where code=? and phase='waiting'").get(code))throw Error('房間無法加入')
     const host=sql('select side from seats where code=?').get(code)
     sql('insert into seats values(?,?,?,1)').run(id,code,host.side==='red'?'black':'red')
-    const state=rules.startTurn(clock())
+    const state=rules.startChess(clock())
     sql("update rooms set phase='playing',state=?,deadline=? where code=?").run(JSON.stringify(state),state.turnDeadlineAt,code)
    }else{
     // Leave storage available for existing games. Never evict player history on admission.
@@ -61,7 +61,7 @@ export function openRooms(path,rules,clock=Date.now,observeTransaction){
  function save(code,state,player,request,intent){
   const end=rules.finished(state)
   const seq=state.actionSequence
-  const entry={seq,side:state.side==='red'?'black':'red',kind:intent?.kind??'TIMEOUT',result:state.match.resolutionResults[0]??null}
+  const entry={seq,side:state.side==='red'?'black':'red',kind:intent?.kind??'TIMEOUT',move:state.lastMove??null,result:state.match.resolutionResults?.[0]??null}
   sql('insert into actions values(?,?,?,?,?)').run(code,seq,player,request,JSON.stringify(entry))
   sql('update rooms set state=?,phase=?,deadline=? where code=?').run(JSON.stringify(state),end?'finished':'playing',end?null:state.turnDeadlineAt,code)
   if(end)sql('update seats set active=0 where code=?').run(code)
@@ -73,7 +73,7 @@ export function openRooms(path,rules,clock=Date.now,observeTransaction){
   let state=JSON.parse(row.state)
   const changes=[]
   while(!rules.finished(state)&&state.turnDeadlineAt<=now){
-   state=rules.advance(state,state.side,null,state.turnDeadlineAt)
+   state=rules.resolveTurn(state,state.side,null,state.turnDeadlineAt)
    changes.push(save(code,state,null,null,null))
   }
   return changes
@@ -87,7 +87,7 @@ export function openRooms(path,rules,clock=Date.now,observeTransaction){
    if(!view.state||version!==view.state.actionSequence)throw Error('對局版本已更新')
    const now=clock()
    if(now>=view.state.turnDeadlineAt)return expire(code,now)
-   const next=rules.advance(view.state,view.side,intent,now)
+   const next=rules.resolveTurn(view.state,view.side,intent,now)
    return [save(code,next,id,request,intent)]
   })
  }
