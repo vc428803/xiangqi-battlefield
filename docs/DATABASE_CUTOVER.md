@@ -42,3 +42,13 @@
 獨立的 PostgreSQL 回歸叢集已將這份私人備份匯入兩次，原始房號、席位與勝負核對一致。隔離叢集的 21 張表通過實際還原比對；指定其他叢集識別、缺少來源紀錄、改動 dump 位元組三種檢查均如預期拒絕。山峰回歸涵蓋抽選、結算與跨日。這些測試使用本機隔離環境。正式切換後仍須另驗青嵐測試甲與韓立的兩種真人對局、戰績及重新登入。
 
 如原維護憑證已遺失，可另行核准一次 Windows VSS 儲存磁碟區快照。原叢集的 WAL 位於標準資料目錄，檢查時沒有外部 tablespace。快照會涵蓋該磁碟區；僅將本專案完整資料目錄及 WAL 從同一快照複製至專案的受限備份位置，在獨立工作副本驗證 PostgreSQL 復原，並保留未啟動的備份。磁碟快照可保全資料；後續 SQL 驗證仍需合法維護途徑。正式交接以前 5173 沿用原有資料來源；先前 SQLite 真人棋局僅是遷移輸入。[PostgreSQL 18 檔案系統備份](https://www.postgresql.org/docs/18/backup-file.html) · [Windows VSS](https://learn.microsoft.com/en-us/windows-server/storage/file-server/volume-shadow-copy-service)
+
+### 單次 VSS 救援預檢（2026-11-29）
+
+使用者已核准一次 C: 快照。已驗證目標為 PostgreSQL 18.1、PID 48372、監聽 `127.0.0.1:58209`，系統識別碼與上列原叢集相符。WAL 在 PGDATA 的 `pg_wal`，`pg_tblspc` 為空。預檢時 PGDATA 與上層目錄未發現檔案系統重新導向。Windows 程序的有效權杖未啟用 Administrators 或 Backup Operators 身分，因此停在建立快照之前。山峰真人對局筆數待 SQL 核對，5173 仍使用切換前的配置。
+
+專用工具 [rescue-peak-vss.ps1](../tools/backend/rescue-peak-vss.ps1) 預設只做來源與權限檢查。已在一般 Windows 權杖實測預檢，並用隔離檔案驗證複製、空檔案、空目錄及 SHA-256 比對。實際 VSS、WAL 重播及原山峰資料還原仍待執行。
+
+具備本次備份權限的 Windows PowerShell 5.1 程序可執行 `tools\backend\rescue-peak-vss.ps1 -Capture`。腳本只接受固定叢集，備份位置是 Git 忽略的 `.local-ai/database-backups/peak-vss-7713422376505984048/`。建立快照前先限制目的地 ACL 並寫入一次性標記。成功複製後，依凍結來源逐檔驗證並留下清單，只按這次傳回的快照 ID 清理。若複製或驗證中斷，須先核對同一 ID 與備份目錄再續救，切勿建立第二份快照。[Microsoft VSS 權限說明](https://learn.microsoft.com/en-us/windows/win32/vss/security-considerations-for-requesters)
+
+後續只能啟動獨立工作副本，啟動前需核驗資料與設定檔路徑、外部命令、複寫設定、loopback 連接埠及合法維護連線。核對 WAL 復原、資料列、最終寫入及回退點之後才切換。此次真人驗收要求每手 30 秒；目前程式的新對局預設為 180 秒，山峰歷史棋局依其已保存的 `turn_seconds` 執行。須在切換與真人驗收時單獨核對這項差異。
