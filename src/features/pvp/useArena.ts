@@ -1,11 +1,11 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {arenaAccessToken} from '../../lib/supabase/account'
 import type {Faction} from '../../game/pieces'
-import type {Intent,Turn} from '../../game/online/turn'
+import type {ArchivedTurn,Intent} from '../../game/online/turn'
 import type {Result} from '../../game/commands/round'
 
 import type {ChessTurn} from '../../game/online/xiangqi'
-interface Room {code:string;side:Faction;phase:'waiting'|'playing'|'finished';state:Turn|ChessTurn|null;serverTime:number}
+interface Room {code:string;side:Faction;phase:'waiting'|'playing'|'finished';state:ArchivedTurn|ChessTurn|null;serverTime:number}
 interface Entry {seq:number;kind:string;side:Faction;result:Result|null}
 type Packet={type:'snapshot';room:Room|null;log?:Entry[]}|{type:'change';seq:number;code:string}|
  {type:'error';message:string}|{type:'player.disconnected'|'player.reconnected'}
