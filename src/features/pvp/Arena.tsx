@@ -7,7 +7,7 @@ import './arena.css'
 import {ChessBoardPlay} from './ChessBoardPlay'
 import {chessVersion} from '../../game/online/xiangqi'
 import {remainingTurnSeconds} from './turnClock'
-import {VictoryStones} from '../profile/SpiritStones'
+import {VictorySummary} from '../profile/SpiritStones'
 
 function Clock({start,deadline,offset}:{start:number;deadline:number;offset:number}){
  const [now,setNow]=useState(Date.now)
@@ -18,7 +18,7 @@ function Table({id,matchId}:{id:string;matchId?:string}){
  const {room,status,message,offset,send,act}=useArena(id,matchId)
  const [code,setCode]=useState('')
  const chess=room?.state&&'history' in room.state&&room.state.match.ruleset_version===chessVersion?room.state:null
- const lobby=!matchId&&(!room||room.phase==='finished')&&<div className="arena-actions"><button onClick={()=>send({type:'create'})}>建立房間</button>
+ const lobby=!matchId&&(!room||room.phase==='finished')&&<div className="arena-actions"><span>私人好友對決僅計入戰績與勝率</span><button onClick={()=>send({type:'create'})}>建立房間</button>
  <label>房號 <input value={code} maxLength={16} onChange={e=>setCode(e.target.value.trim().toLowerCase())}/></label>
  <button onClick={()=>send({type:'join',code})}>加入房間</button><button onClick={()=>send({type:'quick'})}>快速配對</button></div>
  if(chess&&room)return <section className="arena-live" aria-label={matchId?'山峰個人資源戰':'私人真人對戰'}>
@@ -29,7 +29,7 @@ function Table({id,matchId}:{id:string;matchId?:string}){
    {chess.match.ruleset_version===chessVersion&&room.phase==='playing'&&<button disabled={status!=='已連線'} onClick={()=>{if(window.confirm('確定投降並結束本局？'))act({kind:'RESIGN'})}}>投降</button>}
    {lobby}<a href="#world">返回世界地圖</a></div></details>}/>
  {room.phase==='finished'&&(chess.timeoutLoser?chess.timeoutLoser!==room.side:chess.match.result?.winner.toLowerCase()===room.side)&&
-  <VictoryStones key={room.code} mode={matchId?'peak':'private'} match={room.code}/>}
+  <VictorySummary key={room.code} peakMatch={matchId}/>}
  {status!=='已連線'||(message&&!message.startsWith('對手已連線'))?<p className="arena-notice" role="status">{status} {message}</p>:null}</section>
  return <><p role="status">{status} · {message}</p>{lobby}
  {room&&<p>房號 <code>{room.code}</code> · 你是{factionNames[room.side]} · {room.phase==='waiting'?'等待另一位修士加入':''}</p>}

@@ -4,6 +4,7 @@ import {rolldown} from 'rolldown'
 import {peakRooms} from '../../server/peak-rooms.mjs'
 import {postgresRecords} from '../../server/player-records.mjs'
 import {readStones} from '../../server/spirit-stones.mjs'
+import {verifyStoneUpgrade} from './test-spirit-stones.mjs'
 const db=new pg.Pool({host:'127.0.0.1',port:Number(process.argv[2]),user:'dao_test_admin',database:'postgres'})
 const bundle=await rolldown({input:new URL('../../src/game/online/turn.ts',import.meta.url).pathname.replace(/^\/(\w:)/,'$1'),platform:'node'})
 const {output}=await bundle.generate({format:'es'});await bundle.close()
@@ -20,6 +21,7 @@ async function as(n,q,args=[]){
  }catch(e){await c.query('rollback');throw e}finally{c.release()}
 }
 try{
+ await verifyStoneUpgrade(db,rules)
  const area=await field('select test_peak(17) v'),other=await field('select test_peak(18) v')
  const enter=n=>as(n,'select dao_enter_peak($1) v',[area])
  await assert.rejects(enter(901))
@@ -59,7 +61,17 @@ try{
  for(const [version,[pieceId,column,row]] of captureMoves.entries()){
   const player=version%2?captureGame.black:captureGame.red
   const action={code:captureGame.id,request:'capture-'+version,version,intent:{kind:'MOVE',pieceId,to:{column,row}}}
-  await rooms.act(player,action)
+  if(version===2){
+   await db.query("alter table dao_game.stone_rewards add constraint fixture_failure check (false) not valid")
+   try{
+    await assert.rejects(rooms.act(player,action),{code:'23514'})
+    assert.equal((await rooms.snapshot(player,action.code)).phase,'playing')
+    assert.equal((await rooms.history(player,action.code,0)).length,2)
+    assert.equal((await readStones(db,player,new URLSearchParams())).balance,'0')
+   }finally{await db.query('alter table dao_game.stone_rewards drop constraint fixture_failure')}
+  }
+  const responses=await Promise.all([rooms.act(player,action),rooms.act(player,action)])
+  assert.equal(responses.flat().length,1)
   assert.deepEqual(await rooms.act(player,action),[])
  }
  const captured=(await db.query('select * from dao_peak.matches where id=$1',[captureGame.id])).rows[0]

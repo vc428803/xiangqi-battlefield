@@ -50,7 +50,14 @@ try{
  psql('-f',resolve('supabase/migrations/202611290008_capture_ruleset.sql'))
  psql('-f',resolve('supabase/migrations/202611290009_unified_game.sql'))
  psql('-f',resolve('supabase/migrations/202611290010_spirit_stones.sql'))
+ // The lifecycle suite applies 011 with existing private reward history and an open game.
  run(process.execPath,[resolve('tools/backend/test-peak-lifecycle.mjs'),String(port)])
+ const ledgerDump=join(dir,'stones.dump')
+ run('pg_dump',[...connection,'-Fc','-f',ledgerDump,'postgres'])
+ psql('-c','create database dao_stone_restore template template0')
+ run('pg_restore',[...connection,'--exit-on-error','--single-transaction','-d','dao_stone_restore',ledgerDump])
+ run('psql',[...connection,'-X','-w','-d','dao_stone_restore','-v','ON_ERROR_STOP=1','-c',
+  "do $$ begin if (select count(*) from dao_game.stone_rewards where mode='private')<>22 then raise exception 'Legacy stone history missing after restore'; end if; end $$"])
  psql('-c','create database dao_peak_test template postgres')
  const acceptance=['psql',[...connection,'-X','-w','-d','dao_peak_test','-v','ON_ERROR_STOP=1']]
  for(const f of ['tools/backend/peak-acceptance.sql','supabase/tests/peak-mirror.sql'])run(acceptance[0],[...acceptance[1],'-f',resolve(f)])

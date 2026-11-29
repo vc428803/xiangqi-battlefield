@@ -62,13 +62,19 @@ export function StoneHistory(){
  </section>
 }
 
-export function VictoryStones({mode,match}:{mode:'private'|'peak';match:string}){
- const {value,error,disabled,retry}=useStones<Receipt>('?'+new URLSearchParams({mode,match}).toString())
- return <section className="victory-stones" aria-label="勝利結算">
-  <strong>論道勝利</strong>
+function PeakVictoryReceipt({match}:{match:string}){
+ const {value,error,disabled,retry}=useStones<Receipt>('?'+new URLSearchParams({mode:'peak',match}).toString())
+ return <>
   <span role="status">{disabled?'此環境尚未啟用靈石':error?'靈石結算尚未確認':!value?'正在確認本場靈石…':value.amount===null?'此局無靈石獎勵':
    `本場獲得 ${value.amount} 顆靈石 · 持有 ${value.balance} 顆`}</span>
   {error&&<button onClick={retry}>重新查詢</button>}
+ </>
+}
+
+export function VictorySummary({peakMatch}:{peakMatch?:string}){
+ return <section className="victory-stones" aria-label="勝利結算">
+  <strong>論道勝利</strong>
+  {peakMatch?<PeakVictoryReceipt match={peakMatch}/>:<span>已計入私人好友對決戰績</span>}
   <a href="#world">返回地圖</a>
  </section>
 }

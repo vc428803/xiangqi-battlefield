@@ -65,6 +65,7 @@ export async function checkGameSocket(pool,rules){
   }
   assert.equal((await postgresRecords(pool,sides[0].id,'private',null)).page[0].reason,'general-captured')
   assert.equal((await postgresRecords(pool,sides[1].id,'private',null)).summary.losses,1)
+  assert.equal((await pool.query("select count(*)::int n from dao_game.stone_rewards where mode='private' and match_id=$1",[code])).rows[0].n,0)
   console.log('Two isolated WebSocket clients matched snapshots, restored a seat, captured the general and read opposite results.')
  }finally{for(const ws of peers)ws.terminate();stop();await new Promise(r=>server.close(r))}
 }

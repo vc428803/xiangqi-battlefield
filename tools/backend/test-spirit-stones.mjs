@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
+import {readFileSync} from 'node:fs'
 import {postgresPrivate} from '../../server/postgres-private.mjs'
+import {postgresRecords} from '../../server/player-records.mjs'
 import {readStones} from '../../server/spirit-stones.mjs'
 
 export async function checkSpiritStones(db,rules){
@@ -16,35 +18,43 @@ export async function checkSpiritStones(db,rules){
   or has_function_privilege(role,'dao_game.credit_match_victory()','EXECUTE')`)
  assert.equal(rights.rowCount,0)
 
- let sum=0
- for(let i=0;i<22;i++){
+ for(let i=0;i<2;i++){
   const code=await rooms.lobby(host,'create')
   await rooms.lobby(friend,'join',code)
   const intent={code,version:0,request:randomUUID(),intent:{kind:'RESIGN'}}
-  if(i===0){
-   // Fail at the ledger write on an isolated database to verify the whole action rolls back.
-   await db.query("alter table dao_game.stone_rewards add constraint fixture_failure check (false) not valid")
-   try{
-    await assert.rejects(rooms.act(friend,intent),{code:'23514'})
-    assert.equal((await rooms.snapshot(host,code)).phase,'playing')
-    assert.equal((await rooms.history(host,code,0)).length,0)
-    assert.equal(await amount(host),0)
-   }finally{await db.query('alter table dao_game.stone_rewards drop constraint fixture_failure')}
-  }
   const settlements=await Promise.all([rooms.act(friend,intent),rooms.act(friend,intent)])
   assert.equal(settlements.flat().length,1)
-  const receipt={mode:'private',match:code}
-  const won=await wallet(host,receipt)
-  assert.ok(won.amount>=1&&won.amount<=5)
-  sum+=won.amount
-  assert.equal(won.balance,String(sum))
-  assert.equal((await wallet(friend,receipt)).amount,null)
-  assert.deepEqual(await wallet(host,receipt),won)
+  assert.deepEqual(await wallet(host,{mode:'private',match:code}),{balance:'0',amount:null})
  }
- const first=await wallet(host,{history:'1'})
- const next=await wallet(host,{history:'1',before:first.next})
- assert.equal(first.entries.length,20);assert.equal(next.entries.length,2)
- assert.equal(new Set([...first.entries,...next.entries].map(e=>e.id)).size,22)
+ assert.deepEqual((await postgresRecords(db,host,'private',null)).summary,{count:2,wins:2,losses:0,draws:0,rate:1})
+ assert.deepEqual((await postgresRecords(db,friend,'private',null)).summary,{count:2,wins:0,losses:2,draws:0,rate:0})
+ assert.deepEqual((await wallet(host,{history:'1'})).entries,[])
  assert.equal(await amount(friend),0)
- console.log('Private rewards: zero initial balance, all five amounts, atomic rollback, concurrent duplicate, private receipts and 20+2 pagination passed.')
+ console.log('Private rematches: two recorded wins/losses, duplicate settlements ignored, zero spirit stones.')
+}
+
+// The upgrade suite starts with migration 010 in a fresh isolated PostgreSQL database.
+export async function verifyStoneUpgrade(db,rules){
+ const host=randomUUID(),friend=randomUUID(),rooms=postgresPrivate(db,rules)
+ async function open(){
+  const code=await rooms.lobby(host,'create')
+  await rooms.lobby(friend,'join',code)
+  return code
+ }
+ const resign=code=>rooms.act(friend,{code,version:0,request:randomUUID(),intent:{kind:'RESIGN'}})
+ const wallet=params=>readStones(db,host,new URLSearchParams(params))
+ for(let i=0;i<22;i++)await resign(await open())
+ const active=await open()
+ const first=await wallet({history:'1'}),second=await wallet({history:'1',before:first.next})
+ const entries=[...first.entries,...second.entries]
+ assert.equal(first.entries.length,20);assert.equal(second.entries.length,2)
+ assert.equal(new Set(entries.map(e=>e.id)).size,22)
+ assert.equal(Number(first.balance),entries.reduce((sum,e)=>sum+e.amount,0))
+ await db.query(readFileSync(new URL('../../supabase/migrations/202611290011_peak_only_stones.sql',import.meta.url),'utf8'))
+ await resign(active)
+ assert.deepEqual(await wallet({history:'1'}),first)
+ assert.deepEqual(await wallet({history:'1',before:first.next}),second)
+ assert.equal((await wallet({mode:'private',match:active})).amount,null)
+ assert.equal((await postgresRecords(db,host,'private',null)).summary.wins,23)
+ console.log('Upgrade: all 22 old private receipts and balance preserved; in-progress private match added only a win.')
 }
