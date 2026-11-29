@@ -45,6 +45,7 @@ try{
  run('pgbench',[...connection,'-n','-c','32','-j','8','-t','1','-f',resolve('supabase/tests/peak-race.sql'),'postgres'])
  psql('-f',resolve('supabase/tests/peak-race-result.sql'))
  psql('-f',resolve('supabase/migrations/202611290005_peak_lifecycle.sql'))
+ psql('-f',resolve('supabase/migrations/202611290006_peak_validation_policy.sql'))
  run(process.execPath,[resolve('tools/backend/test-peak-lifecycle.mjs'),String(port)])
  psql('-c','create database dao_peak_test template postgres')
  const acceptance=['psql',[...connection,'-X','-w','-d','dao_peak_test','-v','ON_ERROR_STOP=1']]

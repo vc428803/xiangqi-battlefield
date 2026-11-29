@@ -5,6 +5,13 @@ import {enterPeak,readPeak} from '../../lib/supabase/account'
 
 vi.mock('../../lib/supabase/account',()=>({enterPeak:vi.fn(),readPeak:vi.fn(),cancelPeak:vi.fn()}))
 afterEach(()=>{cleanup();vi.unstubAllEnvs();vi.resetAllMocks()})
+it('keeps entry available after three appearances when the personal cap is disabled',async()=>{
+ vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
+ vi.mocked(readPeak).mockResolvedValue({enabled:true,serverTime:new Date().toISOString(),nextDraw:new Date(Date.now()+300000).toISOString(),used:6,participants:0,personal:4,personalLimit:0,matchId:null,status:'idle'})
+ render(<PeakRegistration mountainId="second" ready/>)
+ expect(await screen.findByRole('button',{name:'報名此山個人資源戰'})).toBeEnabled()
+ expect(screen.getByText(/不限場次/)).toBeInTheDocument()
+})
 it('keeps unapproved registration closed even for an established player',()=>{
  vi.stubEnv('VITE_PEAK_REGISTRATION','')
  render(<PeakRegistration mountainId="first" ready/>)

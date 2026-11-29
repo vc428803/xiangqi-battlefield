@@ -36,9 +36,9 @@ export function PeakPool({mountainId,ready}:{mountainId:string;ready:boolean}){
  const waiting=data?.status==='waiting',selected=data?.status==='selected'
  return <section aria-label="個人資源戰">{data&&<>
  <p>今日已成立 {data.used}/10 場 · 剩餘 {10-data.used} 場 · 目前報名 {data.participants} 人</p>
- <p>下次抽選 {Math.max(0,Math.ceil((Date.parse(data.nextDraw)-now-offset)/1000))} 秒 · 個人今日 {data.personal}/{data.personalLimit} 場</p>
+ <p>下次抽選 {Math.max(0,Math.ceil((Date.parse(data.nextDraw)-now-offset)/1000))} 秒 · 個人今日 {data.personal}{data.personalLimit>0?'/'+data.personalLimit:'（不限場次）'} 場</p>
  <p role="status">{{waiting:'已報名，等待抽選',selected:'已入選',lost:'本輪未入選',finished:'上一場已結算',idle:''}[data.status]} {data.used>=10?'今日額滿':''}</p>
  {data.matchId&&(selected||data.status==='finished')&&<a href={'#peak-battle/'+data.matchId}>{selected?'前往戰場':'查看戰果'}</a>}
- <button disabled={!ready||!data.enabled||busy||selected||(!waiting&&(data.used>=10||data.personal>=data.personalLimit))} onClick={()=>void apply(waiting)}>{waiting?'取消報名':'報名此山個人資源戰'}</button>
+ <button disabled={!ready||!data.enabled||busy||selected||(!waiting&&(data.used>=10||(data.personalLimit>0&&data.personal>=data.personalLimit)))} onClick={()=>void apply(waiting)}>{waiting?'取消報名':'報名此山個人資源戰'}</button>
  </>}{!data&&!error&&<p>讀取山峰名額中…</p>}{error&&<p role="alert">報名或狀態未確認。<button onClick={()=>void refresh()}>重新讀取</button></p>}{!ready&&<small>請先登入並完成建角</small>}</section>
 }

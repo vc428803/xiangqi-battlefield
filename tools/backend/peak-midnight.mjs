@@ -42,19 +42,20 @@ try{
  await roomService().act(match.red,{code:match.id,version:0,request:'before-midnight',intent:{kind:'MOVE',pieceId:'red-SOLDIER-0',to:{column:0,row:5}}})
  await time('2026-11-30 00:00:03')
  const restored=await roomService().snapshot(match.black,match.id)
- assert.equal(restored.state.actionSequence,1);assert.equal(restored.state.turnDeadlineAt,Date.parse('2026-11-30T00:00:28+08:00'))
+ assert.equal(restored.state.actionSequence,1);assert.equal(restored.state.turnDeadlineAt,Date.parse('2026-11-30T00:02:58+08:00'))
  await roomService().act(match.black,{code:match.id,version:1,request:'after-midnight',intent:{kind:'MOVE',pieceId:'black-SOLDIER-0',to:{column:0,row:4}}})
- await time('2026-11-30 00:00:34');await roomService().tick();await roomService().tick()
+ await time('2026-11-30 00:03:03');await roomService().tick();await roomService().tick()
  const done=(await db.query("select day::text,started_at,ended_at,winner from dao_peak.matches where id=$1",[match.id])).rows[0]
  assert.equal(done.day,'2026-11-29');assert.equal(done.winner,match.black)
- assert.equal(done.ended_at.toISOString(),new Date('2026-11-30T00:00:33+08:00').toISOString())
- for(const [start,draw,end] of [['00:01','00:05','00:06'],['00:07','00:10','00:11'],['00:12','00:15','00:16']]){
+ assert.equal(done.ended_at.toISOString(),new Date('2026-11-30T00:03:03+08:00').toISOString())
+ for(const [start,draw,end] of [['00:04','00:05','00:08'],['00:09','00:10','00:13'],['00:14','00:15','00:18'],['00:19','00:20','00:23']]){
   await open('2026-11-30 '+start+':00','2026-11-30 '+draw+':00')
   await time('2026-11-30 '+end+':00');await roomService().tick()
  }
+ await db.query("update dao_peak.policy set personal_daily_limit=3")
  await assert.rejects(enter(1001),/Personal quota exhausted/)
  const counts=(await db.query('select day::text,count(*)::int n from dao_peak.matches group by day order by day')).rows
- assert.deepEqual(counts,[{day:'2026-11-29',n:1},{day:'2026-11-30',n:3}])
+ assert.deepEqual(counts,[{day:'2026-11-29',n:1},{day:'2026-11-30',n:4}])
  assert.equal((await db.query('select count(*)::int n from dao_peak.actions where match_id=$1',[match.id])).rows[0].n,3)
- console.log('MIDNIGHT PASS: started 23:59:48, red at 23:59:58, restored and black at 00:00:03, timeout 00:00:33. Original day 1 slot; next day 3, fourth rejected.')
+ console.log('MIDNIGHT PASS: started 23:59:48, red at 23:59:58, restored and black at 00:00:03, timeout 00:03:03. Original day 1 slot; next day 4 completed with no personal cap; restored cap rejects next entry.')
 }finally{await db.end()}

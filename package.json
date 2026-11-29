@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:acceptance": "vite --mode peak-acceptance",
+    "peak:backend": "node tools/backend/peak-local.mjs",
     "build": "tsc -b && vite build && node tools/backend/check-build.mjs",
     "test:db": "node tools/backend/test-postgres.mjs",
     "test:pvp": "node tools/backend/test-pvp.mjs",

@@ -5,7 +5,7 @@ export function peakRooms(db,rules){
   try{await client.query('begin');const result=await work(client);await client.query('commit');return result}
   catch(error){await client.query('rollback');throw error}finally{client.release()}
  }
- const board=m=>m.state??rules.startTurn(m.started_at.getTime())
+ const board=m=>m.state??rules.startTurn(m.started_at.getTime(),m.turn_seconds*1000)
  async function member(client,player,code,lock=false){
   const {rows}=await client.query('select * from dao_peak.matches where id=$1 and $2 in(red,black) and started_at is not null'+(lock?' for update':''),[code,player])
   if(!rows.length)throw Error('無此戰局權限')
@@ -17,7 +17,7 @@ export function peakRooms(db,rules){
  }
  async function save(client,m,t,actor,request,intent,now){
   const before=t.side
-  const next=rules.advance(t,before,intent,now,intent?undefined:1)
+  const next=rules.advance(t,before,intent,now,intent?undefined:1,m.turn_seconds*1000)
   const end=rules.finished(next), result=next.match.result
   const winningSide=next.timeoutLoser?(before==='red'?'black':'red'):result?.winner?.toLowerCase()
   const winner=winningSide==='red'?m.red:winningSide==='black'?m.black:null

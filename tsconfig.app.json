@@ -22,6 +22,6 @@
     "noUncheckedIndexedAccess": true,
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", "fixtures/*.ts", "fixtures/*.tsx", "fixtures/art032", "fixtures/art033", "fixtures/ink", "fixtures/sects"]
+  "include": ["src", "fixtures/*.ts", "fixtures/*.tsx", "fixtures/art032", "fixtures/art033", "fixtures/ink", "fixtures/sects", "tools/backend/arena-benchmark.tsx"]
 }
 

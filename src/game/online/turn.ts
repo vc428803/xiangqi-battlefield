@@ -15,9 +15,9 @@ export interface Turn {
   match:Match; side:Faction; actionSequence:number; turnStartedAt:number; turnDeadlineAt:number
   buffs:Buff[]; timeouts:Record<Faction,number>; timeoutLoser:Faction|null
 }
-export function startTurn(now:number):Turn {
+export function startTurn(now:number,duration=turnDuration):Turn {
   return {match:{...freshMatch('CULTIVATION'),ruleset_version:'online-turn-v1'},side:'red',actionSequence:0,turnStartedAt:now,
-    turnDeadlineAt:now+turnDuration,buffs:[],timeouts:{red:0,black:0},timeoutLoser:null}
+    turnDeadlineAt:now+duration,buffs:[],timeouts:{red:0,black:0},timeoutLoser:null}
 }
 export function finished(t:Turn){return Boolean(t.match.result||t.timeoutLoser)}
 function enqueue(m:Match,i:Intent){
@@ -31,7 +31,7 @@ function enqueue(m:Match,i:Intent){
   if(i.kind==='SKILL')return deploySkill(m,p.id,{skillId:skills[p.type].id,targetId:i.targetId},i.to)
   return m
 }
-export function advance(t:Turn,actor:Faction,intent:Intent|null,now:number,timeoutLimit=3):Turn {
+export function advance(t:Turn,actor:Faction,intent:Intent|null,now:number,timeoutLimit=3,duration=turnDuration):Turn {
   if(t.match.ruleset_version!=='online-turn-v1')throw Error('Unsupported online ruleset')
   if(finished(t)||actor!==t.side)throw Error('目前無法行動')
   if((intent===null)!==(now>=t.turnDeadlineAt))throw Error('行動期限不符')
@@ -63,5 +63,5 @@ export function advance(t:Turn,actor:Faction,intent:Intent|null,now:number,timeo
   const match:Match={...before,...outcome,orders:[],statistics,strategy,result,
     roundNumber:before.roundNumber+(endRound&&!result&&!timeoutLoser?1:0),
     phase:result||timeoutLoser?'GAME_OVER':side==='red'?'RED_PLANNING':'BLACK_PLANNING'}
-  return {match,side,buffs,timeouts,timeoutLoser,actionSequence:seq,turnStartedAt:now,turnDeadlineAt:now+turnDuration}
+  return {match,side,buffs,timeouts,timeoutLoser,actionSequence:seq,turnStartedAt:now,turnDeadlineAt:now+duration}
 }

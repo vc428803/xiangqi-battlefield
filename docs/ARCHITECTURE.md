@@ -93,3 +93,12 @@ DetailProvider 依鏡頭至場景中心距離及畫質選擇 GLB。低畫質固�
 世界地圖透過同源 HTTP 查詢及更動所選山峰，前端以伺服器時間戳顯示倒數。只有自己已封池但尚未抽完時才短暫刷新狀態。私人 SQLite 房間與正式 PostgreSQL 席位分開儲存。真人棋盤共用既有回合引擎，伺服器在同一交易鎖定戰局並寫入行動、勝方、結束原因及席位狀態。每個排程交易最多領取八個到期報名池及三十二場逾時棋局。資料列鎖避免多個 Worker 重複處理同一批次。
 
 驗收啟動器只綁 IPv4 loopback，自建 PostgreSQL 並將編譯站台置於專案忽略目錄。只有該啟動器掛載身分轉接 API 及正式資源戰 WebSocket。它以玩家自己的 Google Session 向指定的東京 Supabase 驗證身分及讀取本人 profile，本機副本不簽發東京憑證。一般開發站、正式靜態站及標準 preview 均不註冊轉接器。見[驗收紀錄](PEAK_ACCEPTANCE.md)。
+# 本機單一玩家入口
+
+玩家從 `http://localhost:5173/#world` 進入。地圖、宗門、單機演武、私人房與山峰戰皆在同一個 origin 切換遊戲畫面。OAuth 使用該 origin 的 `/auth/callback`。請固定使用 localhost；127.0.0.1 的瀏覽器儲存空間不同。
+
+一般 `npm run dev` 與發行 build 關閉隔離路由。驗收使用 `npm run dev:acceptance`；也可在已被 Git 忽略的 `.env.development.local` 設定 `DAO_LOCAL_PEAK_ACCEPTANCE=1`。兩種模式共用 5173 並要求該埠可用。切換模式時保留瀏覽器原有的 Google Session。每個瀏覽器設定檔仍須各自以該玩家登入。
+
+私人房 WebSocket `/pvp/socket` 由本機 SQLite 對戰服務處理。驗收模式只將指定的 `/peak-api/` 動作及 `/peak/socket` 轉送給 loopback 5176，保持原 Host 與 Origin。山峰服務自行驗證 Supabase 身分與席位，在隔離 PostgreSQL 交易中保存名額和結果。驗收後端不可用時，山峰操作應失敗；不應切換到東京寫入。訪客仍可讀取公開山峰情報。
+
+新隔離環境用 `npm run peak:backend` 啟動，5176 只供服務使用。此命令會建立一個新的隔離 PostgreSQL 叢集；有既有驗收紀錄時，保留原服務與資料目錄，另行安排資料保留升級。獨立自動化測試仍使用自己的臨時資料庫。不要同時啟動額外的 Vite preview 佔用另一個位址族的 5173。
