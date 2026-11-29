@@ -7,6 +7,9 @@ import {postgresRecords} from '../../server/player-records.mjs'
 import {importPrivate} from './import-private.mjs'
 import {checkGameSocket} from './test-game-socket.mjs'
 import {backupPostgres} from './backup-game-postgres.mjs'
+import {checkPeakBackup} from './check-peak-backup.mjs'
+import {appendFileSync,copyFileSync,mkdtempSync,writeFileSync} from 'node:fs'
+import {dirname,join,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 
 export async function checkGameDatabase(db,archive){
@@ -85,6 +88,19 @@ export async function checkGameDatabase(db,archive){
  await checkGameSocket(db,rules)
  const backedUp=await backupPostgres(db)
  assert.ok(backedUp.tables>0)
+ const dir=dirname(backedUp.file)
+ const {rows:[{id}]}=await db.query('select system_identifier::text id from pg_control_system()')
+ const proof=await checkPeakBackup(dir,id)
+ assert.equal(proof.tables.length,backedUp.tables)
+ await assert.rejects(checkPeakBackup(dir,(BigInt(id)+1n).toString()),/specified game cluster/)
+ const fixture=mkdtempSync(join(resolve('.local-ai/dao-postgres-tests'),'backup-negative-'))
+ writeFileSync(join(fixture,'verified.json'),JSON.stringify({database:'dao_peak_test',tables:proof.tables}))
+ await assert.rejects(checkPeakBackup(fixture,id),/specified game cluster/)
+ copyFileSync(join(dir,'verified.json'),join(fixture,'verified.json'))
+ copyFileSync(backedUp.file,join(fixture,'game.dump'))
+ appendFileSync(join(fixture,'game.dump'),'altered test copy')
+ await assert.rejects(checkPeakBackup(fixture,id),/SHA-256 mismatch/)
+ console.log('Verified source identity and dump digest; foreign, unattributed and modified test archives were rejected.')
  console.log('Isolated PostgreSQL dump restored, all '+backedUp.tables+' table fingerprints matched.')
  console.log('PostgreSQL private admission, reconnect, concurrent duplicate, timeout, resignation, equal-time pagination and mode isolation passed.')
 }

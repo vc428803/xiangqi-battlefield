@@ -6,6 +6,7 @@ import {resolve,join} from 'node:path'
 import {randomBytes} from 'node:crypto'
 import assert from 'node:assert/strict'
 import pg from 'pg'
+import {fileSha256} from './check-peak-backup.mjs'
 
 const run=promisify(execFile)
 const ident=s=>'"'+s.replaceAll('"','""')+'"'
@@ -33,10 +34,13 @@ export async function backupPostgres(pool){
  try{
   await client.query('begin isolation level repeatable read read only')
   await client.query("set local time zone 'UTC'")
-  const {rows:[{snap}]}=await client.query('select pg_export_snapshot() snap')
+  const {rows:[{snap,...source}]}=await client.query(`select pg_export_snapshot() snap,
+   system_identifier::text as "systemIdentifier",current_setting('server_version_num') as "serverVersion",
+   transaction_timestamp() as "snapshotTime" from pg_control_system()`)
   const expected=await manifest(client)
   await run('pg_dump',[...args,'-Fc','--snapshot='+snap,'-f',file,database],{windowsHide:true})
   await client.query('commit')
+  const dumpSha256=await fileSha256(file)
   await client.query('create database '+ident(restoreDb)+' template template0')
   // On failure retain the isolated restore and dump for diagnosis. Never target an existing database.
   await run('pg_restore',[...args,'--exit-on-error','--single-transaction','-d',restoreDb,file],{windowsHide:true})
@@ -45,7 +49,8 @@ export async function backupPostgres(pool){
    await restored.connect();await restored.query("set time zone 'UTC'")
    assert.deepEqual(await manifest(restored),expected)
   }finally{await restored.end()}
-  writeFileSync(join(dir,'verified.json'),JSON.stringify({database,restoreDb,tables:expected},null,2))
+  assert.equal(await fileSha256(file),dumpSha256,'Archive changed during restore verification')
+  writeFileSync(join(dir,'verified.json'),JSON.stringify({format:2,database,source,dumpSha256,restoreDb,tables:expected},null,2),{flag:'wx'})
   return {file,restoreDb,tables:expected.length}
  }catch(error){await client.query('rollback');throw error}finally{client.release()}
 }
