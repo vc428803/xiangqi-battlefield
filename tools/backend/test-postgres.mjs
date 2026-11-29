@@ -27,4 +27,20 @@ try{
  writeFileSync(duplicate,"begin; select set_config('request.jwt.claim.sub',public.fixture_player(5001)::text,true); set local role authenticated; insert into public.profiles(id,display_name) values(auth.uid(),'多頁弟子') on conflict(id) do nothing; commit;")
  run('pgbench',[...connection,'-n','-c','10','-t','1','-f',duplicate,'postgres'])
  run('psql',[...connection,'-d','postgres','-v','ON_ERROR_STOP=1','-c',`do $$ begin if (select max(member_count)-min(member_count)>1 or sum(member_count)<>101 from public.sect_directory) or (select count(*) from public.audit_logs)<>101 then raise exception 'Concurrent allocation mismatch'; end if; end $$; select name,member_count from public.sect_directory order by id`])
+ const psql=(...args)=>run('psql',[...connection,'-X','-w','-d','postgres','-v','ON_ERROR_STOP=1',...args])
+ psql('-f',resolve('supabase/migrations/202611290004_personal_peak_contests.sql'))
+ psql('-f',resolve('supabase/tests/peak-setup.sql'))
+ function peakBench(file,clients,transactions,variable){
+  run('pgbench',[...connection,'-n','-c',String(clients),'-j','8','-t',String(transactions),'-D',variable,
+   '-f',resolve('supabase/tests/'+file+'.sql'),'postgres'])
+ }
+ peakBench('peak-register',100,1,'peak=1')
+ psql('-c','alter sequence peak_fixture_id restart with 1')
+ peakBench('peak-register',50,100,'peak=2')
+ psql('-c','call test_close(1);call test_close(2);')
+ peakBench('peak-draw',32,1,'pool=1')
+ peakBench('peak-draw',32,1,'pool=2')
+ psql('-f',resolve('supabase/tests/peak-assert.sql'))
+ run('pgbench',[...connection,'-n','-c','32','-j','8','-t','1','-f',resolve('supabase/tests/peak-race.sql'),'postgres'])
+ psql('-f',resolve('supabase/tests/peak-race-result.sql'))
 }finally{run('pg_ctl',['-D',data,'-w','stop'])}

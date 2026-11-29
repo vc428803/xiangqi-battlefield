@@ -13,6 +13,11 @@ function createBackend(){
  return createClient(host.origin,key,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}})
 }
 const db=createBackend()
+export async function enterPeak(mountainId:string){
+ if(!db)throw Error('offline')
+ const {data,error}=await db.rpc('dao_enter_peak',{mountain_id:mountainId}).returns<string>()
+ if(error||typeof data!=='string')throw Error('Peak entry not confirmed')
+}
 export async function arenaAccessToken(){
  const session=await db?.auth.getSession()
  return session?.data.session?.access_token

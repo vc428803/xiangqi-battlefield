@@ -7,3 +7,7 @@
 地形美術依真實島形與高度生成。實機仍比參考圖簡化，特別是山壁岩層、城市密度與宗門群建築。開發參考存於本機 `docs/art-reference/taiwan-cultivation-world-reference.png`。使用者人工驗收前保留現有戰場與人物資產。
 
 [全島實景](world/island.jpg) · [宗門分布](world/sects.jpg) · [玉山近景](world/yushan.jpg) · [手機配置](world/mobile.jpg) · [實機飛行短片](world/flight.webm)
+
+## 山峰個人資源戰
+
+玩家先從地圖搜尋或點選目標山峰。99 座資源山峰各有獨立報名池，5 座永久山門維持保護。地圖目前顯示「報名尚未開放」。正式啟用後，已建角玩家只能為選定山峰報名；同宗與跨宗修士均可成為對手。每山每日最多 10 場，勝方個人是未來資源的歸屬者，本階段不發放資源。私人對戰與單機演武均不占名額。細節見[宗門與領地](SECT_TERRITORY_SPEC.md)。

@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Atlas,type Layer} from './Atlas'
 import {useStore} from 'zustand'
 import {AccountPanel} from '../auth/AccountPanel'
+import {PeakRegistration} from './PeakRegistration'
 import {account,readSectDirectory,type PublicSect} from '../../lib/supabase/account'
 import {territoryAccess} from '../sect/membership'
 import {checks,encounter,mountains,search,type Mountain} from './catalog'
@@ -38,7 +39,7 @@ export default function World({initial,battle}:{initial:Mountain|null;battle:(p:
  const results=query.trim()?search(query):[]
  const visit=()=>{const peak=mountains.find(p=>p.id===mySect?.mountain_id);if(peak)pick(peak)}
  const featured=directory.map(s=>mountains.find(p=>p.id===s.mountain_id)).filter((p):p is Mountain=>!!p)
- return <main className="world"><header className="world-head"><div><span className="seal">弈道</span><h1>台灣修真界域圖</h1></div><AccountPanel sect={mySect} visit={visit}/>{mySect&&<button onClick={visit}>前往宗門山門</button>}<button onClick={()=>{location.hash="pvp"}}>真人對戰</button><button onClick={()=>battle(null)}>單機演武 ↗</button></header>
+ return <main className="world"><header className="world-head"><div><span className="seal">弈道</span><h1>台灣修真界域圖</h1></div><AccountPanel sect={mySect} visit={visit}/>{mySect&&<button onClick={visit}>前往宗門山門</button>}<button onClick={()=>{location.hash="pvp"}}>私人對戰</button><button onClick={()=>battle(null)}>單機演武 ↗</button></header>
  <div className="atlas-layout"><nav className="atlas-nav" aria-label="地圖圖層">{(['勢力分布','山峰搜尋','宗門名錄','靈脈分布'] as const).map((l,i)=><button key={l} aria-pressed={layer===l} onClick={()=>{home();setLayer(l);setQuery('');if(i===1)searchbox.current?.focus()}}><b aria-hidden>{['⚑','山','閣','◇'][i]}</b>{l}</button>)}</nav>
  <section className="atlas-viewport" aria-label="台灣三維地圖">{data&&coast?<Atlas directory={directory} region={region} scale={scale} coast={coast} data={data} selected={picked} revision={revision} pick={pick} layer={layer} quality={quality}/>:<p>{error?'地形讀取失敗，請重新整理。':'載入台灣地形…'}</p>}
  <div className="map-labels"/><div className="atlas-search"><label><span aria-hidden>⌕</span><input ref={searchbox} value={query} placeholder="搜尋山峰、別名或山脈" aria-label="搜尋山峰" onChange={e=>{setQuery(e.target.value);setLayer('山峰搜尋')}} onKeyDown={e=>{if(e.key==='Escape')setQuery('');if(e.key==='ArrowDown'){e.preventDefault();document.querySelector<HTMLButtonElement>('.peak-results button')?.focus()}if(e.key==='Enter'&&results.length===1)pick(results[0]!)}}/>{query&&<button onClick={()=>{setQuery('');searchbox.current?.focus()}}>清除</button>}</label>
@@ -49,6 +50,7 @@ export default function World({initial,battle}:{initial:Mountain|null;battle:(p:
  <dl><dt>山峰位置</dt><dd>{picked.latitude.toFixed(5)}° N<br/>{picked.longitude.toFixed(5)}° E</dd><dt>行政區</dt><dd>{picked.administrativeAreas.join('、')||'待查證'}</dd><dt>本版名錄排名</dt><dd>{picked.elevationRank?'第 '+picked.elevationRank+' 名':'區域示例'}</dd><dt>領地狀態</dt><dd>{sect?'永久宗門山門 · 護宗大陣保護中 · 不可佔領':directoryStatus||'資源山峰'}</dd><dt>佔據宗門</dt><dd>{sect?.name??(directoryStatus||'尚無宗門')}</dd>{sect&&<><dt>宗主</dt><dd>暫未指定</dd><dt>真人弟子</dt><dd>{sect.member_count.toLocaleString()} 人</dd></>}</dl>
  <button className="details-button" onClick={()=>expand(!expanded)}>{expanded?'收起領地':sect?'查看領地與宗門':'查看領地'}</button>
  {expanded&&<div className="territory-more"><p>OSM 快照名錄 · {picked.mountainRange==='待查證'?'山脈待查證':picked.mountainRange}。{checks[picked.id]?.coordinateDeltaM!=null?(checks[picked.id]!.coordinateDeltaM!<=150?'點位交叉相符':'點位差異待確認')+' · 相距 '+checks[picked.id]!.coordinateDeltaM+' 公尺。':'座標待第二來源確認。'}{checks[picked.id]?.comparisonElevation!=null&&'對照海拔 '+checks[picked.id]!.comparisonElevation+' 公尺。'}{picked.qid&&<a href={'https://www.wikidata.org/wiki/'+picked.qid}>對照來源 ↗</a>}</p>靈脈品級、靈氣產量及戰鬥加乘尚未定義。{sect&&<p>{sect.name}領地：{mountains.filter(m=>m.id===sect.mountain_id).map(m=><button key={m.id} onClick={()=>pick(m)}>{m.name}</button>)}</p>}<a href={picked.source} target="_blank" rel="noreferrer">查閱山峰來源 ↗</a></div>}
+ {!sect&&!directoryStatus&&<PeakRegistration key={picked.id+'-'+player.id} mountainId={picked.id} ready={player.phase==='ready'}/>}
  <button className="challenge" onClick={()=>battle(picked)}>單機演武 ↗</button><small>{territoryAccess(player.id,player.membership)} · 勝負不移轉領地</small></>:<>
  <div className="summit-title"><span>福爾摩沙</span><h3>{layer==='宗門名錄'?'五宗山門':'台灣本島'}</h3></div>
  {layer==='靈脈分布'?<p>靈脈品級與產量尚待設定，可點選山峰查閱領地。</p>:<div className="sect-list">{featured.map(p=><button key={p.id} onClick={()=>pick(p)}><i style={{color:owner(p)?.faction_color}}>{owner(p)?.emblem}</i><span>{owner(p)?.name}<small>{p.name} · {owner(p)?.member_count} 名弟子 {mySect?.mountain_id===p.id?'· 我的宗門':''}</small></span> ›</button>)}</div>}
