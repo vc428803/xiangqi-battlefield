@@ -261,4 +261,4 @@ Windows x64、Chromium 158、WebGL 2、1280 × 720、DPR 1、本機 Vite，32 �
 
 ## Phase 10.1A 玩家名稱持久化驗收
 
-東京開發庫的兩位玩家各自具有獨立 Auth ID 與 profile。分別在 Chrome 和 Edge 按 F5，兩者都恢復與資料庫相同的修士名稱及 ID。Edge 登出後顯示訪客。已修正讀取期間短暫顯示訪客或籠統身分標籤的問題，並以延遲回應測試涵蓋帳號切換。尚待同一瀏覽器完成 Google 帳戶切換及雙向真實 Session 權限驗收，Phase 10.1A 保持開放。
+東京開發庫的兩位玩家各自具有獨立 Auth ID 與 profile。分別在 Chrome 和 Edge 按 F5，兩者都恢復與資料庫相同的修士名稱及 ID。Edge 登出後顯示訪客。已修正讀取期間短暫顯示訪客或籠統身分標籤的問題，並以延遲回應測試涵蓋帳號切換。同一個 Edge 視窗已從 B 切換至 A，F5 後核對名稱及玩家 ID 均與 A 的雲端 profile 一致。再次登出並按 F5 後仍為訪客。Chrome 當時也登入 A。雙向真實 Session 的讀寫隔離尚待驗收。
