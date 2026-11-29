@@ -49,5 +49,8 @@ try{
  psql('-c','create database dao_peak_test template postgres')
  const acceptance=['psql',[...connection,'-X','-w','-d','dao_peak_test','-v','ON_ERROR_STOP=1']]
  for(const f of ['tools/backend/peak-acceptance.sql','supabase/tests/peak-mirror.sql'])run(acceptance[0],[...acceptance[1],'-f',resolve(f)])
+ run(process.execPath,[resolve('tools/backend/test-peak-api.mjs'),String(port)])
+ psql('-c','create database dao_midnight_test template postgres')
+ run(process.execPath,[resolve('tools/backend/peak-midnight.mjs'),String(port)])
  if(load)run(process.execPath,[resolve('tools/backend/peak-load.mjs'),String(port)])
 }finally{run('pg_ctl',['-D',data,'-w','stop'])}

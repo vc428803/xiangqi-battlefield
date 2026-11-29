@@ -87,3 +87,9 @@ DetailProvider 依鏡頭至場景中心距離及畫質選擇 GLB。低畫質固�
 修仙模式將 HORSE 映射至 rider 資產，棋盤與 Gallery 共用註冊、LOD、幾何及貼圖快取，分別保有角色場景實例及陣營染色。關閉 Blender 遁修或載入失敗時使用原程序化造型。人物、足下飛劍、衣襬與髮束分別使用 WindRider、CloudSword、FlyingHem、WindLocks 節點。SpiritAnchor、TrailAnchor 與 ImpactAnchor 為未來特效預留，沒有繪製成本。
 
 `riderPose.ts` 讀取已結算的 CAVALRY_CHARGE 結果，區分碰撞停留、抵達後落空、抵達並命中。待機懸浮與傾身只作用於複製的模型；棋子位移、底座、血條和選取仍沿用既有邏輯與批次錨點。獨立測試盤 `fixtures/rider.html` 僅用於開發驗收，正式建置只有遊戲入口。
+
+## 個人山峰資源戰驗收架構
+
+世界地圖透過同源 HTTP 查詢及更動所選山峰，前端以伺服器時間戳顯示倒數。只有自己已封池但尚未抽完時才短暫刷新狀態。私人 SQLite 房間與正式 PostgreSQL 席位分開儲存。真人棋盤共用既有回合引擎，伺服器在同一交易鎖定戰局並寫入行動、勝方、結束原因及席位狀態。每個排程交易最多領取八個到期報名池及三十二場逾時棋局。資料列鎖避免多個 Worker 重複處理同一批次。
+
+驗收啟動器只綁 IPv4 loopback，自建 PostgreSQL 並將編譯站台置於專案忽略目錄。只有該啟動器掛載身分轉接 API 及正式資源戰 WebSocket。它以玩家自己的 Google Session 向指定的東京 Supabase 驗證身分及讀取本人 profile，本機副本不簽發東京憑證。一般開發站、正式靜態站及標準 preview 均不註冊轉接器。見[驗收紀錄](PEAK_ACCEPTANCE.md)。

@@ -23,7 +23,10 @@ export function PeakPool({mountainId,ready}:{mountainId:string;ready:boolean}){
  useEffect(()=>{
   if(!data)return
   const tick=setInterval(()=>setNow(Date.now()),1000)
-  const alarm=setTimeout(()=>void refresh(),Math.max(0,Date.parse(data.nextDraw)-Date.now()-offset)+1500)
+  const untilBoundary=Math.max(0,Date.parse(data.nextDraw)-Date.now()-offset)+1500
+  // Only the player's own sealed, unresolved pool needs another read before the next boundary.
+  const delay=data.awaitingWorker?2500+Math.random()*2000:untilBoundary
+  const alarm=setTimeout(()=>void refresh(),delay)
   return ()=>{clearInterval(tick);clearTimeout(alarm)}
  },[data,offset,refresh])
  async function apply(cancel:boolean){

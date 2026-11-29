@@ -4,6 +4,8 @@ alter table dao_peak.policy add column window_minutes integer not null default 5
 -- The five-minute window ending at midnight belongs to the new Taipei day.
 alter table dao_peak.pools drop constraint pools_check1;
 alter table dao_peak.pools add column scheduled boolean not null default false;
+alter table dao_peak.pools add constraint scheduled_quota_day check
+ (not scheduled or day=(draw_after at time zone 'Asia/Taipei')::date);
 create unique index canonical_peak_window on dao_peak.pools(mountain,opens) where scheduled;
 create index due_peak_windows on dao_peak.pools(draw_after) where scheduled and not drawn;
 create table dao_peak.applications (
@@ -15,7 +17,9 @@ alter table dao_peak.matches add column started_at timestamptz,
  add column ended_at timestamptz, add column end_reason text, add column state jsonb, add column deadline timestamptz;
 create function dao_peak.start_match() returns trigger language plpgsql set search_path='' as $$
 begin
- new.started_at:=clock_timestamp(); new.deadline:=new.started_at+interval '30 seconds'; return new;
+ new.started_at:=clock_timestamp();
+ if new.day<>(new.started_at at time zone 'Asia/Taipei')::date then raise exception 'Draw date expired'; end if;
+ new.deadline:=new.started_at+interval '30 seconds'; return new;
 end $$;
 create trigger peak_start before insert on dao_peak.matches for each row execute function dao_peak.start_match();
 create index due_peak_matches on dao_peak.matches(deadline) where not finished;
@@ -77,6 +81,8 @@ create function public.dao_peak_status(mountain_id text) returns jsonb language 
  'participants',(select count(*) from dao_peak.entries where pool=(select id from w)),
  'personal',(select count(*) from dao_peak.seats where player=auth.uid() and day=(boundary at time zone 'Asia/Taipei')::date),
  'personalLimit',personal_daily_limit,'matchId',(select id from game),
+ 'awaitingWorker',exists(select from a where not cancelled and not drawn
+   and closes<=statement_timestamp() and statement_timestamp()<expires),
  'status',case when exists(select from game where not finished) then 'selected'
  when exists(select from a where not cancelled and not drawn and expires>statement_timestamp()) then 'waiting'
  when exists(select from game,a where game.pool=a.id and game.finished) then 'finished'

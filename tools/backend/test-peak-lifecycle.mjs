@@ -29,12 +29,14 @@ try{
  await as(901,'select dao_cancel_peak($1)',[area]);await enter(901);assert.equal(await ticket(),initial)
  await Promise.all(Array.from({length:99},(_,i)=>enter(902+i)))
  await db.query("update dao_peak.pools set opens=now()-interval '5 min',closes=now(),draw_after=now(),expires=now()+interval '5 min' where id=$1",[id])
+ assert.equal((await as(901,'select dao_peak_status($1) v',[area])).awaitingWorker,true)
  await Promise.all([rooms.tick(),rooms.tick(),rooms.tick()])
  const games=(await db.query('select * from dao_peak.matches where pool=$1',[id])).rows
  assert.equal(games.length,10);assert.equal(new Set(games.flatMap(m=>[m.red,m.black])).size,20)
  const outcomes=await Promise.all(Array.from({length:100},(_,i)=>as(901+i,'select dao_peak_status($1) v',[area])))
  assert.equal(outcomes.filter(x=>x.status==='lost').length,80)
  assert.equal(outcomes.filter(x=>x.status==='selected').length,20)
+ assert.ok(outcomes.every(x=>!x.awaitingWorker))
  const m=games[0],code=m.id
  const action={code,version:0,request:'first',intent:{kind:'MOVE',pieceId:'red-SOLDIER-0',to:{column:0,row:5}}}
  await assert.rejects(rooms.act(m.black,action))
@@ -49,5 +51,23 @@ try{
  await assert.rejects(enter(901))
  assert.equal(await field('select count(*)::int v from dao_peak.matches where pool=$1',[id]),10)
  assert.equal(await field("select (dao_peak.next_draw('2026-11-29 23:59:59+08',5)='2026-11-30 00:00:00+08') v"),true)
+ // Play legal intents through the authoritative adapter until a non-timeout result.
+ const normal=games[1]
+ let state=(await rooms.snapshot(normal.red,normal.id)).state
+ while(!rules.finished(state)){
+  const side=state.side,alive=state.match.pieces.filter(p=>p.alive)
+  const intents=alive.filter(p=>p.faction===side).flatMap(p=>[
+   ...alive.filter(enemy=>enemy.faction!==side).map(enemy=>({kind:'ATTACK',pieceId:p.id,targetId:enemy.id})),
+   ...Array.from({length:90},(_,i)=>({kind:'MOVE',pieceId:p.id,to:{column:i%9,row:Math.floor(i/9)}}))])
+  const intent=intents.find(i=>{try{rules.advance(state,side,i,state.turnStartedAt);return true}catch{return false}})
+  assert.ok(intent);assert.ok(state.actionSequence<60)
+  await rooms.act(normal[side],{code:normal.id,request:'normal-'+state.actionSequence,version:state.actionSequence,intent})
+  state=(await rooms.snapshot(normal[side],normal.id)).state
+ }
+ assert.ok(state.match.result);assert.equal(state.timeoutLoser,null)
+ const result=(await db.query('select winner,end_reason,finished from dao_peak.matches where id=$1',[normal.id])).rows[0]
+ assert.equal(result.finished,true);assert.equal(result.end_reason,state.match.result.criterion)
+ assert.equal(result.winner,normal[state.match.result.winner.toLowerCase()]??null)
+ console.log('Simulated normal match: '+state.actionSequence+' legal actions, '+result.end_reason+', '+state.match.result.winner)
  console.log('Peak lifecycle passed: 100 registrations, 20 selected, 80 unsuccessful, 10 immutable slots, stable ticket, concurrent workers, restored board, duplicate action, first timeout and personal settlement.')
 }finally{await db.end()}

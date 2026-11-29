@@ -13,7 +13,7 @@ function createBackend(){
  return createClient(host.origin,key,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}})
 }
 const db=createBackend()
-export interface PeakStatus {enabled:boolean;serverTime:string;nextDraw:string;used:number;personal:number;personalLimit:number;participants:number;matchId:string|null;status:'waiting'|'lost'|'selected'|'finished'|'idle'}
+export interface PeakStatus {enabled:boolean;serverTime:string;nextDraw:string;awaitingWorker?:boolean;used:number;personal:number;personalLimit:number;participants:number;matchId:string|null;status:'waiting'|'lost'|'selected'|'finished'|'idle'}
 async function peakRequest(op:'enter'|'status'|'cancel',mountain:string){
  const token=await arenaAccessToken()
  const response=await fetch('/peak-api/'+op+'/'+encodeURIComponent(mountain),{method:op==='status'?'GET':'POST',headers:token?{Authorization:'Bearer '+token}:{},cache:'no-store'})

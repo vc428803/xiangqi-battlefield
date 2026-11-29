@@ -35,6 +35,7 @@ async function wsPair(m){
   const snap=until=>new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>{ws.off('message',on);reject(Error('peer snapshot timeout'))},8000)
    function on(b){const p=JSON.parse(b)
+    if(p.type==='error'){clearTimeout(timer);ws.off('message',on);reject(Error('server rejected fixture: '+p.message));return}
     if(p.type==='change')ws.send(JSON.stringify({type:'sync',after:p.seq-1}))
     if(p.type==='snapshot'&&p.room.state.actionSequence===until){clearTimeout(timer);ws.off('message',on);resolve(p.room.state)}}
    ws.on('message',on)
@@ -47,7 +48,8 @@ async function wsPair(m){
  try{for(let seq=0;seq<8;seq++){
   const start=performance.now(),responses=Promise.all([red.snap(seq+1),black.snap(seq+1)])
   const side=seq%2?'black':'red',index=Math.floor(seq/2)
-  const intent={kind:'MOVE',pieceId:side+'-SOLDIER-'+index,to:{column:2*index,row:side==='red'?5:4}}
+  const column=2*index
+  const intent={kind:'MOVE',pieceId:side+'-SOLDIER-'+column,to:{column,row:side==='red'?5:4}}
   ;(seq%2?black:red).ws.send(JSON.stringify({type:'action',code:m.id,request:'move-'+seq,version:seq,intent}))
   const [a,b]=await responses;assert.deepEqual(a,b);samples.push(performance.now()-start)
  }}finally{red.ws.terminate();black.ws.terminate()}
