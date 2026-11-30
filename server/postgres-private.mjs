@@ -5,28 +5,40 @@ import {randomBytes,randomInt} from 'node:crypto'
 
 // The same authoritative chess engine drives both modes. Only room admission and timeout policy differ.
 export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=30_000){
+ async function joinWaitingRoom(client,player,code){
+  const {rows:[host]}=await client.query("select s.side from dao_game.private_rooms r join dao_game.private_seats s using(code) where code=$1 and phase='waiting' for update of r",[code])
+  if(!host)throw Error('房間無法加入')
+
+  const turn=rules.startChess(clock(),newTurnMilliseconds)
+  const side=host.side==='red'?'black':'red'
+  await client.query('insert into dao_game.private_seats values($1,$2,$3,true)',[code,player,side])
+  await client.query("update dao_game.private_rooms set phase='playing',state=$2,deadline=$3,started_at=$4 where code=$1",[code,turn,turn.turnDeadlineAt,turn.turnStartedAt])
+  return code
+ }
+
+ async function createWaitingRoom(client,player,quick){
+  const {rows:[capacity]}=await client.query('select exists(select from dao_game.private_rooms offset 9999 limit 1) as full')
+  if(capacity.full)throw Error('對戰儲存容量已達開房上限')
+
+  const code=randomBytes(8).toString('hex')
+  await client.query("insert into dao_game.private_rooms(code,quick,phase) values($1,$2,'waiting')",[code,quick])
+  await client.query('insert into dao_game.private_seats values($1,$2,$3,true)',[code,player,randomInt(2)?'red':'black'])
+  return code
+ }
+
  async function lobby(player,op,wanted){
   return withTransaction(pool, async c=>{
    // Serialise admissions, including an empty quick queue. Moves and reads never take this lock.
    await c.query("select pg_advisory_xact_lock(19794031,1)")
    if((await c.query('select 1 from dao_game.private_seats where player=$1 and active',[player])).rowCount)
     throw Error('已有對局，請繼續目前棋局')
-   let code=wanted
-   if(op==='quick')code=(await c.query("select code from dao_game.private_rooms where quick and phase='waiting' order by ordinal limit 1")).rows[0]?.code
-   if(op==='join'||code){
-    const host=(await c.query("select s.side from dao_game.private_rooms r join dao_game.private_seats s using(code) where code=$1 and phase='waiting' for update of r",[code])).rows[0]
-    if(!host)throw Error('房間無法加入')
-    const t=rules.startChess(clock(),newTurnMilliseconds)
-    await c.query('insert into dao_game.private_seats values($1,$2,$3,true)',[code,player,host.side==='red'?'black':'red'])
-    await c.query("update dao_game.private_rooms set phase='playing',state=$2,deadline=$3,started_at=$4 where code=$1",[code,t,t.turnDeadlineAt,t.turnStartedAt])
-   }else{
-    if((await c.query('select exists(select from dao_game.private_rooms offset 9999 limit 1) as full')).rows[0].full)
-     throw Error('對戰儲存容量已達開房上限')
-    code=randomBytes(8).toString('hex')
-    await c.query("insert into dao_game.private_rooms(code,quick,phase) values($1,$2,'waiting')",[code,op==='quick'])
-    await c.query('insert into dao_game.private_seats values($1,$2,$3,true)',[code,player,randomInt(2)?'red':'black'])
-   }
-   return code
+   const quick=op==='quick'
+   const code=quick
+    ?(await c.query("select code from dao_game.private_rooms where quick and phase='waiting' order by ordinal limit 1")).rows[0]?.code
+    :wanted
+
+   if(op==='join'||code)return joinWaitingRoom(c,player,code)
+   return createWaitingRoom(c,player,quick)
   })
  }
  async function snapshot(player,code,boardView=false){
