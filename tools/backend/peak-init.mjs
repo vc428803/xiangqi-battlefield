@@ -26,7 +26,7 @@ try{
  for(const f of ['supabase/tests/local-auth-stub.sql',...['001_identity','002_geography','003_fixed_sects','004_personal_peak_contests','005_peak_lifecycle','006_peak_validation_policy','007_peak_ruleset','008_capture_ruleset','009_unified_game','010_spirit_stones','011_peak_only_stones'].map(x=>'supabase/migrations/202611290'+x+'.sql'),'tools/backend/peak-acceptance.sql']){
   run('psql',['-X','-w','-v','ON_ERROR_STOP=1','-f',resolve(project,f)])
  }
- console.log('Provisioned local cluster. Set DAO_PEAK_SESSION to '+basename(dir)+' for the game host.')
+ console.log('Provisioned local cluster '+basename(dir)+'. Game host activation and runtime role provisioning are separate operator steps.')
 }catch(error){
  run('pg_ctl',['-D',data,'-w','stop'])
  throw error

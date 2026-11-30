@@ -7,12 +7,12 @@ import {loadEnv} from 'vite'
 import {openRooms} from './rooms.mjs'
 import {attachArena} from './socket.mjs'
 import {archiveRecords} from './sqlite-archive.mjs'
-import {connectPeakCluster} from '../tools/backend/peak-cluster.mjs'
+import {connectGameDatabase,gameRecords,gameStones} from './game-db.mjs'
 import {gameSession} from './local-game-config.mjs'
 import {peakRooms} from './peak-rooms.mjs'
 import {peakApi} from './peak-api.mjs'
 import {postgresPrivate} from './postgres-private.mjs'
-import {postgresRecords,recordsApi} from './player-records.mjs'
+import {recordsApi} from './player-records.mjs'
 import {stonesApi} from './spirit-stones.mjs'
 import {logTraffic} from './traffic.mjs'
 import * as rules from '../src/game/online/turn.ts'
@@ -23,21 +23,20 @@ export function arenaPlugin(){
   if(!server.httpServer)return
   const selected=gameSession()
   if(selected&&![undefined,false,'localhost','127.0.0.1','::1'].includes(host)){
-   throw Error('本機統一資料庫的維護連線僅允許 loopback 遊戲主機')
+   throw Error('本機統一資料庫僅允許 loopback 遊戲主機')
   }
   const root=resolve('.local-ai/pvp')
   mkdirSync(root,{recursive:true})
   const authenticate=arenaAuthenticator(env)
   if(selected){
-   const pool=await connectPeakCluster(resolve('.local-ai/peak-acceptance'),selected)
+   const pool=await connectGameDatabase(resolve('.local-ai/peak-acceptance'),selected)
    let owner
    try{
-    await pool.query('select 1 from dao_game.player_results limit 0')
     owner=await pool.connect()
     const {rows:[{owns}]}=await owner.query('select pg_try_advisory_lock(19794031,2) owns')
     if(!owns)throw Error('另一個服務正在主持私人戰局')
-    server.middlewares.use(recordsApi({authenticate,read:postgresRecords.bind(null,pool)}))
-    server.middlewares.use(stonesApi(authenticate,pool))
+    server.middlewares.use(recordsApi({authenticate,read:gameRecords.bind(null,pool)}))
+    server.middlewares.use(stonesApi(authenticate,pool,gameStones))
     const stop=attachArena(server.httpServer,postgresPrivate(pool,rules,Date.now,30_000),authenticate)
     const peakEnabled=server.config.define?.['import.meta.env.VITE_PEAK_REGISTRATION']==='"enabled"'
     let stopPeak

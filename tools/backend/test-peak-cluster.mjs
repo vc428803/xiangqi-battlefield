@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {checkGameDatabase} from './test-game-postgres.mjs'
+import {checkRuntime} from './test-game-runtime.mjs'
 import {randomBytes} from 'node:crypto'
 import {copyFileSync,mkdirSync,mkdtempSync,readdirSync,readFileSync} from 'node:fs'
 import {resolve,join} from 'node:path'
@@ -24,7 +25,10 @@ try{
    assert.equal(Number(record.mountains),104)
    if(attempt)assert.deepEqual(record,previous)
    previous=record
-   if(attempt===1)await checkGameDatabase(db,process.argv[2])
+   if(attempt===1){
+    await checkGameDatabase(db,process.argv[2])
+    await checkRuntime(db,root,sessions[0])
+   }
   }finally{await db.end()}
  }
  if(process.argv[2]){

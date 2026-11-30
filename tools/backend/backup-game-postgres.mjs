@@ -45,6 +45,8 @@ export async function backupPostgres(pool,root=resolve('.local-ai/database-backu
   await client.query('commit')
   const dumpSha256=await fileSha256(file)
   await client.query('create database '+ident(restoreDb)+' template template0')
+  // A dump can carry runtime grants. Keep restored copies maintenance-only.
+  await client.query('revoke connect on database '+ident(restoreDb)+' from public')
   // On failure retain the isolated restore and dump for diagnosis. Never target an existing database.
   await run('pg_restore',[...args,'--exit-on-error','--single-transaction','-d',restoreDb,file],child)
   const restored=new pg.Client({host,port,user,password,database:restoreDb,ssl:false})

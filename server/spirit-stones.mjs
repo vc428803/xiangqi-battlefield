@@ -22,7 +22,7 @@ export async function readStones(pool,player,params){
  return {balance:row.balance,entries,next:row.entries.length>20?entries.at(-1).id:null}
 }
 
-export function stonesApi(authenticate,pool){
+export function stonesApi(authenticate,pool,read=readStones){
  const traffic=hostTraffic(authenticate)
  return async(req,res,next)=>{
   if(req.url?.split('?',1)[0]!=='/pvp/stones')return next()
@@ -46,7 +46,7 @@ export function stonesApi(authenticate,pool){
    if(!user)return fail(401)
    if(!pool)return fail(503,'STONES_NOT_ENABLED')
    traffic.player(user.id,'read')
-   res.end(JSON.stringify(await readStones(pool,user.id,params)))
+   res.end(JSON.stringify(await read(pool,user.id,params)))
   }catch(error){if(!respondIfLimited(res,error))fail(503,error?.code==='42P01'?'STONES_NOT_ENABLED':undefined)}
   finally{release?.()}
  }
