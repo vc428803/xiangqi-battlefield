@@ -2,7 +2,6 @@ import {useCallback,useEffect,useRef,useState} from 'react'
 import {Atlas,type Layer} from './Atlas'
 import {useStore} from 'zustand'
 import {AccountPanel} from '../auth/AccountPanel'
-import {PeakRegistration} from './PeakRegistration'
 import {MountainCard} from './MountainCard'
 import {account,readSectDirectory,type PublicSect} from '../../lib/supabase/account'
 import {territoryAccess} from '../sect/membership'
@@ -53,9 +52,7 @@ export default function World({initial,battle}:{initial:Mountain|null;battle:(p:
  {query&&<div className="peak-results">{results.length?results.map(p=><button key={p.id} onClick={()=>pick(p)}>{p.name} <small>{p.elevationMeters} m · {p.mountainRange} · {owner(p)?.name??(directoryStatus||'資源山峰')}{results.some(other=>other.id!==p.id&&other.name===p.name)&&' · '+p.latitude.toFixed(4)+', '+p.longitude.toFixed(4)}</small></button>):<p>找不到符合的山峰</p>}</div>}</div>
  <footer className="map-footer"><button onClick={home}>⌖ 返回全台灣</button><label>地勢 <select aria-label="地形垂直倍率" value={scale} onChange={e=>setScale(Number(e.target.value))}><option value={1/4.5}>1×</option><option value={1}>4.5×</option><option value={1.4}>6.3×</option></select></label><label>畫質 <select value={quality} onChange={e=>setQuality(Number(e.target.value))}><option value={0}>低</option><option value={1}>標準</option><option value={2}>高</option></select></label></footer></section>
  <aside ref={info} aria-label={picked?'山峰情報':'世界情報'} className={'mountain-info'+(sheet?' expanded':'')}><button className="sheet-toggle" aria-expanded={sheet} onClick={()=>setSheet(!sheet)}>{sheet?'縮小情報':'展開情報'}</button>
- {picked?<MountainCard key={picked.id} mountain={picked} sect={sect} directoryStatus={directoryStatus||(loadingIdentity?'載入身分中…':'')} isOwnSect={!!sect&&sect.id===mySect?.id} practice={()=>battle(picked)} practiceAccess={territoryAccess(playerId,membership)}>
-   <PeakRegistration playerId={playerId??undefined} key={playerId??'guest'} mountainId={picked.id} ready={phase==='ready'}/>
- </MountainCard>:<><h2>{layer==='宗門名錄'?'宗門名錄':layer==='靈脈分布'?'靈脈分布':'山河總覽'}</h2>
+ {picked?<MountainCard key={picked.id} mountain={picked} sect={sect} directoryStatus={directoryStatus||(loadingIdentity?'載入身分中…':'')} isOwnSect={!!sect&&sect.id===mySect?.id} practice={()=>battle(picked)} practiceAccess={territoryAccess(playerId,membership)} playerId={playerId??undefined} ready={phase==='ready'}/>:<><h2>{layer==='宗門名錄'?'宗門名錄':layer==='靈脈分布'?'靈脈分布':'山河總覽'}</h2>
  <div className="summit-title"><span>福爾摩沙</span><h3>{layer==='宗門名錄'?'五宗山門':'台灣本島'}</h3></div>
  {layer==='靈脈分布'?<p>靈脈品級與產量尚待設定，可點選山峰查閱領地。</p>:<div className="sect-list">{featured.map(p=><button key={p.id} onClick={()=>pick(p)}><i style={{color:owner(p)?.faction_color}}>{owner(p)?.emblem}</i><span>{owner(p)?.name}<small>{p.name} · {owner(p)?.member_count} 名弟子 {mySect?.mountain_id===p.id?'· 我的宗門':''}</small></span> ›</button>)}</div>}
  <details className="range-index"><summary>依山脈找山峰</summary>{regions.slice(0,6).map(([name])=><button key={name} onClick={()=>{setLayer('山峰搜尋');setQuery(name);searchbox.current?.focus()}}>{name}</button>)}</details>

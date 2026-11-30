@@ -1,6 +1,10 @@
 import {act,cleanup,fireEvent,render,screen,within} from '@testing-library/react'
 import {afterEach,beforeAll,expect,it,vi} from 'vitest'
-import {StoneBalance,StoneHistory,VictorySummary} from './SpiritStones'
+import {StoneBalance,StoneHistory} from './SpiritStones'
+import {MatchConclusion} from '../pvp/MatchConclusion'
+import {advanceChess,startChess} from '../../game/online/xiangqi'
+
+const victory=advanceChess(startChess(0),'black',{kind:'RESIGN'},1)
 
 vi.mock('../../lib/supabase/account',()=>({arenaAccessToken:()=>Promise.resolve('test-session')}))
 beforeAll(()=>{
@@ -12,10 +16,10 @@ afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks()})
 it('confirms a private win without requesting a reward receipt',()=>{
  const fetcher=vi.fn()
  vi.stubGlobal('fetch',fetcher)
- render(<VictorySummary playerId="player-a"/>)
+ render(<MatchConclusion turn={victory} side="red" playerId="player-a"/>)
  expect(screen.getByText('已計入私人好友對決戰績')).toBeVisible()
  expect(screen.queryByAltText('')).not.toBeInTheDocument()
- expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+ expect(screen.getByRole('dialog',{name:'論道勝利'})).toHaveTextContent('對手已投降')
  expect(screen.getByRole('link',{name:'返回地圖'})).toBeVisible()
  expect(fetcher).not.toHaveBeenCalled()
 })
@@ -25,7 +29,7 @@ it('coalesces four tab returns while the balance is fresh',async()=>{
  vi.stubGlobal('fetch',fetcher)
  render(<StoneBalance playerId="player-a"/>)
  await screen.findByText(/靈石 7/)
- expect(screen.queryByAltText('')).not.toBeInTheDocument()
+ expect(screen.getByAltText('')).toHaveAttribute('width','18')
  for(let i=0;i<4;i++){
   fireEvent(document,new Event('visibilitychange'))
   await screen.findByText(/靈石 7/)
@@ -54,20 +58,20 @@ it('shows a pending receipt followed by the confirmed amount and total, and can 
  const fetcher=vi.fn().mockResolvedValueOnce(new Response(null,{status:500}))
   .mockResolvedValueOnce(Response.json({amount:3,balance:'11'}))
  vi.stubGlobal('fetch',fetcher)
- render(<VictorySummary playerId="player-a" peakMatch="example"/>)
+ render(<MatchConclusion turn={victory} side="red" playerId="player-a" peakMatch="example"/>)
  expect(screen.getByRole('status')).toHaveTextContent('正在確認')
- expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+ expect(screen.getByRole('dialog',{name:'論道勝利'})).toBeVisible()
  expect(screen.queryByAltText('')).not.toBeInTheDocument()
  fireEvent.click(await screen.findByRole('button',{name:'重新查詢'}))
  const dialog=await screen.findByRole('dialog',{name:'論道勝利'})
- const gained=within(dialog).getByText('＋3')
+ const gained=await within(dialog).findByText('＋3')
  expect(within(gained).getByAltText('')).toHaveAttribute('src',expect.stringContaining('spirit-stone.webp'))
  expect(dialog).toHaveTextContent('目前持有 11 顆靈石')
- expect(within(dialog).getByRole('link',{name:'返回世界地圖'})).toHaveAttribute('href','#world')
+ expect(within(dialog).getByRole('link',{name:'返回地圖'})).toHaveAttribute('href','#world')
  expect(screen.getAllByAltText('')).toHaveLength(1)
  fireEvent.click(within(dialog).getByRole('button',{name:'留在棋盤'}))
  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
- fireEvent.click(screen.getByRole('button',{name:'查看本場獎勵'}))
+ fireEvent.click(screen.getByRole('button',{name:'查看本場結果'}))
  expect(screen.getByRole('dialog',{name:'論道勝利'})).toHaveTextContent('＋3')
  expect(fetcher).toHaveBeenCalledTimes(2)
 })
@@ -78,12 +82,21 @@ it('distinguishes zero holdings, inactive environments and historical victories'
   .mockResolvedValueOnce(Response.json({code:'STONES_NOT_ENABLED'},{status:503})))
  const view=render(<StoneBalance playerId="player-a"/>)
  expect(await screen.findByText(/靈石 0/)).toBeVisible()
- view.rerender(<VictorySummary playerId="player-a" peakMatch="old"/>)
+ view.rerender(<MatchConclusion turn={victory} side="red" playerId="player-a" peakMatch="old"/>)
  expect(await screen.findByText('此局無靈石獎勵')).toBeVisible()
- expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+ expect(screen.getByRole('dialog',{name:'論道勝利'})).toBeVisible()
  expect(screen.queryByAltText('')).not.toBeInTheDocument()
  view.rerender(<StoneHistory playerId="player-a"/>)
  expect(await screen.findByText('此環境尚未啟用靈石。')).toBeVisible()
+})
+
+it('keeps the result visible without displaying an unconfirmed reward amount or balance',async()=>{
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({balance:'18'})))
+ render(<MatchConclusion turn={victory} side="red" playerId="player-a" peakMatch="missing-amount"/>)
+ const dialog=screen.getByRole('dialog',{name:'論道勝利'})
+ expect(await within(dialog).findByText('靈石結算尚未確認')).toBeVisible()
+ expect(within(dialog).queryByText(/目前持有|本場獲得/)).toBeNull()
+ expect(within(dialog).getByRole('button',{name:'重新查詢'})).toBeEnabled()
 })
 
 it('pages through confirmed private and peak rewards using the server cursor',async()=>{
@@ -96,16 +109,17 @@ it('pages through confirmed private and peak rewards using the server cursor',as
  expect(await screen.findByText(/山峰對決勝利/)).toBeVisible()
  const gained=within(screen.getByRole('listitem')).getByText('＋2')
  expect(within(gained).getByAltText('')).toHaveAttribute('loading','lazy')
- expect(screen.getAllByAltText('')).toHaveLength(1)
+ expect(screen.getAllByAltText('')).toHaveLength(2)
  expect(fetcher.mock.calls[1]?.[0]).toBe('/pvp/stones?history=1&before=22')
  expect(screen.queryByText(/私人好友對決勝利/)).toBeNull()
 })
 
-it('renders the history balance without an image when there are no reward entries',async()=>{
+it('renders the balance icon without reward entries for an empty history',async()=>{
  vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({balance:'0',entries:[],next:null})))
  render(<StoneHistory playerId="player-a"/>)
  expect(await screen.findByText('尚無靈石取得紀錄。')).toBeVisible()
- expect(screen.queryByAltText('')).not.toBeInTheDocument()
+ expect(screen.getByAltText('')).toHaveAttribute('width','38')
+ expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
 })
 
 it('refreshes a settled wallet once, isolates other players and rereads on remount',async()=>{

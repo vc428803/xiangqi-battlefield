@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useId,useRef,useState,useSyncExternalStore} from 'react'
+import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react'
 import {arenaAccessToken} from '../../lib/supabase/account'
 import {formatHistoryTime} from './historyTime'
 import {confirmBalance,confirmedBalance,listenWallet,nextWalletRead,observeBalance,settledWallet} from './walletUpdates'
@@ -67,19 +67,25 @@ export function StoneBalance({playerId}:{playerId:string}){
  const subscribe=useCallback((listener:()=>void)=>observeBalance(playerId,listener),[playerId])
  const balance=useSyncExternalStore(subscribe,()=>confirmedBalance(playerId))
  const {error,disabled}=useStones<Wallet>(playerId,'',true)
- return <span className="stone-balance" title={error?'靈石餘額暫時無法讀取':'持有靈石'}>靈石 {disabled?'待啟用':error?'—':balance??'…'}</span>
+ return <span className="stone-balance" title={error?'靈石餘額暫時無法讀取':'持有靈石'}>
+  <img src={stoneImageUrl} width={18} height={18} decoding="async" alt=""/>
+  靈石 {disabled?'待啟用':error?'—':balance??'…'}
+ </span>
 }
 
 export function StoneHistory({playerId}:{playerId:string}){
  const [pages,setPages]=useState<string[]>([])
  const cursor=pages.at(-1)
  const {value,error,disabled,retry}=useStones<History>(playerId,'?history=1'+(cursor?'&before='+cursor:''),true)
- return <section aria-label="靈石紀錄"><h3>靈石紀錄</h3>
+ return <section className="stone-ledger" aria-label="靈石紀錄">
   {disabled?<p>此環境尚未啟用靈石。</p>:error?<p role="alert">無法讀取靈石紀錄。 <button onClick={retry}>重試</button></p>:value?<>
-   <p>持有靈石 <strong>{value.balance}</strong> 顆</p>
-   {value.entries.length?<ol className="record-list">{value.entries.map(entry=><li key={entry.id}>
-    <strong><StoneGain amount={entry.amount} lazy/> 靈石</strong> · {entry.mode==='peak'?'山峰對決':'私人好友對決'}勝利<br/>
+   <p className="stone-ledger-balance"><img src={stoneImageUrl} width={38} height={38} decoding="async" alt=""/>
+    持有靈石 <strong>{value.balance}</strong> 顆
+   </p>
+   {value.entries.length?<ol className="stone-ledger-entries">{value.entries.map(entry=><li key={entry.id}>
+    <span>{entry.mode==='peak'?'山峰對決':'私人好友對決'}勝利</span>
     <time dateTime={entry.at}>{formatHistoryTime(entry.at)}</time>
+    <strong><StoneGain amount={entry.amount} lazy/> 靈石</strong>
    </li>)}</ol>:<p>尚無靈石取得紀錄。</p>}
    {value.next&&<button onClick={()=>setPages([...pages,value.next!])}>較早紀錄</button>}
   </>:<p role="status">讀取靈石紀錄中…</p>}
@@ -87,46 +93,21 @@ export function StoneHistory({playerId}:{playerId:string}){
  </section>
 }
 
-function RewardDialog({amount,balance}:{amount:number;balance:string}){
- const dialog=useRef<HTMLDialogElement>(null)
- const trigger=useRef<HTMLButtonElement>(null)
- const title=useId()
- useEffect(()=>{
-  if(dialog.current&&!dialog.current.open)dialog.current.showModal()
- },[])
- return <>
-  <button type="button" ref={trigger} aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}>查看本場獎勵</button>
-  <dialog ref={dialog} className="stone-reward-dialog" aria-labelledby={title} onClose={()=>trigger.current?.focus()}>
-   <h2 id={title}>論道勝利</h2>
-   <div className="stone-reward-item">
-    <p>本場獲得</p>
-    <strong><StoneGain amount={amount} size={64}/> 靈石</strong>
-   </div>
-   <p className="stone-reward-balance">目前持有 <strong>{balance}</strong> 顆靈石</p>
-   <div className="stone-reward-actions">
-    <button type="button" onClick={()=>dialog.current?.close()}>留在棋盤</button>
-    <a href="#world">返回世界地圖</a>
-   </div>
-  </dialog>
- </>
-}
-
-function PeakVictoryReceipt({match,playerId}:{match:string;playerId:string}){
+export function PeakVictoryReceipt({match,playerId}:{match:string;playerId:string}){
  const {value,error,disabled,retry}=useStones<Receipt>(playerId,'?'+new URLSearchParams({mode:'peak',match}).toString())
+ const amount=value?.amount
+ const confirmed=typeof amount==='number'&&Number.isInteger(amount)&&amount>=1&&amount<=5
  useEffect(()=>{
-  if(value&&value.amount!==null)settledWallet(playerId,match)
- },[value,match,playerId])
- if(value&&value.amount!==null)return <RewardDialog amount={value.amount} balance={value.balance}/>
+  if(confirmed)settledWallet(playerId,match)
+ },[confirmed,match,playerId])
+ if(value&&confirmed)return <div className="peak-receipt" role="status">
+  <p>本場獲得</p>
+  <strong><StoneGain amount={amount} size={56}/> 靈石</strong>
+  <p>目前持有 <b>{value.balance}</b> 顆靈石</p>
+ </div>
+ const unconfirmed=error||(value && amount!==null)
  return <>
-  <span role="status">{disabled?'此環境尚未啟用靈石':error?'靈石結算尚未確認':!value?'正在確認本場靈石…':'此局無靈石獎勵'}</span>
-  {error&&<button onClick={retry}>重新查詢</button>}
+  <span role="status">{disabled?'此環境尚未啟用靈石':unconfirmed?'靈石結算尚未確認':!value?'正在確認本場靈石…':'此局無靈石獎勵'}</span>
+  {unconfirmed&&<button onClick={retry}>重新查詢</button>}
  </>
-}
-
-export function VictorySummary({peakMatch,playerId}:{peakMatch?:string;playerId:string}){
- return <section className="victory-stones" aria-label="勝利結算">
-  <strong>論道勝利</strong>
-  {peakMatch?<PeakVictoryReceipt playerId={playerId} match={peakMatch}/>:<span>已計入私人好友對決戰績</span>}
-  <a href="#world">返回地圖</a>
- </section>
 }

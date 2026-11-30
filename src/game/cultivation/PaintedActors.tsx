@@ -4,6 +4,7 @@ import {useTexture} from '@react-three/drei'
 import {InstancedBufferAttribute,InstancedMesh,Matrix4,Object3D,PlaneGeometry,Quaternion,Sphere,ShaderMaterial,SRGBColorSpace,Vector3,type Texture} from 'three'
 import type {registry} from './pieceBatch'
 import {sector} from './sector'
+import {containsPixel,packHitMask} from './hitMask'
 import {clearUploadedRange,markInstanceChanged,setInstanceValue,setInstanceVector4} from './instanceUpdates'
 
 const still={spell:0,hit:0,opacity:1}
@@ -17,9 +18,9 @@ function pixels(texture:Texture){
   const c=document.createElement('canvas');c.width=image.width;c.height=image.height
   const ctx=c.getContext('2d')!;ctx.drawImage(image,0,0)
   const rgba=ctx.getImageData(0,0,c.width,c.height).data
-  const alpha=new Uint8Array(c.width*c.height)
-  for(let i=0;i<alpha.length;i++)alpha[i]=rgba[i*4+3]!
+  const alpha=packHitMask(rgba)
   const mask={width:c.width,height:c.height,alpha}
+  c.width=0;c.height=0
   hitMasks.set(image,mask)
   return mask
 }
@@ -71,7 +72,7 @@ function batch(textures:Texture[],directions:4|8,role?:import('../pieces').Piece
       const tile=frames.getX(n),img=raster[frames.getZ(n)]!
       const x=Math.min(img.width-1,Math.floor((tile%columns+uv.x)*img.width/2))
       const y=Math.min(img.height-1,Math.floor((Math.floor(tile/2)+1-uv.y)*img.height/2))
-      if(img.alpha[y*img.width+x]!>97)hits.push(hit)
+      if(containsPixel(img.alpha,y*img.width+x))hits.push(hit)
     }
   }
 

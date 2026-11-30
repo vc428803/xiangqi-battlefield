@@ -6,7 +6,7 @@ import {useArena} from './useArena'
 import './arena.css'
 import {ChessBoardPlay} from './ChessBoardPlay'
 import {chessVersion} from '../../game/online/xiangqi'
-import {VictorySummary} from '../profile/SpiritStones'
+import {MatchConclusion} from './MatchConclusion'
 import {ArenaClock,ArenaHeading} from './ArenaHud'
 import {PrivateLobby,PrivateRoomActions} from './PrivateLobby'
 import mountains from '../world/mountains.json'
@@ -37,18 +37,18 @@ function PrivateRoomInvite({code}:{code:string}){
 function Table({id,matchId}:{id:string;matchId?:string}){
  const {room,status,message,offset,send,act}=useArena(id,matchId)
  const chess=room?.state&&'lastMove' in room.state&&room.state.match.ruleset_version===chessVersion?room.state:null
+ const mountain=room?.mountainId && mountains.find(p=>p.id===room.mountainId)?.name
  const connected=status==='已連線'
  const lobby=!matchId&&(!room||room.phase==='finished')&&<PrivateRoomActions send={send} connected={connected}/>
  if(chess&&room)return <section className="arena-live" aria-label={matchId?'山峰個人資源戰':'私人真人對戰'}>
  <ChessBoardPlay key={room.code} turn={chess} view={room.side} enabled={connected&&room.phase==='playing'&&room.side===chess.side} act={act}
-  online={{peak:!!matchId,mountain:room.mountainId&&mountains.find(p=>p.id===room.mountainId)?.name,connection:status,
+  online={{peak:!!matchId,mountain,connection:status,
   clock:room.phase==='playing'?<ArenaClock start={chess.turnStartedAt} deadline={chess.turnDeadlineAt} offset={offset}/>:null,
   info:<details className="arena-info"><summary className="hud-button" aria-label="對局資訊" title="對局資訊"><i className="hud-more-icon" aria-hidden="true"/><span>對局資訊</span></summary><div>
    <strong>{matchId?'山峰個人資源戰':'私人真人對戰'}</strong><p>房號 <code>{room.code}</code></p><p>{status} · {message}</p>
    {chess.match.ruleset_version===chessVersion&&room.phase==='playing'&&<button disabled={status!=='已連線'} onClick={()=>{if(window.confirm('確定投降並結束本局？'))act({kind:'RESIGN'})}}>投降</button>}
    {lobby}<a href="#world">返回世界地圖</a></div></details>}}/>
- {room.phase==='finished'&&(chess.timeoutLoser?chess.timeoutLoser!==room.side:chess.match.result?.winner.toLowerCase()===room.side)&&
-  <VictorySummary playerId={id} key={'victory-'+room.code} peakMatch={matchId}/>}
+ {room.phase==='finished' && <MatchConclusion key={'result-'+room.code} turn={chess} side={room.side} playerId={id} peakMatch={matchId} mountain={mountain}/>}
  {status!=='已連線'||(message&&!message.startsWith('對手已連線'))?<p className="arena-notice" role="status">{status} {message}</p>:null}</section>
  if(!matchId&&(!room||room.phase==='waiting'))return <PrivateLobby status={[status,message].filter(Boolean).join(' · ')}>
   {room?<><h2>等待好友入局</h2><p>你是{factionNames[room.side]}，將房號交給另一位修士即可對局。</p>

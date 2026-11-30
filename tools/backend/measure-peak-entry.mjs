@@ -71,7 +71,7 @@ try{
    await cmd('Page.navigate',{url:host.resolvedUrls.local[0]+'?'+mode})
    await until('document.querySelector(".peak-primary")?.tagName==="BUTTON"')
    await until('!!document.querySelector("a.peak-primary")')
-   assert.ok(await read('document.body.textContent.includes("你是紅方")'))
+   assert.equal(await read('document.querySelector(".peak-seat")?.textContent'),'紅方')
    const selected=await read('Date.now()')
    await read('document.querySelector("a.peak-primary").click()')
    const point=await until(`(()=>{const b=document.querySelector('button[aria-label="體修 C10"]');if(!b?.style.left)return false;

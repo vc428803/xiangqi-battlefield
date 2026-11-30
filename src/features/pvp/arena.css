@@ -4,7 +4,6 @@
 .room-invite{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}
 .room-invite input{font:1rem monospace}
 .room-invite button{min-height:44px;cursor:pointer}
-.victory-stones{display:flex;align-items:center;justify-content:center;gap:.5rem 1rem;flex-wrap:wrap;padding:.65rem;color:#f2ddb1;background:#183536;border-top:1px solid #978760}
 .arena-layout{align-items:flex-start}.arena-board{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,62vh);border:2px solid #ad9862}
 .arena-board button{aspect-ratio:1;padding:0;line-height:1;background:#435655;color:#fff;font-size:clamp(.85rem,2.1vh,1.4rem)}
 .arena-board button:disabled{opacity:1}.arena-board [data-side=red]{background:#814c41}.arena-board [data-side=black]{background:#243637}

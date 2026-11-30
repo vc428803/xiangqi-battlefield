@@ -66,7 +66,9 @@ it('defers a hidden draw-boundary read until visible and merges focus with visib
  fireEvent(document,new Event('visibilitychange'));fireEvent.focus(window)
  await act(()=>vi.advanceTimersByTimeAsync(0))
  expect(readPeak).toHaveBeenCalledTimes(2)
- expect(screen.getByRole('link',{name:'前往戰場'})).toHaveAttribute('href','#peak-battle/drawn')
+ expect(screen.getByRole('link',{name:'進入棋盤'})).toHaveAttribute('href','#peak-battle/drawn')
+ expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+ expect(screen.getByRole('status')).toHaveTextContent('進入棋盤查看戰局')
 })
 
 it('cancels the previous mountain read so a late response cannot replace the newly selected mountain',async()=>{
@@ -113,7 +115,9 @@ it('warms the arena for the registered player and displays the authoritative sea
  await act(()=>vi.advanceTimersByTimeAsync(1))
  expect(loadArena).toHaveBeenCalledTimes(1)
  await act(()=>vi.advanceTimersByTimeAsync(1350))
- expect(screen.getByText(/你是紅方.*輪到你行棋/)).toBeVisible()
+ expect(screen.getByText('紅方')).toBeVisible()
+ expect(screen.getByRole('heading',{name:'輪到你行棋'})).toBeVisible()
+ expect(screen.queryByRole('timer',{name:'下次抽選倒數'})).not.toBeInTheDocument()
  expect(screen.getByRole('timer',{name:'本手剩餘時間'})).toHaveTextContent('00:27')
  await act(()=>vi.advanceTimersByTimeAsync(2000))
  expect(screen.getByRole('timer',{name:'本手剩餘時間'})).toHaveTextContent('00:25')
@@ -132,5 +136,23 @@ it('bounds status requests while a selected match deadline remains expired',asyn
  for(const ms of [1000,2000,4000,60000])await act(()=>vi.advanceTimersByTimeAsync(ms))
  expect(readPeak).toHaveBeenCalledTimes(4)
  expect(screen.getByRole('timer',{name:'本手剩餘時間'})).toHaveTextContent('00:00')
- expect(screen.getByRole('link',{name:'前往戰場'})).toBeVisible()
+ expect(screen.getByRole('heading',{name:'確認戰局中'})).toBeVisible()
+ expect(screen.getByRole('link',{name:'進入棋盤'})).toBeVisible()
+})
+
+it('gives a selected black player a neutral opponent-turn clock and switches on the refreshed server turn',async()=>{
+ vi.useFakeTimers();vi.setSystemTime(1000);vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
+ const status={enabled:true,serverTime:new Date(1000).toISOString(),nextDraw:new Date(301000).toISOString(),
+  used:1,personal:1,participants:0,personalLimit:0,status:'selected' as const,matchId:'my-match'}
+ vi.mocked(readPeak).mockResolvedValueOnce({...status,turn:{seat:'black',active:'red',deadline:new Date(31000).toISOString()}})
+  .mockResolvedValueOnce({...status,serverTime:new Date(7000).toISOString(),turn:{seat:'black',active:'black',deadline:new Date(37000).toISOString()}})
+ render(<PeakRegistration mountainId="east" ready/>)
+ await act(()=>vi.advanceTimersByTimeAsync(1))
+ expect(screen.getByText('黑方')).toBeVisible()
+ expect(screen.getByRole('heading',{name:'對手行棋中'}).closest('.peak-match-turn')).toHaveAttribute('data-own-turn','false')
+ await act(()=>vi.advanceTimersByTimeAsync(6000))
+ fireEvent.focus(window)
+ await act(()=>vi.advanceTimersByTimeAsync(0))
+ expect(screen.getByRole('heading',{name:'輪到你行棋'}).closest('.peak-match-turn')).toHaveAttribute('data-own-turn','true')
+ expect(readPeak).toHaveBeenCalledTimes(2)
 })

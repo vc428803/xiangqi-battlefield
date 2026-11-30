@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatHistoryTime } from './historyTime'
+import './jade-register.css'
 import { useBattleRecords, type FirstPageCache, type RecordMode } from './useBattleRecords'
 
 const modes = { peak: '山峰對決', private: '私人好友對決' }
@@ -17,7 +18,7 @@ function percent(rate: number | null) {
 }
 
 function Results({ mode, firstPages }: { mode: RecordMode; firstPages: FirstPageCache }) {
-  const { records, isLoading, error, retry, loadMore } = useBattleRecords(mode, firstPages)
+  const { records, isLoading, error, retry } = useBattleRecords(mode, firstPages)
   const summary = records?.summary
   return <>
     {error && <p role="alert">{error} {!summary && <button onClick={retry}>重試</button>}</p>}
@@ -30,18 +31,17 @@ function Results({ mode, firstPages }: { mode: RecordMode; firstPages: FirstPage
         <div><dt>敗場</dt><dd>{summary.losses}</dd></div>
         <div><dt>和局</dt><dd>{summary.draws}</dd></div>
       </dl>
-      <p>勝率以全部有效完成對局為分母，包含和局。</p>
       {summary.count > 0 ? <>
-        <h4>歷史對局</h4>
+        <h4>最近對局（{records.page.length} 筆）</h4>
         <ol className="record-list">
           {records.page.map(game => <li key={game.key}>
-            <strong>{outcomes[game.outcome]} · {game.opponent ?? '對手名稱未留存'}</strong><br/>
-            {game.key.startsWith('peak:') ? modes.peak : modes.private}{game.mountain && ' · ' + game.mountain}
-            {' · '}{game.plies} 手 · {reasons[game.reason] ?? game.reason}<br/>
-            開始 {formatHistoryTime(game.started)}<br/>結束 {formatHistoryTime(game.ended)}
+            <details><summary>
+              <b className={'result-seal outcome-'+game.outcome}>{outcomes[game.outcome]}</b>
+              <strong>{game.mountain ?? modes[mode]}</strong><span>{game.opponent ?? '對手名稱未留存'}</span>
+              <span>{reasons[game.reason] ?? game.reason}</span><span>{game.plies} 手</span>
+            </summary><small>開始 {formatHistoryTime(game.started)} · 結束 {formatHistoryTime(game.ended)}</small></details>
           </li>)}
         </ol>
-        {records.next && <button disabled={isLoading} onClick={loadMore}>載入較早對局</button>}
       </> : <p>此分類尚無有效完成對局。</p>}
     </>}
   </>
@@ -51,15 +51,8 @@ export function BattleRecords() {
   const [mode, setMode] = useState<RecordMode>('private')
   const [firstPages] = useState<FirstPageCache>(() => new Map())
   return <section aria-label="論道戰績">
-    <h3>論道戰績</h3>
-    <div className="record-filters">
-      <label>對戰分類 <select value={mode} onChange={event => {
-        const value = event.target.value
-        if (value === 'peak' || value === 'private') setMode(value)
-      }}>
-        <option value="peak">{modes.peak}</option>
-        <option value="private">{modes.private}</option>
-      </select></label>
+    <div className="record-filters" role="group" aria-label="對戰分類">
+      {(['peak','private'] as const).map(value=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setMode(value)}>{modes[value]}</button>)}
     </div>
     <Results key={mode} mode={mode} firstPages={firstPages}/>
   </section>
