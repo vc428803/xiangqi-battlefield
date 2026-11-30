@@ -89,3 +89,17 @@ it('bounds source bookkeeping and safely admits new sources once old slots reple
  take(0);expect(()=>take(0)).toThrow()
  now=2000;expect(()=>take('new')).not.toThrow();expect(()=>take(0)).not.toThrow()
 })
+
+it('wakes the next board reader when capacity returns and drops a disconnected waiter',async()=>{
+ const guard=createTraffic(()=>0)
+ const held=['a','b','c'].map(id=>guard.socket(id,'sync'))
+ const gone=vi.fn(),ready=vi.fn(),cancel=guard.whenSyncAvailable(gone)
+ cancel();guard.whenSyncAvailable(ready)
+ expect(()=>guard.socket('d','sync')).toThrow()
+ expect(ready).not.toHaveBeenCalled()
+ held.pop()()
+ await Promise.resolve()
+ expect(ready).toHaveBeenCalledTimes(1);expect(gone).not.toHaveBeenCalled()
+ const d=guard.socket('d','sync')
+ d();held.forEach(release=>release())
+})

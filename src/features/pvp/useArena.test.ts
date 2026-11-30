@@ -31,16 +31,36 @@ it('backs off token-service failures, pauses retries offline, and reconnects onc
 class TestSocket {
  static OPEN=1
  readyState=1
+ onopen?:()=>void
  onmessage?: (event:{data:string})=>void
  onclose?: (event:{code:number})=>void
  send=vi.fn()
  close=vi.fn()
  deliver(packet:object){act(()=>this.onmessage?.({data:JSON.stringify(packet)}))}
- snapshot(seq:number){
-  this.deliver({type:'snapshot',room:{code:'test-room',side:'red',phase:'playing',serverTime:Date.now(),state:{actionSequence:seq}}})
+ snapshot(seq:number,phase='playing',code='test-room'){
+  this.deliver({type:'snapshot',room:{code,side:'red',phase,serverTime:Date.now(),state:{actionSequence:seq}}})
  }
  change(seq:number){this.deliver({type:'change',seq,code:'test-room'})}
 }
+
+it('shows a continuing countdown only in an active room and clears presence when changing rooms',async()=>{
+ const socket=new TestSocket()
+ vi.stubGlobal('isSecureContext',true)
+ vi.stubGlobal('WebSocket',class {constructor(){return socket}})
+ const {result}=renderHook(()=>useArena('test-player'))
+ await waitFor(()=>expect(socket.onmessage).toBeDefined())
+ socket.onopen?.()
+ expect(JSON.parse(String(socket.send.mock.calls[0]?.[0]))).toMatchObject({type:'auth',view:'board-v1'})
+ socket.snapshot(2)
+ socket.deliver({type:'player.disconnected'})
+ expect(result.current.message).toBe('對手已離線，倒數持續中')
+ socket.snapshot(3,'finished')
+ expect(result.current.message).toBe('對手已離線')
+ socket.deliver({type:'player.disconnected'})
+ expect(result.current.message).toBe('對手已離線')
+ socket.snapshot(0,'waiting','next-room')
+ expect(result.current.message).toBe('')
+})
 
 it('coalesces changes while a snapshot is pending and catches up from the last applied sequence',async()=>{
  const socket=new TestSocket()

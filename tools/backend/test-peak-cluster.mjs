@@ -7,6 +7,9 @@ import {copyFileSync,mkdirSync,mkdtempSync,readdirSync,readFileSync} from 'node:
 import {resolve,join} from 'node:path'
 import {connectPeakCluster} from './peak-cluster.mjs'
 
+const options=process.argv.slice(2)
+const benchmark=options.includes('--sync-benchmark')
+const archive=options.find(arg=>!arg.startsWith('--'))
 const tests=resolve('.local-ai/dao-postgres-tests')
 mkdirSync(tests,{recursive:true})
 const cwd=mkdtempSync(join(tests,'lifecycle-'))
@@ -26,15 +29,15 @@ try{
    if(attempt)assert.deepEqual(record,previous)
    previous=record
    if(attempt===1){
-    await checkGameDatabase(db,process.argv[2])
-    await checkRuntime(db,root,sessions[0])
+    await checkGameDatabase(db,archive)
+    await checkRuntime(db,root,sessions[0],benchmark)
    }
   }finally{await db.end()}
  }
- if(process.argv[2]){
+ if(archive){
   const host=join(cwd,'.local-ai','pvp')
   mkdirSync(host,{recursive:true})
-  copyFileSync(resolve(process.argv[2]),join(host,'matches.sqlite'))
+  copyFileSync(resolve(archive),join(host,'matches.sqlite'))
   const migrate=resolve('tools/backend/migrate-game.mjs')
   const env={...process.env,DAO_PEAK_SESSION:sessions[0]}
   const run=()=>execFileSync(process.execPath,[migrate],{cwd,env,windowsHide:true,encoding:'utf8'})

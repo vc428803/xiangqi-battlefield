@@ -21,14 +21,15 @@ export function peakRooms(db,rules){
   if(m.ruleset_version!==rules.chessVersion||m.finished)return null
   return rules.startChess(start,duration)
  }
- async function member(client,player,code,lock=false){
-  const {rows}=await client.query('select * from dao_peak.matches where id=$1 and $2 in(red,black) and started_at is not null'+(lock?' for update':''),[code,player])
+ async function member(client,player,code,lock=false,boardView=false){
+  const fields=boardView?"id,mountain,red,black,finished,started_at,turn_seconds,ruleset_version,state - 'history' as state":"*"
+  const {rows}=await client.query('select '+fields+' from dao_peak.matches where id=$1 and $2 in(red,black) and started_at is not null'+(lock?' for update':''),[code,player])
   if(!rows.length)throw Error('無此戰局權限')
   return rows[0]
  }
- async function snapshot(player,code){
-  const m=await member(db,player,code)
-  return {code,side:m.red===player?'red':'black',phase:m.finished?'finished':'playing',state:board(m),serverTime:Date.now()}
+ async function snapshot(player,code,boardView=false){
+  const m=await member(db,player,code,false,boardView)
+  return {code,mountainId:m.mountain,side:m.red===player?'red':'black',phase:m.finished?'finished':'playing',state:board(m),serverTime:Date.now()}
  }
  async function save(client,m,t,actor,request,intent,now){
   const before=actor===null?t.side:actor===m.red?'red':'black'

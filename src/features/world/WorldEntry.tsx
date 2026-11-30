@@ -1,3 +1,4 @@
+import {loadArena} from '../pvp/loadArena'
 import {lazy,Suspense,useEffect,useState} from 'react'
 
 import {account} from '../../lib/supabase/account'
@@ -5,7 +6,7 @@ import {mountains,type Mountain} from './catalog'
 import '../../styles.css'
 const World=lazy(()=>import('./World'))
 const Board=lazy(()=>import('../pvp/ChessPractice'))
-const Arena=lazy(()=>import('../pvp/Arena'))
+const Arena=lazy(loadArena)
 export default function Entry(){
  useEffect(()=>account.start(),[])
  const [hash,setHash]=useState(location.hash),[selected,select]=useState<Mountain|null>(null)

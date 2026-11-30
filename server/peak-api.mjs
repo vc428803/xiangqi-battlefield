@@ -13,8 +13,18 @@ export async function peakOperation(db,user,op,mountain){
   await client.query(user?'set local role authenticated':'set local role anon')
   const fn={status:'dao_peak_status',enter:'dao_enter_peak',cancel:'dao_cancel_peak'}[op]
   const {rows}=await client.query('select public.'+fn+'($1) as result',[mountain])
+  const result=rows[0].result
+  if(user && op==='status' && result?.status==='selected' && result.matchId){
+   await client.query('reset role')
+   const {rows:[match]}=await client.query(`select finished, deadline,
+    case when red=$2 then 'red' else 'black' end as seat, coalesce(state->>'side','red') as active
+    from dao_peak.matches where id=$1 and $2 in(red,black) and mountain=$3`,[result.matchId,user.id,mountain])
+   if(!match)throw Error('Unconfirmed match seat')
+   if(match.finished)result.status='finished'
+   else if(match.deadline)result.turn={seat:match.seat,active:match.active,deadline:match.deadline.toISOString()}
+  }
   await client.query('commit')
-  return rows[0].result
+  return result
  }catch(error){await client.query('rollback');throw error}finally{client.release()}
 }
 

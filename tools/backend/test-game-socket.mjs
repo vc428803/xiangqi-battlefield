@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
 import {randomUUID} from 'node:crypto'
-import {WebSocket} from 'ws'
+import {testSocketClient} from './test-socket-client.mjs'
 import {attachArena} from '../../server/socket.mjs'
 import {postgresPrivate} from '../../server/postgres-private.mjs'
 import {postgresRecords} from '../../server/player-records.mjs'
@@ -15,27 +15,8 @@ export async function checkGameSocket(pool,rules){
   ids.includes(token)?{id:token,name:'隔離測試',expires:Date.now()+60000}:null)
  await new Promise(r=>server.listen(0,'127.0.0.1',r))
  const peers=[]
- async function connect(id){
-  const ws=new WebSocket('ws://127.0.0.1:'+server.address().port+'/pvp/socket')
-  peers.push(ws)
-  const queue=[]
-  ws.on('message',raw=>queue.push(JSON.parse(raw)))
-  const send=m=>ws.send(JSON.stringify(m))
-  async function take(test){
-   const until=Date.now()+5000
-   for(;;){
-    const index=queue.findIndex(test)
-    if(index>=0)return queue.splice(index,1)[0]
-    const error=queue.find(m=>m.type==='error')
-    if(error)throw Error(error.message)
-    if(Date.now()>until)throw Error('Timed out waiting for game socket')
-    await new Promise(r=>setTimeout(r,10))
-   }
-  }
-  await once(ws,'open');send({type:'auth',token:id})
-  const room=(await take(m=>m.type==='snapshot')).room
-  return {ws,take,send,room,id}
- }
+ const connect=(id,view)=>testSocketClient(server,id,peers,view)
+
  try{
   const a=await connect(ids[0]),b=await connect(ids[1])
   a.send({type:'create'})
@@ -55,12 +36,19 @@ export async function checkGameSocket(pool,rules){
     p.send({type:'sync',after:seq})
     return (await p.take(m=>m.type==='snapshot'&&m.room.state.actionSequence===seq+1)).room.state
    }))
-   assert.deepEqual(states[0],states[1])
+   assert.ok(Array.isArray(states[0].history))
+   if(seq===0)assert.deepEqual(states[0],states[1])
+   else{
+    assert.equal('history' in states[1],false)
+    assert.deepEqual({...states[1],history:states[0].history},states[0])
+   }
    assert.equal(states[0].turnDeadlineAt-states[0].turnStartedAt,30_000)
    if(seq===0){
     const id=sides[1].id
     const closed=once(sides[1].ws,'close');sides[1].ws.close();await closed
-    sides[1]=await connect(id);assert.deepEqual(sides[1].room.state,states[0])
+    sides[1]=await connect(id,'board-v1')
+    assert.equal('history' in sides[1].room.state,false)
+    assert.deepEqual({...sides[1].room.state,history:states[0].history},states[0])
    }
   }
   assert.equal((await postgresRecords(pool,sides[0].id,'private',null)).page[0].reason,'general-captured')

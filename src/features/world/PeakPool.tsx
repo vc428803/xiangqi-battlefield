@@ -2,18 +2,22 @@ import {useCallback,useEffect,useRef,useState} from 'react'
 import {cancelPeak,enterPeak,readPeak,type PeakStatus} from '../../lib/supabase/account'
 import {useCountdown} from '../../lib/useCountdown'
 
+import {loadArena} from '../pvp/loadArena'
+import {settledWallet} from '../profile/walletUpdates'
+
 const focusFreshMs=5000
 
-function DrawCountdown({deadline}:{deadline:number}){
+function DrawCountdown({deadline,label='下次抽選倒數'}:{deadline:number;label?:string}){
  const seconds=useCountdown(deadline)
  const minutes=String(Math.floor(seconds/60)).padStart(2,'0')
- return <strong role="timer" aria-label="下次抽選倒數">{minutes}:{String(seconds%60).padStart(2,'0')}</strong>
+ return <strong role="timer" aria-label={label}>{minutes}:{String(seconds%60).padStart(2,'0')}</strong>
 }
 
-export function PeakPool({mountainId,ready}:{mountainId:string;ready:boolean}){
+export function PeakPool({mountainId,ready,playerId}:{mountainId:string;ready:boolean;playerId?:string}){
  const [data,setData]=useState<PeakStatus|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(false)
  const [offset,setOffset]=useState(0)
  const pendingRead=useRef<AbortController|null>(null),lastRead=useRef(-Infinity)
+ const deadlineChecks=useRef({key:'',count:0})
  const mounted=useRef(false),writing=useRef(false),missedDraw=useRef(false)
  const refresh=useCallback(async()=>{
   if(!mounted.current||writing.current||pendingRead.current)return
@@ -50,12 +54,21 @@ export function PeakPool({mountainId,ready}:{mountainId:string;ready:boolean}){
  },[refresh])
  useEffect(()=>{
   if(!data)return
-  const untilBoundary=Math.max(0,Date.parse(data.nextDraw)-Date.now()-offset)+1500
-  // Only the player's own sealed, unresolved pool needs another read before the next boundary.
-  const delay=data.awaitingWorker?2500+Math.random()*2000:untilBoundary
+  const grace=data.status==='waiting'?350+Math.random()*250:1500
+  const untilBoundary=Math.max(0,Date.parse(data.nextDraw)-Date.now()-offset)+grace
+  const deadline=data.status==='selected'&&data.turn?Date.parse(data.turn.deadline):null
+  const key=data.matchId+'/'+deadline
+  if(key!==deadlineChecks.current.key)deadlineChecks.current={key,count:0}
+  const retries=deadlineChecks.current.count
+  const checkTurn=deadline!==null&&retries<3
+  const delay=checkTurn?Math.max(1000*2**retries,deadline-offset-Date.now()+250):
+   data.awaitingWorker?2500+Math.random()*2000:untilBoundary
   const alarm=setTimeout(()=>{
    if(document.hidden)missedDraw.current=true
-   else void refresh()
+   else{
+    if(checkTurn)deadlineChecks.current.count++
+    void refresh()
+   }
   },delay)
   return ()=>clearTimeout(alarm)
  },[data,offset,refresh])
@@ -71,6 +84,11 @@ export function PeakPool({mountainId,ready}:{mountainId:string;ready:boolean}){
   }catch{if(mounted.current)setError(true)}
   finally{writing.current=false;if(mounted.current)setBusy(false)}
  }
+ useEffect(()=>{
+  if(!ready||!playerId)return
+  if(data?.status==='waiting')void loadArena().catch(()=>{})
+  if(data?.status==='finished'&&data.matchId)settledWallet(playerId,data.matchId)
+ },[data?.status,data?.matchId,ready,playerId])
  const waiting=data?.status==='waiting',selected=data?.status==='selected'
  const personalFull=!!data&&data.personalLimit>0&&data.personal>=data.personalLimit
  const feedback=data&&{waiting:'已報名，等待抽選',selected:'已入選',lost:'本輪未入選',finished:'上一場已結算',idle:''}[data.status]
@@ -82,6 +100,7 @@ export function PeakPool({mountainId,ready}:{mountainId:string;ready:boolean}){
    <div className="peak-quota" aria-hidden="true">{Array.from({length:10},(_,i)=><i key={i} className={i<data.used?'used':undefined}/>)}</div>
    <div className="peak-ledger"><span>今日已成立 {data.used}/10 場</span><span>目前報名 {data.participants} 人</span></div>
    {feedback&&<p className="peak-notice" role="status">{feedback}</p>}
+   {selected&&data.turn&&<p className="peak-notice">你是{data.turn.seat==='red'?'紅':'黑'}方 · {data.turn.seat===data.turn.active?'輪到你行棋':'等待對方行棋'} · <DrawCountdown label="本手剩餘時間" deadline={Date.parse(data.turn.deadline)-offset}/></p>}
    {selected&&data.matchId ? <a className="peak-primary" href={'#peak-battle/'+data.matchId}>前往戰場</a> :
      <button className="peak-primary" disabled={!ready||!data.enabled||busy||selected||(!waiting&&(data.used>=10||personalFull))}
        aria-label={waiting?'取消報名':'報名此山個人資源戰'} onClick={()=>void apply(waiting)}>

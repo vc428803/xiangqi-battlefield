@@ -3,7 +3,7 @@ import {resolveAction} from './settlement.mjs'
 import {randomBytes,randomInt} from 'node:crypto'
 
 // The same authoritative chess engine drives both modes. Only room admission and timeout policy differ.
-export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=180_000){
+export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=30_000){
  async function transaction(work){
   const c=await pool.connect()
   try{await c.query('begin');const value=await work(c);await c.query('commit');return value}
@@ -33,8 +33,9 @@ export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=18
    return code
   })
  }
- async function snapshot(player,code){
-  const r=(await pool.query('select code,s.side,r.phase,r.state from dao_game.private_rooms r join dao_game.private_seats s using(code) where code=$1 and s.player=$2',[code,player])).rows[0]
+ async function snapshot(player,code,boardView=false){
+  const state=boardView?"r.state - 'history' as state":"r.state"
+  const r=(await pool.query('select code,s.side,r.phase,'+state+' from dao_game.private_rooms r join dao_game.private_seats s using(code) where code=$1 and s.player=$2',[code,player])).rows[0]
   if(!r)throw Error('無此對局權限')
   return {...r,serverTime:clock()}
  }

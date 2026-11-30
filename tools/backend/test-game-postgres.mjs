@@ -18,7 +18,7 @@ export async function checkGameDatabase(db,archive){
  const {output}=await bundle.generate({format:'es'});await bundle.close()
  const rules=await import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
  let now=1000
- const rooms=postgresPrivate(db,rules,()=>now)
+ const rooms=postgresPrivate(db,rules,()=>now,180_000) // Archived room created with the previous default.
  if(archive){
   const counts=await importPrivate(db,archive)
   const {rows:before}=await db.query('select mode,match_id,player,ruleset_version,outcome,plies from dao_game.player_results order by player,match_id')

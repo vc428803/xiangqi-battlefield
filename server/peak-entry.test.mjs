@@ -1,11 +1,11 @@
 // @vitest-environment node
 import {afterEach, expect, it, vi} from 'vitest'
-import {mkdtempDisposableSync} from 'node:fs'
-import {createServer, get} from 'node:http'
+import {mkdtempDisposableSync,mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import config from '../vite.config.ts'
-import * as auth from './auth.mjs'
+import * as database from './game-db.mjs'
 import {arenaPlugin} from './plugin.mjs'
 import {gameSession} from './local-game-config.mjs'
 
@@ -41,47 +41,25 @@ it.each([
   expect(settings.define['import.meta.env.VITE_PEAK_REGISTRATION']).toBe(JSON.stringify(enabled ? 'enabled' : 'closed'))
  })
 
-it('serves legacy private history locally and returns JSON 503 for unavailable peak history', async () => {
- const directory = mkdtempDisposableSync(join(tmpdir(), 'dao-records-test-'))
- const middleware = []
- const server = createServer((req, res) => {
-  let index = 0
-  const next = () => middleware[index++](req, res, next)
-  next()
- })
- const outbound = vi.fn(() => { throw Error('Unexpected outbound request') })
- vi.stubGlobal('fetch', outbound)
- vi.spyOn(auth, 'arenaAuthenticator').mockReturnValue(async token => token === 'offline-fixture' ? {id: 'fixture-player'} : null)
- vi.mocked(gameSession).mockReturnValue(null)
- try {
-  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(directory.path)
-  try {
-   await arenaPlugin().configureServer({
-    config: {server: {host: '127.0.0.1'}}, httpServer: server,
-    middlewares: {use: handler => middleware.push(handler)},
-   })
-  } finally { cwd.mockRestore() }
-  await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok))
-  function history(mode, headers = {}) {
-   return new Promise((ok, fail) => {
-    get({hostname: '127.0.0.1', port: server.address().port, path: '/pvp/records?mode=' + mode, headers}, res => {
-     let body = ''
-     res.setEncoding('utf8').on('data', chunk => {body += chunk})
-     res.on('end', () => ok({status: res.statusCode, type: res.headers['content-type'], body}))
-    }).on('error', fail)
-   })
-  }
-  const headers = {authorization: 'Bearer offline-fixture'}
-  expect((await history('peak')).status).toBe(401)
-  expect(await history('peak', headers)).toMatchObject({status: 503, type: 'application/json', body: '{}'})
-  const personal = await history('private', headers)
-  expect(personal.status).toBe(200)
-  expect(JSON.parse(personal.body).summary.count).toBe(0)
-  expect(outbound).not.toHaveBeenCalled()
- } finally {
-  await new Promise(done => server.close(done))
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-  directory.remove()
- }
+it.each(['missing','malformed','database unavailable'])('keeps SQLite sealed when the unified host cannot start: %s',async failure=>{
+ const directory=mkdtempDisposableSync(join(tmpdir(),'dao-cutover-'))
+ const {gameSession:readSession}=await vi.importActual('./local-game-config.mjs')
+ const root=join(directory.path,'.local-ai','pvp')
+ mkdirSync(root,{recursive:true})
+ const marker=join(root,'postgres-cutover.json'),archive=join(root,'matches.sqlite')
+ writeFileSync(archive,'sealed test fixture')
+ if(failure!=='missing')writeFileSync(marker,failure==='malformed'?'{':'{"session":"session-fixture"}')
+ const digest=()=>createHash('sha256').update(readFileSync(archive)).digest('hex')
+ const before=digest(),files=readdirSync(root)
+ vi.mocked(gameSession).mockImplementation(readSession)
+ const db=vi.spyOn(database,'connectGameDatabase').mockRejectedValue(Error('isolated test database offline'))
+ const runtime={config:{root:directory.path,server:{},preview:{}},httpServer:{},middlewares:{use:vi.fn()}}
+ try{
+  for(const start of ['configureServer','configurePreviewServer'])
+   await expect(arenaPlugin()[start](runtime)).rejects.toThrow(failure==='database unavailable'?'offline':'切換紀錄')
+  expect(db).toHaveBeenCalledTimes(failure==='database unavailable'?2:0)
+  expect(runtime.middlewares.use).not.toHaveBeenCalled()
+  expect(readdirSync(root)).toEqual(files)
+  expect(digest()).toBe(before)
+ }finally{db.mockRestore();directory.remove()}
 })

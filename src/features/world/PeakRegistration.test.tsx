@@ -3,6 +3,7 @@ import {render,screen,fireEvent,cleanup,act} from '@testing-library/react'
 import {PeakRegistration} from './PeakRegistration'
 import {enterPeak,readPeak} from '../../lib/supabase/account'
 
+vi.mock('../pvp/loadArena',()=>({loadArena:vi.fn(()=>Promise.resolve({}))}))
 vi.mock('../../lib/supabase/account',()=>({enterPeak:vi.fn(),readPeak:vi.fn(),cancelPeak:vi.fn()}))
 afterEach(()=>{cleanup();vi.unstubAllEnvs();vi.resetAllMocks();vi.restoreAllMocks();vi.useRealTimers()})
 it('keeps entry available after three appearances when the personal cap is disabled',async()=>{
@@ -98,4 +99,38 @@ it('submits only the selected mountain and confirms only after a successful resp
  expect(await screen.findByRole('button',{name:'取消報名'})).toBeEnabled()
  expect(enterPeak).toHaveBeenCalledTimes(2)
  expect(enterPeak).toHaveBeenLastCalledWith('second')
+})
+
+it('warms the arena for the registered player and displays the authoritative seat and deadline after draw',async()=>{
+ const {loadArena}=await import('../pvp/loadArena')
+ vi.useFakeTimers();vi.setSystemTime(1000);vi.spyOn(Math,'random').mockReturnValue(0)
+ vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
+ const status={enabled:true,serverTime:new Date(9000).toISOString(),nextDraw:new Date(10000).toISOString(),
+  used:0,participants:2,personal:0,personalLimit:0,matchId:null,status:'waiting' as const}
+ vi.mocked(readPeak).mockResolvedValueOnce(status).mockResolvedValueOnce({...status,serverTime:new Date(11500).toISOString(),
+  matchId:'fixture-match',status:'selected',turn:{seat:'red',active:'red',deadline:new Date(38500).toISOString()}})
+ render(<PeakRegistration mountainId="east" ready playerId="fixture-player"/>)
+ await act(()=>vi.advanceTimersByTimeAsync(1))
+ expect(loadArena).toHaveBeenCalledTimes(1)
+ await act(()=>vi.advanceTimersByTimeAsync(1350))
+ expect(screen.getByText(/你是紅方.*輪到你行棋/)).toBeVisible()
+ expect(screen.getByRole('timer',{name:'本手剩餘時間'})).toHaveTextContent('00:27')
+ await act(()=>vi.advanceTimersByTimeAsync(2000))
+ expect(screen.getByRole('timer',{name:'本手剩餘時間'})).toHaveTextContent('00:25')
+ expect(readPeak).toHaveBeenCalledTimes(2)
+})
+
+it('bounds status requests while a selected match deadline remains expired',async()=>{
+ vi.useFakeTimers();vi.setSystemTime(10000);vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
+ vi.mocked(readPeak).mockImplementation(()=>Promise.resolve({
+  enabled:true,serverTime:new Date().toISOString(),nextDraw:new Date(310000).toISOString(),used:1,participants:0,
+  personal:1,personalLimit:0,matchId:'late-worker',status:'selected',
+  turn:{seat:'black',active:'red',deadline:new Date(10000).toISOString()},
+ }))
+ render(<PeakRegistration mountainId="east" ready playerId="late-player"/>)
+ await act(()=>vi.advanceTimersByTimeAsync(1))
+ for(const ms of [1000,2000,4000,60000])await act(()=>vi.advanceTimersByTimeAsync(ms))
+ expect(readPeak).toHaveBeenCalledTimes(4)
+ expect(screen.getByRole('timer',{name:'本手剩餘時間'})).toHaveTextContent('00:00')
+ expect(screen.getByRole('link',{name:'前往戰場'})).toBeVisible()
 })

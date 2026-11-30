@@ -2,18 +2,20 @@ import {useCallback,useEffect,useRef,useState} from 'react'
 import {arenaAccessToken} from '../../lib/supabase/account'
 import type {Faction} from '../../game/pieces'
 import type {ArchivedTurn,Intent} from '../../game/online/turn'
-import type {Result} from '../../game/commands/round'
 
 import type {ChessTurn} from '../../game/online/xiangqi'
-interface Room {code:string;side:Faction;phase:'waiting'|'playing'|'finished';state:ArchivedTurn|ChessTurn|null;serverTime:number}
-interface Entry {seq:number;kind:string;side:Faction;result:Result|null}
-type Packet={type:'snapshot';room:Room|null;log?:Entry[]}|{type:'change';seq:number;code:string}|
- {type:'error'|'busy';message:string}|{type:'player.disconnected'|'player.reconnected'}
+export type BoardTurn=Omit<ChessTurn,'history'>
+interface Room {code:string;side:Faction;phase:'waiting'|'playing'|'finished';state:ArchivedTurn|BoardTurn|null;serverTime:number;mountainId?:string}
+type Presence={type:'player.disconnected'|'player.reconnected'}
+type Packet={type:'snapshot';room:Room|null}|{type:'change';seq:number;code:string}|
+ {type:'error'|'busy';message:string}|Presence
 export function useArena(id:string|null,matchId?:string){
  const wire=useRef<WebSocket|null>(null)
  const last=useRef({code:'',seq:0})
- const [room,setRoom]=useState<Room|null>(null),[log,setLog]=useState<Entry[]>([])
- const [status,setStatus]=useState('連線中'),[message,setMessage]=useState('')
+ const [room,setRoom]=useState<Room|null>(null)
+ const [status,setStatus]=useState('連線中'),[notice,setMessage]=useState<string|Presence>('')
+ const message=typeof notice==='string'?notice:notice.type==='player.reconnected'?'對手已連線':
+  room?.phase==='playing'?'對手已離線，倒數持續中':'對手已離線'
  const [offset,setOffset]=useState(0)
  useEffect(()=>{
   let active=true,timer:ReturnType<typeof setTimeout>|undefined,attempt=0,waitingForNetwork=false
@@ -32,7 +34,7 @@ export function useArena(id:string|null,matchId?:string){
    if(!navigator.onLine){retry();return}
    try{
     if(!window.isSecureContext){if(active)setStatus('跨裝置對戰需要受信任的 HTTPS 連線');return}
-    const token=await arenaAccessToken()
+    const token=await arenaAccessToken(id??undefined)
     if(!active)return
     if(!token){setStatus('請先登入');return}
     const url=new URL(matchId?'/peak/socket':'/pvp/socket',location.href)
@@ -46,7 +48,7 @@ export function useArena(id:string|null,matchId?:string){
      requestedThrough=announced.seq
      ws.send(JSON.stringify({type:'sync',after:last.current.seq}))
     }
-    ws.onopen=()=>ws.send(JSON.stringify({type:'auth',token,matchId}))
+    ws.onopen=()=>ws.send(JSON.stringify({type:'auth',token,matchId,view:'board-v1'}))
     ws.onmessage=e=>{
      if(!active)return
      const p=JSON.parse(String(e.data)) as Packet
@@ -63,14 +65,15 @@ export function useArena(id:string|null,matchId?:string){
       if(announced?.code!==p.code||p.seq>announced.seq)announced={code:p.code,seq:p.seq}
       syncIfBehind();return
      }
-     if(p.type!=='snapshot'){setMessage(p.type==='player.disconnected'?'對手已離線，倒數持續中':'對手已連線');return}
+     if(p.type==='player.disconnected'||p.type==='player.reconnected'){setMessage(p);return}
+     if(p.type!=='snapshot')return
      const code=p.room?.code??'', reset=last.current.code!==code
      const seq=p.room?.state?.actionSequence??0
      if(!reset&&seq<last.current.seq)return
      attempt=0;setStatus('已連線');setRoom(p.room)
+     if(reset)setMessage(current=>typeof current==='string'?current:'')
      if(p.room)setOffset(p.room.serverTime-Date.now())
      last.current={code,seq}
-     if(reset||p.log?.length)setLog(old=>Array.from(new Map([...(reset?[]:old),...p.log??[]].map(entry=>[entry.seq,entry])).values()))
      if(reset||(requestedThrough!==null&&seq>=requestedThrough))requestedThrough=null
      syncIfBehind()
     }
@@ -91,5 +94,5 @@ export function useArena(id:string|null,matchId?:string){
   setMessage('');wire.current.send(JSON.stringify(data))
  },[])
  function act(intent:Intent|{kind:'RESIGN'}){send({type:'action',code:room?.code,version:room?.state?.actionSequence,request:crypto.randomUUID(),intent})}
- return {room,log,status,message,offset,send,act}
+ return {room,status,message,offset,send,act}
 }

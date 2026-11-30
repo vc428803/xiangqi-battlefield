@@ -42,7 +42,8 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
  const send=(ws,data)=>{if(ws.readyState===WebSocket.OPEN){if(ws.bufferedAmount>262144)ws.terminate();else ws.send(JSON.stringify(data))}}
  function broadcast(code,fn){for(const peer of channels.get(code)??[])fn(peer)}
  function notify(changes){
-  for(const change of changes)broadcast(change.code,ws=>send(ws,{type:'change',...change}))
+  for(const change of changes)broadcast(change.code,ws=>send(ws,ws.boardView?
+   {type:'change',code:change.code,seq:change.seq,events:change.events}:{type:'change',...change}))
  }
  let alarm,alarmAt=Infinity,checking=false,draining=false,dirty=false,stopped=false
  function arm(at){
@@ -81,15 +82,25 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
  }
  async function sync(ws,code,after,attach=false){
   if(!code){send(ws,{type:'snapshot',room:null});return}
-  const room=await rooms.snapshot(ws.player,code)
+  const room=await rooms.snapshot(ws.player,code,ws.boardView)
   if(ws.readyState!==WebSocket.OPEN||(!attach&&ws.room!==code))return room
   if(ws.room!==code){
-   clearTimeout(ws.readTimer);ws.readTimer=null;ws.after=null
+   clearTimeout(ws.readTimer);ws.readTimer=null;ws.cancelWait?.();ws.cancelWait=null;ws.after=null
    leave(ws);ws.room=code;ws.side=room.side
    if(!channels.has(code))channels.set(code,new Set())
    const group=channels.get(code),first=![...group].some(other=>other.player===ws.player)
    group.add(ws)
    if(first)presence(ws,'player.reconnected')
+  }
+  if(ws.boardView){
+   // Only the authoritative engine needs the position history to adjudicate draws.
+   let state=room.state
+   if(state && 'lastMove' in state && 'history' in state){
+    state={...state}
+    delete state.history
+   }
+   send(ws,{type:'snapshot',room:{...room,state}})
+   return room
   }
   const log=await rooms.history(ws.player,code,after)
   if(ws.room===code)send(ws,{type:'snapshot',room,log})
@@ -99,10 +110,18 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
  // arrive while a snapshot is reading, so never discard that trailing refresh.
  function requestSnapshot(ws,after){
   ws.after=Math.min(ws.after??after,after)
-  if(ws.reading||ws.readTimer||ws.readyState!==WebSocket.OPEN)return
+  if(ws.reading||ws.readTimer||ws.cancelWait||ws.readyState!==WebSocket.OPEN)return
   let release
   try{release=traffic.socket(ws.player,'sync')}catch(error){
    if(!(error instanceof TrafficBusy))throw error
+   if(error.status===503){
+    // One coalesced waiter per live socket. Keep per-player rate limiting on retry.
+    ws.cancelWait=traffic.whenSyncAvailable(()=>{
+     ws.cancelWait=null
+     if(ws.after!==null&&ws.readyState===WebSocket.OPEN)requestSnapshot(ws,ws.after)
+    })
+    return
+   }
    ws.readTimer=setTimeout(()=>{ws.readTimer=null;requestSnapshot(ws,ws.after??0)},error.retryAfter*1000+Math.random()*250)
    return
   }
@@ -129,7 +148,7 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
   ws.on('pong',()=>{ws.alive=true})
   let expires=setTimeout(()=>ws.close(1008),8000)
   ws.on('error',()=>ws.terminate())
-  ws.on('close',()=>{clearTimeout(expires);clearTimeout(ws.readTimer);leave(ws)
+  ws.on('close',()=>{clearTimeout(expires);clearTimeout(ws.readTimer);ws.cancelWait?.();leave(ws)
    if(ws.player){const count=sessions.get(ws.player)-1;if(count)sessions.set(ws.player,count);else sessions.delete(ws.player)}})
   ws.on('message',async bytes=>{
    let release
@@ -153,7 +172,7 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
      if((sessions.get(user.id)??0)>=4){ws.close(1013);return}
      releaseRestore=traffic.restore(user.id)
      sessions.set(user.id,(sessions.get(user.id)??0)+1)
-     ws.player=user.id;ws.validUntil=user.expires
+     ws.player=user.id;ws.validUntil=user.expires;ws.boardView=m.view==='board-v1'
      clearTimeout(expires);expires=setTimeout(()=>ws.close(4001),Math.min(user.expires-Date.now(),2147483647))
      await rooms.rememberPlayer?.(user.id,user.name)
      if(ws.readyState!==WebSocket.OPEN)return

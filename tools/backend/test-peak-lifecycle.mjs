@@ -44,6 +44,7 @@ try{
  assert.equal(outcomes.filter(x=>x.status==='selected').length,20)
  assert.ok(outcomes.every(x=>!x.awaitingWorker))
  const m=games[0],code=m.id
+ assert.equal((await rooms.snapshot(m.red,code)).mountainId,area)
  const action={code,version:0,request:'first',intent:{kind:'MOVE',pieceId:'red-SOLDIER-0',to:{column:0,row:5}}}
  await assert.rejects(rooms.act(m.black,action))
  await Promise.all([rooms.act(m.red,action),rooms.act(m.red,action)])

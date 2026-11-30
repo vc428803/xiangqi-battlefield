@@ -48,6 +48,12 @@ export function createTraffic(clock=()=>performance.now()){
  const active={http:0,sync:0,lobby:0,restore:0,action:0}
  const ceilings={http:4,sync:3,lobby:2,restore:3,action:4}
  const inUse=new Map()
+ const pendingSync=new Set()
+ function wakeReader(){
+  if(active.sync>=ceilings.sync||active.http+active.sync+active.lobby+active.restore>=5)return
+  const first=pendingSync.values().next().value
+  if(first){pendingSync.delete(first);queueMicrotask(()=>{first();wakeReader()})}
+ }
  const counts={http:0,sync:0,lobby:0,restore:0,action:0,limited:0,busy:0}
  const upstream={identity:{requests:0,failed:0,ms:0},profile:{requests:0,failed:0,ms:0}}
  function meter(work){
@@ -68,6 +74,7 @@ export function createTraffic(clock=()=>performance.now()){
    active[lane]--
    const left=inUse.get(group)-1
    if(left)inUse.set(group,left);else inUse.delete(group)
+   wakeReader()
   }
  }
  return {
@@ -80,7 +87,16 @@ export function createTraffic(clock=()=>performance.now()){
   })},
   player(id,lane){meter(()=>account[lane](id))},
   restore(id){return meter(()=>slot('restore',id,2))},
-  socket(id,lane){return meter(()=>{socket[lane](id);return slot(lane,id,lane==='sync'?2:1)})},
+  socket(id,lane){return meter(()=>{
+   const release=slot(lane,id,lane==='sync'?2:1)
+   try{socket[lane](id);return release}catch(error){release();counts[lane]--;throw error}
+  })},
+  whenSyncAvailable(callback){
+   let active=true
+   const run=()=>{if(active)callback()}
+   pendingSync.add(run)
+   return ()=>{active=false;pendingSync.delete(run)}
+  },
   recordUpstream(kind,ok,ms){
    const stats=upstream[kind]
    stats.requests++;stats.ms+=Math.round(ms)

@@ -14,7 +14,7 @@ function createBackend(){
  return createClient(host.origin,key,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}})
 }
 const db=createBackend()
-export interface PeakStatus {enabled:boolean;serverTime:string;nextDraw:string;awaitingWorker?:boolean;used:number;personal:number;personalLimit:number;participants:number;matchId:string|null;status:'waiting'|'lost'|'selected'|'finished'|'idle'}
+export interface PeakStatus {enabled:boolean;serverTime:string;nextDraw:string;awaitingWorker?:boolean;turn?:{seat:'red'|'black';active:'red'|'black';deadline:string};used:number;personal:number;personalLimit:number;participants:number;matchId:string|null;status:'waiting'|'lost'|'selected'|'finished'|'idle'}
 async function peakRequest(op:'enter'|'status'|'cancel',mountain:string,signal?:AbortSignal){
  const token=await arenaAccessToken()
  signal?.throwIfAborted()
@@ -32,10 +32,13 @@ export async function readPeak(mountainId:string,signal?:AbortSignal):Promise<Pe
     ![row.used,row.personal,row.personalLimit,row.participants].every(Number.isSafeInteger)||
     ![row.serverTime,row.nextDraw].every(v=>typeof v==='string'&&Number.isFinite(Date.parse(v)))||
     !(row.matchId===null||typeof row.matchId==='string'))throw Error('Invalid peak response')
+ if(row.turn&&(!['red','black'].includes(row.turn.seat)||!['red','black'].includes(row.turn.active)||
+    typeof row.turn.deadline!=='string'||!Number.isFinite(Date.parse(row.turn.deadline))))throw Error('Invalid peak turn')
  return row as PeakStatus
 }
-export async function arenaAccessToken(){
+export async function arenaAccessToken(expectedPlayer?:string){
  const session=await db?.auth.getSession()
+ if(expectedPlayer&&session?.data.session?.user.id!==expectedPlayer)return undefined
  return session?.data.session?.access_token
 }
 export interface PublicSect {id:string;name:string;emblem:string;faction_color:string;mountain_id:string;mountain_name:string;elevation_meters:number;member_count:number}

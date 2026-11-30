@@ -1,6 +1,7 @@
-import {useEffect,useId,useRef,useState} from 'react'
+import {useCallback,useEffect,useId,useRef,useState,useSyncExternalStore} from 'react'
 import {arenaAccessToken} from '../../lib/supabase/account'
 import {formatHistoryTime} from './historyTime'
+import {confirmBalance,confirmedBalance,listenWallet,nextWalletRead,observeBalance,settledWallet} from './walletUpdates'
 import './spirit-stones.css'
 
 interface Wallet {balance:string}
@@ -16,9 +17,9 @@ function StoneGain({amount,lazy=false,size=22}:{amount:number;lazy?:boolean;size
   loading={lazy?'lazy':'eager'} decoding="async"/></span>
 }
 
-function useStones<T extends Wallet>(query:string,refreshOnReturn=false){
+function useStones<T extends Wallet>(playerId:string,query:string,refreshOnReturn=false){
  const [attempt,setAttempt]=useState(0)
- const [result,setResult]=useState<{query:string;attempt:number;value?:T;error?:boolean;disabled?:boolean}>()
+ const [result,setResult]=useState<{query:string;playerId:string;attempt:number;value?:T;error?:boolean;disabled?:boolean}>()
  const pending=useRef(false),lastRead=useRef(-Infinity)
  useEffect(()=>{
   if(!refreshOnReturn)return
@@ -27,45 +28,52 @@ function useStones<T extends Wallet>(query:string,refreshOnReturn=false){
    pending.current=true
    setAttempt(n=>n+1)
   }
+  const stop=listenWallet(playerId,()=>{setAttempt(n=>n+1)})
+  window.addEventListener('focus',refresh)
   document.addEventListener('visibilitychange',refresh)
-  return ()=>document.removeEventListener('visibilitychange',refresh)
- },[refreshOnReturn])
+  return ()=>{stop();window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
+ },[refreshOnReturn,playerId])
  useEffect(()=>{
-  const controller=new AbortController()
+  const controller=new AbortController(),readOrder=nextWalletRead()
   pending.current=true
   async function read(){
-   const token=await arenaAccessToken()
+   const token=await arenaAccessToken(playerId)
    if(!token||controller.signal.aborted)throw Error()
    const response=await fetch('/pvp/stones'+query,{headers:{Authorization:'Bearer '+token},signal:controller.signal,cache:'no-store'})
    if(response.status===503){
     const failure=await response.json() as {code?:string}
     if(failure.code==='STONES_NOT_ENABLED'){
-     if(!controller.signal.aborted)setResult({query,attempt,disabled:true})
+     if(!controller.signal.aborted)setResult({query,playerId,attempt,disabled:true})
      return
     }
    }
    if(!response.ok)throw Error()
    const value=await response.json() as T
    if(!/^\d+$/.test(value.balance))throw Error()
-   if(!controller.signal.aborted)setResult({query,attempt,value})
+   if(!controller.signal.aborted){
+    confirmBalance(playerId,readOrder,value.balance)
+    setResult({query,playerId,attempt,value})
+   }
   }
-  void read().catch(()=>{if(!controller.signal.aborted)setResult({query,attempt,error:true})})
+  void read().catch(()=>{if(!controller.signal.aborted)setResult({query,playerId,attempt,error:true})})
    .finally(()=>{if(!controller.signal.aborted){lastRead.current=Date.now();pending.current=false}})
   return ()=>controller.abort()
- },[query,attempt])
- const current=result?.query===query&&result.attempt===attempt?result:undefined
+ },[query,attempt,playerId])
+ const current=result?.playerId===playerId&&result.query===query&&result.attempt===attempt?result:undefined
  return {...current,retry:()=>setAttempt(n=>n+1)}
 }
 
-export function StoneBalance(){
- const {value,error,disabled}=useStones<Wallet>('',true)
- return <span className="stone-balance" title={error?'靈石餘額暫時無法讀取':'持有靈石'}>靈石 {disabled?'待啟用':value?.balance??(error?'—':'…')}</span>
+export function StoneBalance({playerId}:{playerId:string}){
+ const subscribe=useCallback((listener:()=>void)=>observeBalance(playerId,listener),[playerId])
+ const balance=useSyncExternalStore(subscribe,()=>confirmedBalance(playerId))
+ const {error,disabled}=useStones<Wallet>(playerId,'',true)
+ return <span className="stone-balance" title={error?'靈石餘額暫時無法讀取':'持有靈石'}>靈石 {disabled?'待啟用':error?'—':balance??'…'}</span>
 }
 
-export function StoneHistory(){
+export function StoneHistory({playerId}:{playerId:string}){
  const [pages,setPages]=useState<string[]>([])
  const cursor=pages.at(-1)
- const {value,error,disabled,retry}=useStones<History>('?history=1'+(cursor?'&before='+cursor:''))
+ const {value,error,disabled,retry}=useStones<History>(playerId,'?history=1'+(cursor?'&before='+cursor:''),true)
  return <section aria-label="靈石紀錄"><h3>靈石紀錄</h3>
   {disabled?<p>此環境尚未啟用靈石。</p>:error?<p role="alert">無法讀取靈石紀錄。 <button onClick={retry}>重試</button></p>:value?<>
    <p>持有靈石 <strong>{value.balance}</strong> 顆</p>
@@ -103,8 +111,11 @@ function RewardDialog({amount,balance}:{amount:number;balance:string}){
  </>
 }
 
-function PeakVictoryReceipt({match}:{match:string}){
- const {value,error,disabled,retry}=useStones<Receipt>('?'+new URLSearchParams({mode:'peak',match}).toString())
+function PeakVictoryReceipt({match,playerId}:{match:string;playerId:string}){
+ const {value,error,disabled,retry}=useStones<Receipt>(playerId,'?'+new URLSearchParams({mode:'peak',match}).toString())
+ useEffect(()=>{
+  if(value&&value.amount!==null)settledWallet(playerId,match)
+ },[value,match,playerId])
  if(value&&value.amount!==null)return <RewardDialog amount={value.amount} balance={value.balance}/>
  return <>
   <span role="status">{disabled?'此環境尚未啟用靈石':error?'靈石結算尚未確認':!value?'正在確認本場靈石…':'此局無靈石獎勵'}</span>
@@ -112,10 +123,10 @@ function PeakVictoryReceipt({match}:{match:string}){
  </>
 }
 
-export function VictorySummary({peakMatch}:{peakMatch?:string}){
+export function VictorySummary({peakMatch,playerId}:{peakMatch?:string;playerId:string}){
  return <section className="victory-stones" aria-label="勝利結算">
   <strong>論道勝利</strong>
-  {peakMatch?<PeakVictoryReceipt match={peakMatch}/>:<span>已計入私人好友對決戰績</span>}
+  {peakMatch?<PeakVictoryReceipt playerId={playerId} match={peakMatch}/>:<span>已計入私人好友對決戰績</span>}
   <a href="#world">返回地圖</a>
  </section>
 }

@@ -1,3 +1,4 @@
+import {checkPostgresSync} from './test-postgres-sync.mjs'
 import assert from 'node:assert/strict'
 import {randomBytes,randomUUID} from 'node:crypto'
 import {rolldown} from 'rolldown'
@@ -8,7 +9,7 @@ import {peakOperation} from '../../server/peak-api.mjs'
 import {postgresPrivate} from '../../server/postgres-private.mjs'
 
 // Called only with the fresh cluster created by test-peak-cluster.mjs.
-export async function checkRuntime(admin,root,session){
+export async function checkRuntime(admin,root,session,benchmark=false){
  const password=randomBytes(32).toString('hex')
  await admin.query('alter table dao_peak.matches disable trigger peak_victory_stones')
  try{
@@ -51,6 +52,14 @@ export async function checkRuntime(admin,root,session){
   const peaks=peakRooms(db,rules)
   await peaks.tick()
   const {rows:[match]}=await admin.query('select id,red,black from dao_peak.matches where pool=$1',[pool])
+  for(const player of [a,b]){
+   const status=await peakOperation(db,player,'status',area)
+   assert.equal(status.matchId,match.id)
+   assert.equal(status.turn.seat,player.id===match.red?'red':'black')
+   assert.equal(status.turn.active,'red')
+   assert.equal(Date.parse(status.turn.deadline),(await peaks.snapshot(player.id,match.id)).state.turnDeadlineAt)
+  }
+  assert.equal((await peakOperation(db,null,'status',area)).turn,undefined)
   const moves=[['red-CANNON-1',1,0],['black-ADVISOR-3',4,1],['red-CANNON-1',4,0]]
   for(const [version,[pieceId,column,row]] of moves.entries()){
    const player=version===1?match.black:match.red
@@ -58,6 +67,9 @@ export async function checkRuntime(admin,root,session){
    assert.equal((await peaks.act(player,action)).length,1)
    assert.deepEqual(await peaks.act(player,action),[])
   }
+  const complete=await peakOperation(db,a,'status',area)
+  assert.equal(complete.status,'finished')
+  assert.equal(complete.turn,undefined)
   const stones=await balance(match.red)
   assert.ok(stones>=1&&stones<=5)
   assert.equal(await balance(match.black),0)
@@ -65,6 +77,7 @@ export async function checkRuntime(admin,root,session){
   assert.equal((await gameStones(db,match.red,new URLSearchParams({history:'1'}))).entries.length,1)
   assert.equal((await db.query('select * from dao_game.stone_rewards')).rowCount,0)
   assert.equal((await db.query('select * from dao_acceptance.own_results')).rowCount,0)
+  if(benchmark)await checkPostgresSync(db,rules)
   console.log('Restricted login: private and peak settlement, single reward, player-scoped reads, and privilege exclusions passed.')
  }finally{await db.end()}
 }
