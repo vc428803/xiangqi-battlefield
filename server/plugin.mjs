@@ -13,7 +13,6 @@ import {peakRooms} from './peak-rooms.mjs'
 import {peakApi} from './peak-api.mjs'
 import {postgresPrivate} from './postgres-private.mjs'
 import {postgresRecords,recordsApi} from './player-records.mjs'
-import {recordsGateway} from './records-gateway.mjs'
 import {stonesApi} from './spirit-stones.mjs'
 import {logTraffic} from './traffic.mjs'
 import * as rules from '../src/game/online/turn.ts'
@@ -56,13 +55,12 @@ export function arenaPlugin(){
   }
   let reader
   server.middlewares.use(stonesApi(authenticate,null))
-  const localRecords=recordsApi({authenticate,read:(...args)=>{
+  server.middlewares.use(recordsApi({authenticate,read:(player,mode,cursor)=>{
+   if(mode!=='private')throw Error('Unified peak database unavailable')
    reader??=new DatabaseSync(resolve(root,'matches.sqlite'),{readOnly:true})
-   return archiveRecords(reader,...args)
-  }})
+   return archiveRecords(reader,player,mode,cursor)
+  }}))
   server.httpServer.once('close',()=>reader?.close())
-  const peakProxy=Object.keys(server.config.server.proxy??{}).some(route=>route.startsWith('^/pvp/records'))
-  server.middlewares.use(recordsGateway(localRecords,peakProxy))
   // Reads do not require ownership of the singleton match scheduler.
   const owner=new DatabaseSync(resolve(root,'host.sqlite'))
   try{owner.exec('begin exclusive')}catch{

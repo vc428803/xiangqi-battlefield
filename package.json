@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite",
     "dev:acceptance": "vite --mode peak-acceptance",
-    "peak:backend": "node tools/backend/peak-local.mjs",
     "game:migrate": "node tools/backend/migrate-game.mjs",
     "game:backup": "node tools/backend/migrate-game.mjs --backup-only",
     "peak:init": "node tools/backend/peak-init.mjs",

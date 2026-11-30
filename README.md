@@ -60,4 +60,4 @@ npm run build
 
 ## 本機遊戲入口
 
-從 [台灣修真界域圖](http://localhost:5173/#world) 登入後，可在同一網站切換世界地圖、宗門、私人對戰及單機演武。隔離山峰資源戰也使用這個入口。一般開發使用 `npm run dev`；開啟山峰驗收模式使用 `npm run dev:acceptance`，搭配獨立的本機山峰後端。5176 是驗收服務埠。啟動條件及資料保留方式見[架構文件](docs/ARCHITECTURE.md)。東京正式資源戰報名維持關閉。
+從 [台灣修真界域圖](http://localhost:5173/#world) 登入後，可在同一網站切換世界地圖、宗門、私人對戰及單機演武。一般開發使用 `npm run dev`。已切換到本機統一 PostgreSQL 的環境可用 `npm run dev:acceptance`，直接在 5173 驗收山峰報名與對戰。啟動條件及資料保留方式見[架構文件](docs/ARCHITECTURE.md)。東京正式資源戰報名維持關閉。

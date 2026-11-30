@@ -1,4 +1,4 @@
--- Exclusively for the loopback dao_peak_test database created by peak-local.mjs.
+-- Exclusively for the loopback dao_peak_test database created by peak-init.mjs.
 do $$ begin if current_database()<>'dao_peak_test' then raise exception 'Acceptance database only'; end if; end $$;
 create schema dao_acceptance;
 revoke all on schema dao_acceptance from public,authenticated,anon;
