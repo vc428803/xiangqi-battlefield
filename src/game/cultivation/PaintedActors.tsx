@@ -5,6 +5,7 @@ import {InstancedBufferAttribute,InstancedMesh,Matrix4,Object3D,PlaneGeometry,Qu
 import type {registry} from './pieceBatch'
 import {sector} from './sector'
 import {containsPixel,packHitMask} from './hitMask'
+import {portraitUrls} from './portraitUrls'
 import {clearUploadedRange,markInstanceChanged,setInstanceValue,setInstanceVector4} from './instanceUpdates'
 
 const still={spell:0,hit:0,opacity:1}
@@ -122,7 +123,7 @@ export interface PaintedProps {
   legacyUrls?:string[];cue?:Cue;idle?:boolean
 }
 export function PaintedActors({entries,gallery,selected,select,role,legacyUrls,stress=false,directions=8,cue,idle=true}:PaintedProps){
-  const urls=useMemo(()=>legacyUrls??['cardinal-red.webp','diagonal-red.webp','cloth.png'].map(file=>import.meta.env.BASE_URL+'portraits/'+role+'/'+file),[role,legacyUrls])
+  const urls=useMemo(()=>legacyUrls??portraitUrls(role),[role,legacyUrls])
   const textures=useTexture(urls)
   const art=useMemo(()=>{
     textures.forEach((t,i)=>{if(!role||i<2)t.colorSpace=SRGBColorSpace})

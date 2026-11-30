@@ -3,6 +3,7 @@ import {cancelPeak,enterPeak,readPeak,type PeakStatus} from '../../lib/supabase/
 import {useCountdown} from '../../lib/useCountdown'
 
 import {loadArena} from '../pvp/loadArena'
+import {warmBoardPortraits} from '../../game/cultivation/portraitUrls'
 import {settledWallet} from '../profile/walletUpdates'
 
 const focusFreshMs=5000
@@ -107,8 +108,19 @@ export function PeakPool({mountainId,ready,playerId,renderDetails}:PeakPoolProps
   finally{writing.current=false;if(mounted.current)setBusy(false)}
  }
  useEffect(()=>{
+  if(!ready||!playerId||data?.status!=='waiting')return
+  const controller=new AbortController()
+  const warm=()=>{if(!document.hidden)void warmBoardPortraits(controller.signal)}
+  void loadArena().catch(()=>{})
+  warm()
+  document.addEventListener('visibilitychange',warm)
+  return ()=>{
+   controller.abort()
+   document.removeEventListener('visibilitychange',warm)
+  }
+ },[data?.status,ready,playerId])
+ useEffect(()=>{
   if(!ready||!playerId)return
-  if(data?.status==='waiting')void loadArena().catch(()=>{})
   if(data?.status==='finished'&&data.matchId)settledWallet(playerId,data.matchId)
  },[data?.status,data?.matchId,ready,playerId])
  const waiting=data?.status==='waiting',selected=data?.status==='selected'

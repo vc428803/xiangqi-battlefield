@@ -4,6 +4,7 @@ import {PeakRegistration} from './PeakRegistration'
 import {enterPeak,readPeak} from '../../lib/supabase/account'
 
 vi.mock('../pvp/loadArena',()=>({loadArena:vi.fn(()=>Promise.resolve({}))}))
+vi.mock('../../game/cultivation/portraitUrls',()=>({warmBoardPortraits:vi.fn(async()=>{})}))
 vi.mock('../../lib/supabase/account',()=>({enterPeak:vi.fn(),readPeak:vi.fn(),cancelPeak:vi.fn()}))
 afterEach(()=>{cleanup();vi.unstubAllEnvs();vi.resetAllMocks();vi.restoreAllMocks();vi.useRealTimers()})
 it('keeps entry available after three appearances when the personal cap is disabled',async()=>{
@@ -105,6 +106,7 @@ it('submits only the selected mountain and confirms only after a successful resp
 
 it('warms the arena for the registered player and displays the authoritative seat and deadline after draw',async()=>{
  const {loadArena}=await import('../pvp/loadArena')
+ const {warmBoardPortraits}=await import('../../game/cultivation/portraitUrls')
  vi.useFakeTimers();vi.setSystemTime(1000);vi.spyOn(Math,'random').mockReturnValue(0)
  vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
  const status={enabled:true,serverTime:new Date(9000).toISOString(),nextDraw:new Date(10000).toISOString(),
@@ -114,7 +116,10 @@ it('warms the arena for the registered player and displays the authoritative sea
  render(<PeakRegistration mountainId="east" ready playerId="fixture-player"/>)
  await act(()=>vi.advanceTimersByTimeAsync(1))
  expect(loadArena).toHaveBeenCalledTimes(1)
+ const signal=vi.mocked(warmBoardPortraits).mock.calls[0]?.[0]
+ expect(signal?.aborted).toBe(false)
  await act(()=>vi.advanceTimersByTimeAsync(1350))
+ expect(signal?.aborted).toBe(true)
  expect(screen.getByText('紅方')).toBeVisible()
  expect(screen.getByRole('heading',{name:'輪到你行棋'})).toBeVisible()
  expect(screen.queryByRole('timer',{name:'下次抽選倒數'})).not.toBeInTheDocument()
