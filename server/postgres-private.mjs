@@ -1,16 +1,12 @@
 
 import {resolveAction} from './settlement.mjs'
+import {withTransaction} from './transaction.mjs'
 import {randomBytes,randomInt} from 'node:crypto'
 
 // The same authoritative chess engine drives both modes. Only room admission and timeout policy differ.
 export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=30_000){
- async function transaction(work){
-  const c=await pool.connect()
-  try{await c.query('begin');const value=await work(c);await c.query('commit');return value}
-  catch(error){await c.query('rollback');throw error}finally{c.release()}
- }
  async function lobby(player,op,wanted){
-  return transaction(async c=>{
+  return withTransaction(pool, async c=>{
    // Serialise admissions, including an empty quick queue. Moves and reads never take this lock.
    await c.query("select pg_advisory_xact_lock(19794031,1)")
    if((await c.query('select 1 from dao_game.private_seats where player=$1 and active',[player])).rowCount)
@@ -57,7 +53,7 @@ export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=30
   return changes
  }
  function act(player,{code,request,version,intent}){
-  return transaction(async c=>{
+  return withTransaction(pool, async c=>{
    const room=(await c.query('select s.side,r.state,r.phase from dao_game.private_rooms r join dao_game.private_seats s using(code) where code=$1 and s.player=$2 for update of r',[code,player])).rows[0]
    if(!room)throw Error('無此對局權限')
    if((await c.query('select 1 from dao_game.private_actions where code=$1 and player=$2 and request=$3',[code,player,request])).rowCount)return []
@@ -70,7 +66,7 @@ export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=30
  }
  const due="deadline is not null and phase='playing' and state#>>'{match,ruleset_version}'='xiangqi-capture-v1'"
  async function drain(){
-  return transaction(async c=>{
+  return withTransaction(pool, async c=>{
    const now=clock(),changes=[]
    const {rows}=await c.query('select code,state from dao_game.private_rooms where '+due+' and deadline<=$1 order by deadline limit 64 for update skip locked',[now])
    for(const row of rows)changes.push(...await expire(c,row.code,row.state,now))

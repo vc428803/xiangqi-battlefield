@@ -3,6 +3,7 @@ import pg from 'pg'
 import {localCluster,localPassword} from './local-postgres.mjs'
 import {postgresRecords} from './player-records.mjs'
 import {readStones} from './spirit-stones.mjs'
+import {withTransaction} from './transaction.mjs'
 
 export async function connectGameDatabase(root,session,password){
  const {data,port}=localCluster(root,session)
@@ -34,19 +35,11 @@ export async function connectGameDatabase(root,session,password){
 
 // Only the verified player ID enters this transaction. SET LOCAL disappears
 // before the connection is reused, including after a query error.
-async function playerRead(pool,player,read){
- const client=await pool.connect()
- let discard=false
- try{
-  await client.query('begin read only')
-  await client.query("select set_config('request.jwt.claim.sub',$1,true)",[player])
-  const result=await read(client)
-  await client.query('commit')
-  return result
- }catch(error){
-  try{await client.query('rollback')}catch{discard=true}
-  throw error
- }finally{client.release(discard)}
+function playerRead(pool, player, read) {
+ return withTransaction(pool, async client => {
+  await client.query("select set_config('request.jwt.claim.sub',$1,true)", [player])
+  return read(client)
+ }, { readOnly: true })
 }
 
 export const gameRecords=(pool,player,mode,cursor)=>playerRead(pool,player,

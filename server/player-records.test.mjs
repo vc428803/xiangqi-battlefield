@@ -31,6 +31,16 @@ describe('論道戰績',()=>{
  it('distinguishes an unavailable database from zero completed games',async()=>{
   expect((await get('mode=peak','verified',null)).status).toBe(503)
  })
+ it('requires both parts of a cursor before requesting older records', async () => {
+  const read = vi.fn(() => makePage([], null))
+  const key = 'private:0123456789abcdef'
+  for (const cursor of ['ended=42', 'key=' + key, 'key=' + key + '&ended=']) {
+   expect((await get('mode=private&' + cursor, 'verified', read)).status).toBe(400)
+  }
+  expect(read).not.toHaveBeenCalled()
+  expect((await get('mode=private&key=' + key + '&ended=42', 'verified', read)).status).toBe(200)
+  expect(read).toHaveBeenCalledExactlyOnceWith('owner', 'private', { key, ended: 42 })
+ })
  it('returns one page and an exclusive cursor; draws count toward the rate',()=>{
   const rows=Array.from({length:21},(_,i)=>({key:'private:'+i,ended:100-i}))
   const r=makePage(rows,{count:30,wins:10,losses:12,draws:8})

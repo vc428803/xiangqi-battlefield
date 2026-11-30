@@ -24,39 +24,65 @@ export function makePage(rows,totals){
  return {page,next:rows.length>size?{ended:last.ended,key:last.key}:null,
   summary:totals?{...totals,rate:totals.count?totals.wins/totals.count:null}:null}
 }
-export function recordsApi({authenticate,read}){
- const traffic=hostTraffic(authenticate)
- const firstPages=new Map()
- return async(req,res,next)=>{
-  if(req.url?.split('?',1)[0]!=='/pvp/records')return next()
-  const url=new URL(req.url,'http://localhost')
-  res.setHeader('Cache-Control','private, no-store')
-  res.setHeader('Content-Type','application/json')
-  const fail=status=>{res.statusCode=status;res.end('{}')}
-  if(req.method!=='GET')return fail(405)
-  const mode=url.searchParams.get('mode')
-  if(!Object.hasOwn(identifiers,mode)||url.searchParams.has('version'))return fail(400)
-  const key=url.searchParams.get('key'),time=url.searchParams.get('ended')
-  if((time===null)!==(key===null)||(key!==null&&(!identifiers[mode].test(key)||!/^\d{1,15}$/.test(time))))return fail(400)
-  const token=req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]
-  if(!token)return fail(401)
-  let release
-  try{
-   release=traffic.http(req,'read')
-   const user=await authenticate(token,'http')
-   if(!user)return fail(401)
-   if(!read)return fail(503)
-   traffic.player(user.id,'read')
-   if(key){
-    res.end(JSON.stringify(await read(user.id,mode,{key,ended:Number(time)})))
-   }else{
-    const owner=user.id+'/'+mode
-    if(!firstPages.has(owner)){
-     const pending=Promise.resolve(read(user.id,mode,null)).finally(()=>firstPages.delete(owner))
-     firstPages.set(owner,pending)
+// A cursor is valid only as a pair for the selected category.
+function parseRecordsQuery(params) {
+  const mode = params.get('mode')
+  if (!Object.hasOwn(identifiers, mode) || params.has('version')) return null
+
+  const key = params.get('key')
+  const ended = params.get('ended')
+  if (key === null && ended === null) return { mode, cursor: null }
+  if (key === null || ended === null || !identifiers[mode].test(key) || !/^\d{1,15}$/.test(ended)) return null
+  return { mode, cursor: { key, ended: Number(ended) } }
+}
+
+export function recordsApi({ authenticate, read }) {
+  const traffic = hostTraffic(authenticate)
+  const pendingFirstPages = new Map()
+
+  function readFirstPage(player, mode) {
+    const key = player + '/' + mode
+    if (!pendingFirstPages.has(key)) {
+      const request = Promise.resolve(read(player, mode, null))
+        .finally(() => pendingFirstPages.delete(key))
+      pendingFirstPages.set(key, request)
     }
-    res.end(JSON.stringify(await firstPages.get(owner)))
-   }
-  }catch(error){if(!respondIfLimited(res,error))fail(503)}finally{release?.()}
- }
+    return pendingFirstPages.get(key)
+  }
+
+  return async (req, res, next) => {
+    if (req.url?.split('?', 1)[0] !== '/pvp/records') return next()
+    const url = new URL(req.url, 'http://localhost')
+    res.setHeader('Cache-Control', 'private, no-store')
+    res.setHeader('Content-Type', 'application/json')
+    function fail(status) {
+      res.statusCode = status
+      res.end('{}')
+    }
+
+    if (req.method !== 'GET') return fail(405)
+    const query = parseRecordsQuery(url.searchParams)
+    if (!query) return fail(400)
+    const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]
+    if (!token) return fail(401)
+
+    let release
+    try {
+      release = traffic.http(req, 'read')
+      const user = await authenticate(token, 'http')
+      if (!user) return fail(401)
+      if (!read) return fail(503)
+      traffic.player(user.id, 'read')
+
+      const { mode, cursor } = query
+      const page = cursor
+        ? await read(user.id, mode, cursor)
+        : await readFirstPage(user.id, mode)
+      res.end(JSON.stringify(page))
+    } catch (error) {
+      if (!respondIfLimited(res, error)) fail(503)
+    } finally {
+      release?.()
+    }
+  }
 }

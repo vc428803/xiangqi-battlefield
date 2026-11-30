@@ -1,11 +1,10 @@
 import {respondIfLimited} from './auth.mjs'
 import {hostTraffic} from './traffic.mjs'
+import {withTransaction} from './transaction.mjs'
 
 // The HTTP adapter resolves the identity before entering this transaction.
 export async function peakOperation(db,user,op,mountain){
- const client=await db.connect()
- try{
-  await client.query('begin')
+ return withTransaction(db, async client=>{
   if(user){
    await client.query("select set_config('request.jwt.claim.sub',$1,true)",[user.id])
    if(op==='enter')await client.query('select dao_acceptance.mirror_verified_player($1,$2)',[user.id,user.name])
@@ -23,9 +22,8 @@ export async function peakOperation(db,user,op,mountain){
    if(match.finished)result.status='finished'
    else if(match.deadline)result.turn={seat:match.seat,active:match.active,deadline:match.deadline.toISOString()}
   }
-  await client.query('commit')
   return result
- }catch(error){await client.query('rollback');throw error}finally{client.release()}
+ })
 }
 
 // Same-origin adapter for the isolated acceptance database. Authentication remains with Tokyo.

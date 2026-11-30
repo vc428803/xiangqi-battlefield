@@ -1,4 +1,5 @@
 import {resolveAction} from './settlement.mjs'
+import {withTransaction} from './transaction.mjs'
 import {EventEmitter} from 'node:events'
 // Only peak admission and settlement can consume a mountain slot.
 export function peakRooms(db,rules){
@@ -9,11 +10,6 @@ export function peakRooms(db,rules){
    (select min(deadline) from dao_peak.matches where not finished and ruleset_version='xiangqi-capture-v1')
   )-clock_timestamp()))*1000 as delay`)
   return delay===null?null:Number(delay)
- }
- async function transaction(work){
-  const client=await db.connect()
-  try{await client.query('begin');const result=await work(client);await client.query('commit');return result}
-  catch(error){await client.query('rollback');throw error}finally{client.release()}
  }
  function board(m){
   if(m.state)return m.state
@@ -42,7 +38,7 @@ export function peakRooms(db,rules){
   return {code:m.id,seq:entry.seq,events}
  }
  async function act(player,{code,intent,request,version}){
-  return transaction(async c=>{
+  return withTransaction(db, async c=>{
    const m=await member(c,player,code,true),t=board(m)
    if((await c.query('select 1 from dao_peak.actions where match_id=$1 and player=$2 and request=$3',[code,player,request])).rowCount)return []
    if(m.ruleset_version!==rules.chessVersion)throw Error('歷史對局僅供查閱')
@@ -54,7 +50,7 @@ export function peakRooms(db,rules){
   })
  }
  async function tick(){
-  return transaction(async c=>{
+  return withTransaction(db, async c=>{
    const pools=await c.query(`select id,expires>clock_timestamp() as valid from dao_peak.pools
     where scheduled and not drawn and draw_after<=clock_timestamp() and exists(select from dao_peak.policy where enabled)
     order by draw_after limit 8 for update skip locked`)

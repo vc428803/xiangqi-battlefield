@@ -1,6 +1,6 @@
 
 import {afterEach,expect,it,vi} from 'vitest'
-import {cleanup,fireEvent,render,screen} from '@testing-library/react'
+import {act,cleanup,fireEvent,render,screen} from '@testing-library/react'
 import {BattleRecords} from './BattleRecords'
 vi.mock('../../lib/supabase/account',()=>({arenaAccessToken:()=>Promise.resolve('test-session')}))
 afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks()})
@@ -62,4 +62,39 @@ it('revalidates an expired first page and paginates with the current server curs
  expect(await screen.findByText(/對手甲/)).toBeVisible()
  expect(screen.getByText(/對手乙/)).toBeVisible()
  expect(fetcher.mock.calls[3]?.[0]).toBe('/pvp/records?mode=private&ended=2000&key=private%3A2')
+})
+
+it('cancels pending pagination when switching categories and keeps the cached first page intact', async () => {
+  const game = { key: 'private:2', ended: 2000, started: 1000, outcome: 'W', opponent: '首場對手', plies: 4, reason: 'timeout' }
+  const firstPage = {
+    summary: { count: 2, wins: 2, losses: 0, draws: 0, rate: 1 },
+    page: [game],
+    next: { key: game.key, ended: game.ended },
+  }
+  let finishOlder!: (response: Response) => void
+  const olderPage = new Promise<Response>(resolve => { finishOlder = resolve })
+  const fetcher = vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(firstPage))
+    .mockReturnValueOnce(olderPage)
+    .mockResolvedValueOnce(Response.json({
+      summary: { count: 0, wins: 0, losses: 0, draws: 0, rate: null }, page: [], next: null,
+    }))
+  vi.stubGlobal('fetch', fetcher)
+  render(<BattleRecords/>)
+  fireEvent.click(await screen.findByRole('button', { name: '載入較早對局' }))
+  await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2))
+  const signal = fetcher.mock.calls[1]?.[1]?.signal
+  expect(signal?.aborted).toBe(false)
+  fireEvent.change(screen.getByLabelText('對戰分類'), { target: { value: 'peak' } })
+  expect(await screen.findByText('此分類尚無有效完成對局。')).toBeVisible()
+  expect(signal?.aborted).toBe(true)
+  await act(async () => {
+    finishOlder(Response.json({ page: [{ ...game, key: 'private:1', opponent: '較早對手' }], next: null, summary: null }))
+    await olderPage
+  })
+  expect(screen.queryByText(/較早對手/)).toBeNull()
+  fireEvent.change(screen.getByLabelText('對戰分類'), { target: { value: 'private' } })
+  expect(await screen.findByText(/首場對手/)).toBeVisible()
+  expect(screen.queryByText(/較早對手/)).toBeNull()
+  expect(fetcher).toHaveBeenCalledTimes(3)
 })
