@@ -98,6 +98,20 @@ try{
   assert.equal(await read('document.querySelector("button[aria-label=棋位標籤]").getAttribute("aria-pressed")'),'true')
   await read('document.querySelector("summary[aria-label=對局資訊]").click()')
   assert.equal(await read('document.querySelector(".arena-info").open'),true)
+  for(const [width,height] of [[1440,900],[768,1024],[390,844]]){
+   await cmd('Emulation.setDeviceMetricsOverride',{width,height,mobile:width<=768,deviceScaleFactor:1})
+   await cmd('Page.navigate',{url:fixture+'?last-ten'})
+   await tap('法修 B1')
+   await until(`!!document.querySelector('.hud-count') && !!document.querySelector('[aria-label="吃子 E1"]')`)
+   assert.ok(await read('document.querySelector(".hud-previous").textContent.includes("D1 → E2")'))
+   assert.equal(await read('document.querySelector(".peak-turn-plaque")?.dataset.ownTurn'),'true')
+   assert.equal(await read('document.querySelector(".hud-clock")?.dataset.urgent'),'true')
+   assert.ok(await read('document.documentElement.scrollWidth<=innerWidth'))
+   const boardHeight=await read('document.querySelector("canvas").getBoundingClientRect().height')
+   const reserved=await read("['--hud-height','--hud-foot'].reduce((sum,key)=>sum+parseFloat(getComputedStyle(document.querySelector('.arena')).getPropertyValue(key)),0)")
+   assert.ok(boardHeight>=height-reserved-2,JSON.stringify({width,height,boardHeight,reserved}))
+   await screenshot('peak-turn-'+width)
+  }
   for(const width of [1300,390]){
    await cmd('Emulation.setDeviceMetricsOverride',{width,height:width>600?790:844,mobile:width<=600,deviceScaleFactor:1})
    await cmd('Page.navigate',{url:fixture+'?width='+width+'#lobby'})

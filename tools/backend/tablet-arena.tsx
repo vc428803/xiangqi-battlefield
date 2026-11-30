@@ -9,7 +9,12 @@ import '../../src/features/pvp/arena.css'
 
 export function TouchFixture(){
  const start=()=>startChess(Date.now(),30_000)
- const [turn,setTurn]=useState(start)
+ const [turn,setTurn]=useState(()=>{
+  if(!new URLSearchParams(location.search).has('last-ten'))return start()
+  const at=Date.now()-21_000
+  const first=advanceChess(startChess(at,30_000),'red',{kind:'MOVE',pieceId:'red-CANNON-1',to:{column:1,row:0}},at+1,3,30_000)
+  return advanceChess(first,'black',{kind:'MOVE',pieceId:'black-ADVISOR-3',to:{column:4,row:1}},at+2,3,30_000)
+ })
  function capturePosition(){
   const next=start()
   next.match.pieces=next.match.pieces.map(p=>p.id==='black-SOLDIER-0'?{...p,position:{column:4,row:7}}:p)

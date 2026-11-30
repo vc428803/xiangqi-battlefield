@@ -37,13 +37,13 @@ export function ChessBoardPlay({turn,view,enabled,act,online}:{turn:BoardTurn;vi
  const outcome=turn.timeoutLoser?factionNames[turn.timeoutLoser]+'超時敗北':match.result?
   (match.result.winner==='DRAW'?'和棋':match.result.winner==='RED'?'紅勝':'黑勝')+' · '+reason:null
  const toggle=()=>labels(value=>!value)
- return <>{online?<ArenaToolbar hud={online} view={view} coordinates={coordinates} toggle={toggle}
+ return <>{online?<ArenaToolbar hud={online} view={view} coordinates={coordinates} toggle={toggle} isMyTurn={enabled}
   status={outcome??(online.connection!=='已連線'?online.connection:side===view?'輪到你':'對手行棋')}/>:
   <div className="chess-toolbar"><strong role="status">{outcome??(factionNames[side]+(match.ruleset_version===legacyChessVersion&&inCheck(match.pieces,side)?'被將，必須應將':'行棋'))}</strong>
    <button aria-pressed={coordinates} onClick={toggle}>棋位標籤</button></div>}
  <div className="arena-layout"><ArenaBoard match={match} move={turn.actionSequence>joinedAt?lastMove:null} side={view} mine={enabled} actingSide={side}
  selected={piece?.id??''} choose={choose} targets={targets} targetKind="move" coordinates={coordinates}/>
- {online?<ArenaFoot turn={turn} piece={piece} count={targets.length} hint={piece&&movementHint[piece.type]} invalid={invalid} enabled={enabled} connection={online.connection}/>:
+ {online?<ArenaFoot turn={turn} piece={piece} count={targets.length} hint={piece&&movementHint[piece.type]} invalid={invalid} enabled={enabled} connection={online.connection} peak={online.peak}/>:
  <aside><p aria-live="polite">{piece?<>{classes[piece.type][1]}（{chessNames[piece.type][piece.faction]}）· {squareName(piece.position)} · {movementHint[piece.type]} · {targets.length===0?'目前無合法落點':invalid?'此處不能落子，請點選標示的位置':`可走 ${targets.length} 處`}</>:enabled?'點選己方修士':!match.result&&!turn.timeoutLoser&&'等待對手行棋'}</p>
  {lastMove&&<p>上一手 {squareName(lastMove.from)} → {squareName(lastMove.to)}{lastMove.capture?'（吃子）':''}</p>}</aside>}</div></>
 }
