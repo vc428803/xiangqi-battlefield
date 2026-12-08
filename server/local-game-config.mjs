@@ -21,8 +21,11 @@ export function gameFeatureFlags({mode,serve,ready,developmentPeak=false}){
 }
 
 export function cloudGameFeatures(env=process.env){
- const world=env.DAO_CLOUD_WORLD==='enabled'
- const peak=env.DAO_CLOUD_PEAK==='enabled'
+ const publicPlaytest=env.RENDER_EXTERNAL_URL==='https://dao-battlefield-playtest.onrender.com'
+  &&env.VITE_SUPABASE_URL==='https://xpdzspepqouaxtogpfhd.supabase.co'
+  &&env.IS_PULL_REQUEST!=='true'
+ const world=(env.DAO_CLOUD_WORLD??(publicPlaytest?'enabled':'closed'))==='enabled'
+ const peak=(env.DAO_CLOUD_PEAK??(publicPlaytest&&world?'enabled':'closed'))==='enabled'
  if(peak&&!world)throw Error('Cloud peak battles require the world roster')
  return {world,peak}
 }
