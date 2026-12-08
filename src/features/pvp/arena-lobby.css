@@ -1,35 +1,38 @@
 .arena.arena-online {padding:0}
-.arena-online:has(.lobby-center) {display:flex;flex-direction:column;background:linear-gradient(#142e2ce6,#123632f2),url('../world/sect-ridge.jpg') center/cover}
+.arena-online:has(.lobby-center) {display:flex;flex-direction:column;background:var(--theme-canvas);overflow:auto}
 .arena-online>.arena-heading {flex:none}
 .arena-heading a {display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;font-size:15px}
 .arena-online>p {margin-inline:var(--hud-pad)}
 .lobby-center {flex:1;display:grid;place-items:center;padding:clamp(16px,4vw,48px)}
-.lobby-card {width:min(100%,1050px);display:grid;grid-template-columns:1.02fr 1fr;border:1px solid #b79b65;box-shadow:0 22px 60px #06161366}
-.lobby-art {position:relative;min-height:450px;display:flex;align-items:flex-end;padding:clamp(24px,3vw,40px);
- background:linear-gradient(0deg,#102f2df5 0%,#173b3747 50%,transparent),url('../world/sect-ridge.jpg') center/cover}
-.lobby-art:before {content:"";position:absolute;inset:9px;border:1px solid #dbca9a68;pointer-events:none}
-.lobby-art h2 {font:700 clamp(28px,3.4vw,44px)/1.35 var(--hud-ming);letter-spacing:.08em;color:#fff0cb;margin:0 0 9px}
-.lobby-art p {margin:0;color:#f4eddb;line-height:1.6}
-.lobby-paper {padding:clamp(22px,3vw,42px);align-content:center;background:linear-gradient(115deg,#f6efdd,#eae0c8);color:#233c32}
+.lobby-card {--jade-surface:var(--theme-paper);width:min(100%,940px);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);color:var(--theme-ink)}
+.lobby-intro {
+  display:flex;align-items:center;padding:clamp(16px,3vw,36px);
+  border-inline-end:1px solid var(--theme-line);
+  background:linear-gradient(145deg,#faf4e8fa 18%,#faf4e8a3),var(--theme-landscape) right 60% / cover no-repeat var(--theme-paper);
+}
+.lobby-intro h2 {color:var(--theme-wine);font:700 clamp(27px,3.4vw,40px)/1.35 var(--hud-ming);letter-spacing:.04em;margin:0 0 9px}
+.lobby-intro p {margin:0;color:var(--theme-muted);line-height:1.6}
+.lobby-paper {min-width:0;padding:clamp(14px,3vw,34px);align-content:center}
 .lobby-paper h2,.room-actions h2 {font:700 24px/1.45 var(--hud-ming);margin:0 0 4px}
 .lobby-paper p,.room-actions p {font:500 15px/1.55 var(--hud-sans);margin:0}
 .arena .room-actions button,.arena .room-invite button {min-height:46px;border-radius:3px;cursor:pointer}
-.arena .room-create {width:100%;margin-top:14px;background:#214a40;color:#fff1cd;border:3px double #bda168;font-size:16px;letter-spacing:.08em}
+.arena .room-create {width:100%;margin-top:14px;background:var(--theme-red);color:var(--theme-light);border:1px solid var(--theme-red);font-size:16px;letter-spacing:.04em}
+.arena .room-create:enabled:hover {background:var(--theme-red-hover)}
 .room-actions hr {border:0;border-top:1px solid #b7a67e;margin:22px 0 18px}
 .room-actions form {display:flex;align-items:flex-end;gap:8px;margin:6px 0 9px}
 .room-actions form label,.room-invite label {flex:1;min-width:0;font-size:14px}
-.arena .room-actions input,.arena .room-invite input {display:block;width:100%;min-height:46px;margin-top:5px;padding:0 10px;background:#fbf7e9;border:1px solid #aa9c79;border-radius:3px;color:#263d34;font:16px var(--hud-sans)}
+.arena .room-actions input,.arena .room-invite input {display:block;width:100%;min-height:46px;margin-top:5px;padding:0 10px;background:#fbf7e9;border:1px solid #aa9c79;border-radius:3px;color:var(--theme-ink);font:16px var(--hud-sans)}
 .arena .room-invite input {font-family:monospace}
 .arena .room-invite {margin-top:18px;align-items:flex-end}
 .room-invite [role=status] {flex-basis:100%;font-size:14px}
-.arena .room-actions form button,.arena .room-invite button {background:#e3d8bc;color:#384a3d;padding-inline:14px;white-space:nowrap}
+.arena .room-actions form button,.arena .room-invite button {background:#e3d8bc;color:var(--theme-wine);padding-inline:14px;white-space:nowrap}
 .arena .room-actions :disabled {opacity:.58;cursor:default}
 .arena .room-quick {padding:0;background:transparent;color:inherit;border:0;text-decoration:underline;text-underline-offset:4px}
-.lobby-paper .lobby-status {margin-top:12px;color:#536154;font-size:13px}
+.lobby-paper .lobby-status {margin-top:12px;color:var(--theme-muted);font-size:13px}
 .arena-info .room-actions {margin-block:14px}
 .arena-info .room-actions h2 {font-size:19px}
 @media(max-width:700px){
  .lobby-card {grid-template-columns:1fr;max-width:480px}
- .lobby-art {min-height:150px;background-position:center 50%}
+ .lobby-intro {border-inline-end:0;border-bottom:1px solid #b9a988}
  .lobby-center {padding:16px}
 }

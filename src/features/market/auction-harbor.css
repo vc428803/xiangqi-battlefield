@@ -1,0 +1,63 @@
+.market-page.market-page--spring > .auction-harbor {
+  --harbor-image: url('./art/auction-harbor.webp');
+  --harbor-position: 65% 43%;
+  --harbor-shade: linear-gradient(0deg, #201611 0%, #201611d9 16%, transparent 45%),
+    linear-gradient(90deg, #201611b3 0%, #20161172 29%, transparent 66%);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-end;
+  gap:.65rem;
+  min-height:clamp(17rem,29vw,22rem);
+  padding:1.1rem clamp(1.1rem,3.5vw,2.6rem) .8rem;
+  background:var(--harbor-shade), var(--harbor-image) var(--harbor-position) / cover no-repeat var(--theme-night);
+}
+
+.market-page.market-page--spring > .auction-harbor[data-view=lot] {
+  min-height:clamp(12rem,20vw,15rem);
+  --harbor-position: 65% 46%;
+}
+
+.market-page.market-page--spring > .auction-harbor[data-view=ledger] {
+  min-height:10rem;
+  --harbor-position: 65% 48%;
+}
+
+.market-page--spring .auction-harbor h1 {
+  padding:0;
+  font-size:clamp(2.05rem,5.4vw,4rem);
+  line-height:1.15;
+  text-shadow:0 2px 15px #100a06;
+}
+
+.market-page--spring .auction-harbor[data-view=ledger] h1 {font-size:clamp(1.65rem,3.3vw,2.5rem)}
+
+.market-page--spring .auction-harbor nav {
+  gap:0 clamp(.65rem,1.8vw,1.4rem);
+  border-top:1px solid #d6b68163;
+  font-size:.91rem;
+}
+
+.market-page--spring .auction-harbor nav a {
+  color:#f4e4c8;
+  text-decoration:none;
+  text-shadow:0 1px 4px #170e08;
+}
+
+.market-page--spring .auction-harbor nav a:is([aria-current=page],:hover,:focus-visible) {
+  color:#ffe19b;
+  text-decoration:underline;
+  text-underline-offset:.32em;
+}
+
+@media (max-width:650px) {
+  .market-page.market-page--spring > .auction-harbor {
+    --harbor-image:url('./art/auction-harbor-mobile.webp');
+    --harbor-shade: linear-gradient(0deg, #201611 3%, #201611ec 30%, #20161171 53%, transparent 80%);
+    min-height:15.7rem;
+    padding:1rem .95rem .55rem;
+    gap:.35rem;
+  }
+  .market-page.market-page--spring > .auction-harbor:is([data-view=lot],[data-view=ledger]) {min-height:13rem}
+  .market-page--spring .auction-harbor nav {gap:0 .7rem;font-size:.83rem}
+}

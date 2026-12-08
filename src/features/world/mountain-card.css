@@ -1,32 +1,11 @@
-.has-summit {
-  grid-template-columns:74px minmax(0,1fr) clamp(310px,28vw,420px);
-}
-.has-summit .mountain-info {
-  --ink:#253d32;
-  --muted:#575e4e;
-  --rule:#b7a680;
-  background:#152e2b;
-  padding:clamp(8px,1vw,16px);
-  border-color:#917950;
-  color:var(--ink);
-  overscroll-behavior:contain;
-}
 .mountain-card {
-  --paper:#eee5d0;
-  background:linear-gradient(120deg,#f4ecd9,var(--paper) 52%,#e7dcc3);
-  border:3px double #bba06a;
-  box-shadow:0 3px 12px #071b1c66;
+  --jade-surface:var(--theme-paper);
+  --jade-edge:clamp(16px,2vw,24px);
+  color:var(--ink);
+  border-color:var(--theme-line);
 }
-.mountain-hero {
-  height:clamp(112px,17vh,175px);
-  background-color:var(--paper);
-  background-position:center;
-  background-size:cover;
-  mask-image:linear-gradient(#000 70%,transparent);
-}
-.resource-ridge {background-image:url('./resource-ridge.jpg')}
-.sect-ridge {background-image:url('./sect-ridge.jpg')}
-.mountain-card-body {padding:0 clamp(15px,1.7vw,27px) 7px}
+.mountain-card a {color:var(--theme-red)}
+.mountain-card-body {padding:4px clamp(8px,1.1vw,14px) 7px}
 .mountain-card .summit-title {
   padding:3px 0 15px;
   border-bottom:1px solid var(--rule);
@@ -61,25 +40,35 @@
 .peak-ledger {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;font-size:12px;color:var(--muted)}
 .mountain-card .peak-primary,.mountain-card .sect-disclosure summary {
   display:grid;place-items:center;width:100%;min-height:44px;
-  border:3px double #a7905b;border-radius:3px;
-  background:#214a40;color:#fff1ce;
-  font:600 17px/1.4 "PMingLiU","Noto Serif TC",serif;
+  border:2px solid var(--theme-stroke);border-radius:var(--theme-control-radius);
+  background:var(--theme-red);color:#fff1ce;
+  font:800 16px/1.4 var(--theme-heading);
   letter-spacing:.13em;text-decoration:none;
   margin:13px 0 0;padding:7px 9px;
 }
-.mountain-card .peak-primary:disabled {background:#53665a;color:#f6efd9;cursor:default}
-.mountain-card .peak-primary:is(a,button:enabled):hover {background:#2d594c}
+.mountain-card .peak-primary:disabled {background:#72646a;color:#fff6ee;cursor:default}
+.mountain-card .peak-primary:is(a,button:enabled):hover {background:var(--theme-red-hover)}
 .peak-personal {margin-top:4px;text-align:center;color:var(--muted);font-size:12px}
+.mountain-info .peak-draw-totals {grid-template-columns:minmax(0,1fr);gap:5px;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--rule);font-size:12px}
+.peak-draw-totals div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
+.mountain-info .peak-draw-totals :is(dt,dd) {border:0;padding:0}
+.peak-draw-totals dt {color:var(--muted)}
+.peak-draw-totals dd {margin:0;font-variant-numeric:tabular-nums}
+.peak-draw-disclosure summary {display:list-item;min-height:44px;align-content:center;color:var(--ink);font-size:13px}
+.peak-draw-disclosure summary::-webkit-details-marker {display:revert}
 .peak-notice {color:#504e3c;font-size:14px;margin:9px 0}
 .peak-registration-status {
   border-inline-start:3px solid #a78c55;background:#e0d4b5;padding:7px 10px;font-weight:600;
 }
 .peak-registration-status[data-status=waiting] {border-color:#426a53;background:#dae0ca;color:#254b38}
+.peak-priority {padding:8px 10px;background:#eadcbc;border:1px solid #ad9151;border-radius:3px;color:#4d3b1f}
+.peak-priority strong,.peak-priority small {display:block}
+.peak-priority small {margin-top:2px;color:#52442a;line-height:1.4}
 .peak-notice button {border:1px solid var(--rule);background:transparent;padding:6px}
 .mountain-ownership {display:flex;align-items:center;gap:14px}
 .sect-crest {
   flex:none;display:grid;place-items:center;width:46px;height:56px;
-  background:linear-gradient(110deg,#253b40,#17272f);
+  background:linear-gradient(110deg,var(--theme-night-raised),var(--theme-night));
   border:3px double #a18a55;clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%);
   font:700 23px/1 serif;padding-bottom:5px;
 }
@@ -87,9 +76,9 @@
 .mountain-ownership p {margin:3px 0;color:var(--muted);font-size:13px}
 .mountain-card summary {cursor:pointer;touch-action:manipulation}
 .mountain-card summary::-webkit-details-marker {display:none}
-.mountain-card .sect-disclosure summary {background:#e3dac0;color:#29463b;display:flex;justify-content:center;align-items:center;gap:8px}
+.mountain-card .sect-disclosure summary {background:#e3dac0;color:var(--theme-wine);display:flex;justify-content:center;align-items:center;gap:8px}
 .geo-disclosure {border-block:1px solid var(--rule)}
-.geo-disclosure summary {min-height:44px;display:flex;justify-content:space-between;align-items:center;color:#344a3b;font-weight:600}
+.geo-disclosure summary {min-height:44px;display:flex;justify-content:space-between;align-items:center;color:var(--theme-wine);font-weight:600}
 .geo-disclosure summary::after,.sect-disclosure summary::after {content:'';width:7px;height:7px;border-right:1px solid;border-bottom:1px solid;transform:rotate(45deg)}
 .mountain-card details[open]>summary::after {transform:rotate(225deg)}
 .geo-disclosure p,.geo-sources {font-size:13px;line-height:1.6}
@@ -97,23 +86,20 @@
 .peak-practice {display:flex;align-items:center;justify-content:space-between;gap:6px}
 .mountain-info .peak-practice .challenge {
   width:auto;min-height:44px;margin:0;padding:4px 0;border:0;
-  font-size:13px;background:none;color:#385747!important;text-decoration:underline;text-underline-offset:3px;
+  font-size:13px;background:none;color:var(--theme-red)!important;text-decoration:underline;text-underline-offset:3px;
 }
 .peak-practice small {font-size:12px;color:var(--muted)}
-.has-summit .mountain-info footer {color:#c3c6ad;line-height:1.5;font-size:11px;margin:12px 3px 0}
-.has-summit .mountain-info footer a {color:#dcd0ad}
 .mountain-card :focus-visible {outline:2px solid #76541d;outline-offset:2px}
 
 /* The draw and the live match share a card. Only the live match takes visual priority. */
 .mountain-card:has(.peak-match-entry) .summit-title {border-bottom:0;text-align:center;padding-bottom:0}
 .mountain-card:has(.peak-match-entry) .peak-name-row {justify-content:center}
 .mountain-card:has(.peak-match-entry) .mountain-seal {display:none}
-.mountain-card:has(.peak-match-entry) .mountain-hero {height:clamp(70px,13dvh,140px)}
 .peak-match-entry {text-align:center;padding:16px 0;color:var(--ink)}
 .peak-match-status {display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;letter-spacing:.08em}
 .peak-match-status::before,.peak-match-status::after {content:'';flex:1;height:1px;background:var(--rule)}
-.peak-seat {padding:2px 9px;border-radius:3px;background:#304744;color:#fff2d8;font-size:14px}
-.peak-seat[data-seat=red] {background:#843d2d}
+.peak-seat {padding:2px 9px;border-radius:3px;background:var(--theme-night-raised);color:#fff2d8;font-size:14px}
+.peak-seat[data-seat=red] {background:var(--theme-red)}
 .peak-match-turn,.peak-match-pending {margin:clamp(14px,2.4dvh,24px) 0}
 .peak-match-turn h4,.peak-match-pending {font:700 clamp(25px,2.8vw,40px)/1.25 "PMingLiU","Noto Serif TC",serif;letter-spacing:.04em}
 .peak-match-turn h4 {margin:0 0 14px}
@@ -126,36 +112,22 @@
 .peak-match-enter span {font-family:system-ui,sans-serif;font-weight:400;letter-spacing:0}
 .mountain-card:has(.peak-match-entry) .geo-disclosure {border-bottom:0}
 .mountain-card:has(.peak-match-entry) .geo-disclosure summary {justify-content:center;gap:10px}
-@media(max-width:720px) {
-  .has-summit .mountain-info {position:relative;padding:5px 8px 8px;max-height:52dvh}
-  .has-summit .mountain-info.expanded {max-height:72dvh}
-  .has-summit .sheet-toggle {position:absolute;float:none;top:8px;right:11px;z-index:1;min-height:44px;padding:0 10px;border-radius:2px}
-  .mountain-hero {height:clamp(48px,8dvh,72px)}
-  .mountain-card-body {padding:0 15px 3px}
-  .mountain-card .summit-title {padding:2px 0 7px}
-  .mountain-card .summit-title h3 {font-size:27px}
-  .mountain-card .summit-title p {margin:2px 0 0}
-  .peak-pool,.mountain-sect {padding:8px 0}
+@media (max-width:720px), (max-width:1024px) and (orientation:portrait) {
+  .mountain-card {--jade-edge:13px}
+  .mountain-card-body {padding:3px 8px}
+  .mountain-card .summit-title {padding:0 0 6px}
+  .mountain-card .summit-title h3 {font-size:25px}
+  .mountain-card .summit-title p {margin:2px 0 0;font-size:13px}
+  .peak-pool,.mountain-sect,.peak-match-entry {padding:6px 0}
   .peak-stats strong {font-size:24px}
   .peak-quota {margin:6px 0 4px}
-  .mountain-card .peak-primary,.mountain-card .sect-disclosure summary {margin-top:8px}
-}
-
-@media (min-width:721px) and (max-width:1024px) and (orientation:portrait) {
-  .has-summit {display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}
-  .has-summit .atlas-nav {flex-direction:row;border-right:0}
-  .has-summit .atlas-nav button {flex:1;padding:9px 3px;min-height:44px}
-  .has-summit .atlas-nav button b {display:none}
-  .has-summit .mountain-info {max-height:51dvh;border:0;border-top:3px double var(--br)}
-  .has-summit .mountain-card {width:min(100%,660px);margin:auto}
-  .has-summit .mountain-info footer {text-align:center}
-}
-@media (max-width:720px), (max-width:1024px) and (orientation:portrait) {
-  .mountain-info:has(.peak-match-entry) {border-radius:14px 14px 0 0;padding:6px 8px max(8px,env(safe-area-inset-bottom))}
-  .mountain-card:has(.peak-match-entry) {border-radius:10px 10px 2px 2px;overflow:hidden}
-  .mountain-card:has(.peak-match-entry) .mountain-hero {height:clamp(32px,5.5dvh,76px)}
-  .peak-match-entry {padding:10px 0}
-  .peak-match-turn {margin:10px 0}
-  .peak-match-turn h4 {margin-bottom:5px}
-  .mountain-card .peak-match-enter {margin-top:8px}
+  .mountain-card .peak-primary,.mountain-card .sect-disclosure summary {margin-top:6px}
+  .peak-match-turn {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0}
+  .peak-match-turn[data-own-turn=true] {padding:3px 6px}
+  .peak-match-turn h4 {margin:0;font-size:17px}
+  .peak-match-clock {font-size:26px}
+  .peak-match-clock-label {display:none}
+  .peak-match-pending {margin:6px 0;font-size:15px}
+  .peak-registration-status {margin-block:5px;padding-block:4px}
+  .mountain-info:not(.expanded) .peak-personal:not(:has(a)) {display:none}
 }

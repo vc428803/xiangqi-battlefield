@@ -9,6 +9,16 @@ interface Room {code:string;side:Faction;phase:'waiting'|'playing'|'finished';st
 type Presence={type:'player.disconnected'|'player.reconnected'}
 type Packet={type:'snapshot';room:Room|null}|{type:'change';seq:number;code:string}|
  {type:'error'|'busy';message:string}|Presence
+
+function reconcileRoom(previous:Room|null,next:Room|null){
+ if(!previous?.state||!next?.state||previous.code!==next.code||previous.side!==next.side||
+    previous.phase!==next.phase||previous.state.actionSequence!==next.state.actionSequence)return next
+ // Replay acknowledgements can carry just a newer server timestamp. Keep the
+ // board reference only if the entire authoritative state still matches.
+ if(JSON.stringify(previous.state)!==JSON.stringify(next.state))return next
+ return {...next,state:previous.state}
+}
+
 export function useArena(id:string|null,matchId?:string){
  const wire=useRef<WebSocket|null>(null)
  const last=useRef({code:'',seq:0})
@@ -48,7 +58,7 @@ export function useArena(id:string|null,matchId?:string){
      requestedThrough=announced.seq
      ws.send(JSON.stringify({type:'sync',after:last.current.seq}))
     }
-    ws.onopen=()=>ws.send(JSON.stringify({type:'auth',token,matchId,view:'board-v1'}))
+    ws.onopen=()=>ws.send(JSON.stringify({type:'auth',token,matchId,view:'board-v1',resumeCode:matchId?undefined:last.current.code||undefined}))
     ws.onmessage=e=>{
      if(!active)return
      const p=JSON.parse(String(e.data)) as Packet
@@ -67,12 +77,15 @@ export function useArena(id:string|null,matchId?:string){
      }
      if(p.type==='player.disconnected'||p.type==='player.reconnected'){setMessage(p);return}
      if(p.type!=='snapshot')return
-     const code=p.room?.code??'', reset=last.current.code!==code
-     const seq=p.room?.state?.actionSequence??0
+     // A private lobby may still receive a historical result from an older host.
+     const room=!matchId&&p.room?.phase==='finished'&&p.room.code!==last.current.code?null:p.room
+     const code=room?.code??'', reset=last.current.code!==code
+     const seq=room?.state?.actionSequence??0
      if(!reset&&seq<last.current.seq)return
-     attempt=0;setStatus('已連線');setRoom(p.room)
+     attempt=0;setStatus('已連線')
+     setRoom(previous=>reconcileRoom(previous,room))
      if(reset)setMessage(current=>typeof current==='string'?current:'')
-     if(p.room)setOffset(p.room.serverTime-Date.now())
+     if(room)setOffset(room.serverTime-Date.now())
      last.current={code,seq}
      if(reset||(requestedThrough!==null&&seq>=requestedThrough))requestedThrough=null
      syncIfBehind()
@@ -93,6 +106,9 @@ export function useArena(id:string|null,matchId?:string){
   if(wire.current?.readyState!==WebSocket.OPEN){setMessage('連線尚未就緒');return}
   setMessage('');wire.current.send(JSON.stringify(data))
  },[])
- function act(intent:Intent|{kind:'RESIGN'}){send({type:'action',code:room?.code,version:room?.state?.actionSequence,request:crypto.randomUUID(),intent})}
+ const code=room?.code,version=room?.state?.actionSequence
+ const act=useCallback((intent:Intent)=>{
+  send({type:'action',code,version,request:crypto.randomUUID(),intent})
+ },[send,code,version])
  return {room,status,message,offset,send,act}
 }

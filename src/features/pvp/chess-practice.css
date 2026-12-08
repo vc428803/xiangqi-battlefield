@@ -1,0 +1,95 @@
+.solo-practice {
+  --solo-line:#bba175;
+  --solo-ivory:#fff0d6;
+  --solo-panel:#24252be8;
+  display:grid;
+  grid-template-rows:auto auto auto minmax(0,1fr);
+  gap:.45rem;
+  height:100dvh;
+  scrollbar-color:#9a815e #24252b;
+  color:var(--solo-ivory);
+  background:
+    linear-gradient(180deg,#17191ff2,#1c232b9e 16%,#202c3429 36%,#202c3414 68%,#171d2785 100%),
+    #aab3b7 url('./art/solo-ink-cloud-sea.webp') center top / cover no-repeat;
+}
+
+.solo-practice > header {
+  gap:.5rem 1rem;
+  padding-bottom:.42rem;
+  border-bottom:1px solid #e4c59a72;
+}
+
+.solo-practice > header h1 {
+  margin:0;
+  font:800 clamp(1.65rem,4.1vw,3.9rem)/1.13 "DFKai-SB","BiauKai",var(--theme-heading);
+  text-shadow:0 2px 9px #17171d;
+}
+
+.solo-practice-actions > button,
+.solo-practice .chess-toolbar > button,
+.solo-practice > header a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:.3rem .72rem;
+  border:1px solid var(--solo-line);
+  border-radius:3px;
+  background:var(--solo-panel);
+  color:var(--solo-ivory);
+  font:700 .84rem/1.2 var(--theme-heading);
+  text-decoration:none;
+  cursor:pointer;
+}
+
+.solo-practice-actions {display:flex;flex-wrap:wrap;gap:.35rem}
+.solo-practice .chess-toolbar {gap:.35rem}
+.solo-practice .chess-toolbar strong {
+  padding:.45rem .7rem;
+  border-inline-start:2px solid var(--solo-line);
+  background:var(--solo-panel);
+  font:750 .94rem/1 var(--theme-heading);
+}
+
+.solo-practice .arena-layout {
+  position:relative;
+  display:block;
+  min-height:0;
+}
+
+.solo-practice .arena-realm {
+  width:100%;
+  min-width:0;
+  height:100%;
+  min-height:310px;
+}
+
+.solo-practice .arena-layout > aside {
+  position:absolute;
+  inset:0 0 auto auto;
+  width:clamp(10rem,17vw,15rem);
+  padding:.62rem .78rem;
+  border:1px solid var(--solo-line);
+  border-radius:4px;
+  background:var(--solo-panel);
+  color:var(--solo-ivory);
+  font-size:.86rem;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+  pointer-events:none;
+}
+
+.solo-practice .arena-layout > aside p {margin:0}
+.solo-practice .arena-layout > aside p + p {margin-top:.5rem}
+
+@media (max-width:860px) {
+  .solo-practice {display:block}
+  .solo-practice > header {margin-bottom:.45rem}
+  .solo-practice .chess-toolbar {margin-block:.45rem}
+  .solo-practice .arena-realm {height:clamp(310px,65dvh,720px)}
+  .solo-practice .arena-layout > aside {position:static;width:100%;max-width:none;margin-top:.45rem}
+}
+
+@media (max-width:560px) {
+  .solo-practice .arena-realm {height:clamp(310px,61dvh,520px)}
+  .solo-practice > header a {padding-inline:.48rem;font-size:.76rem}
+}

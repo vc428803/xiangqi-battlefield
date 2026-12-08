@@ -2,6 +2,7 @@ import type {ReactNode} from 'react'
 import type {PublicSect} from '../../lib/supabase/account'
 import {checks, type Mountain} from './catalog'
 import {PeakRegistration} from './PeakRegistration'
+import '../../panel-frame.css'
 
 interface MountainCardProps {
   mountain: Mountain
@@ -12,14 +13,16 @@ interface MountainCardProps {
   practiceAccess: string
   ready: boolean
   playerId?: string
+  drawSummary?: ReactNode
 }
 
-export function MountainCard({mountain,sect,directoryStatus,isOwnSect,practice,practiceAccess,ready,playerId}: MountainCardProps) {
+export function MountainCard({mountain,sect,directoryStatus,isOwnSect,practice,practiceAccess,ready,playerId,drawSummary}: MountainCardProps) {
   const audit = checks[mountain.id]
   const stamp = sect ? ['永久','山門'] : ['資源','山峰']
   const practiceLink = <div className="peak-practice"><button className="challenge" onClick={practice}>單機演武 ↗</button><small title={practiceAccess}>勝負不移轉領地</small></div>
   function renderDetails(poolFacts?: ReactNode) {
-    return <>
+    return <div className="mountain-card-details">
+      {drawSummary}
       <details className="geo-disclosure"><summary>{poolFacts ? '山峰詳情' : '地理詳情'}</summary>
         {poolFacts}
         <dl><dt>山峰位置</dt><dd>{mountain.latitude.toFixed(5)}° N<br/>{mountain.longitude.toFixed(5)}° E</dd>
@@ -32,10 +35,9 @@ export function MountainCard({mountain,sect,directoryStatus,isOwnSect,practice,p
         {poolFacts && practiceLink}
       </details>
       {!poolFacts && practiceLink}
-    </>
+    </div>
   }
-  return <article className="mountain-card" aria-labelledby="selected-mountain">
-    <div className={'mountain-hero '+(sect?'sect-ridge':'resource-ridge')} aria-hidden="true"/>
+  return <article className="mountain-card jade-frame" aria-labelledby="selected-mountain">
     <div className="mountain-card-body">
       <header className="summit-title">
         <div className="peak-name-row">

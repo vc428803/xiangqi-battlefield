@@ -5,16 +5,21 @@ import {withTransaction} from './transaction.mjs'
 const peakProcedures={status:'dao_peak_status',enter:'dao_enter_peak',cancel:'dao_cancel_peak'}
 
 // The HTTP adapter resolves the identity before entering this transaction.
-export async function peakOperation(db,user,op,mountain){
+export async function peakOperation(db,user,op,mountain,requireHost,drawTotals=false){
  return withTransaction(db, async client=>{
   if(user){
    await client.query("select set_config('request.jwt.claim.sub',$1,true)",[user.id])
-   if(op==='enter')await client.query('select dao_acceptance.mirror_verified_player($1,$2)',[user.id,user.name])
+   if(op==='enter'){
+    await requireHost?.(client,user.id)
+    await client.query('select dao_acceptance.mirror_verified_player($1,$2)',[user.id,user.name])
+   }
   }
   await client.query(user?'set local role authenticated':'set local role anon')
   const fn=peakProcedures[op]
-  const {rows}=await client.query('select public.'+fn+'($1) as result',[mountain])
-  const result=rows[0].result
+  const includeTotals=drawTotals&&user&&op==='status'
+  const totalsQuery=includeTotals?', public.dao_my_peak_draw_totals($1) as draw_totals':''
+  const {rows:[{result,draw_totals}]}=await client.query('select public.'+fn+'($1) as result'+totalsQuery,[mountain])
+  if(draw_totals)result.drawTotals=draw_totals
   if(!user||op!=='status'||result?.status!=='selected'||!result.matchId)return result
 
   await client.query('reset role')
@@ -29,9 +34,21 @@ export async function peakOperation(db,user,op,mountain){
 }
 
 // Same-origin adapter for the isolated acceptance database. Authentication remains with Tokyo.
-export function peakApi(db,authenticate,entryCommitted){
+export function peakApi(db,authenticate,entryCommitted,requireHost,drawTotals=false){
  const traffic=hostTraffic(authenticate)
  const publicReads=new Map()
+ let waitingRead,waitingSnapshot
+ function readWaitingPeaks(){
+  if(waitingSnapshot?.expires>Date.now())return waitingSnapshot.result
+  if(waitingRead)return waitingRead
+  const pending=db.query('select dao_acceptance.waiting_peaks($1) as result',[Boolean(requireHost)])
+   .then(({rows:[{result}]})=>{
+    if(waitingRead===pending)waitingSnapshot={result,expires:Math.min(Date.now()+5000,Date.parse(result.nextDraw))}
+    return result
+   }).finally(()=>{if(waitingRead===pending)waitingRead=undefined})
+  waitingRead=pending
+  return pending
+ }
  function readPublicStatus(mountain){
   if(!publicReads.has(mountain)){
    publicReads.set(mountain,peakOperation(db,null,'status',mountain).finally(()=>publicReads.delete(mountain)))
@@ -39,28 +56,37 @@ export function peakApi(db,authenticate,entryCommitted){
   return publicReads.get(mountain)
  }
  return async (req,res,next)=>{
+  const waiting=req.url==='/peak-api/waiting'
   const match=/^\/peak-api\/(status|enter|cancel)\/([a-zA-Z0-9_-]{1,100})$/.exec(req.url??'')
-  if(!match)return next()
-  const [,op,mountain]=match
+  if(!waiting&&!match)return next()
+  const [,op,mountain]=match??[]
+  const reading=waiting||op==='status'
   res.setHeader('Cache-Control','no-store')
-  if(req.method!==(op==='status'?'GET':'POST')){res.statusCode=405;res.end();return}
+  if(req.method!==(reading?'GET':'POST')){res.statusCode=405;res.end();return}
   if(req.headers['transfer-encoding']||Number(req.headers['content-length']??0)!==0){res.statusCode=400;res.end();return}
   const token=req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]
-  if(!token&&(req.headers.authorization!==undefined||op!=='status')){res.statusCode=401;res.end();return}
-  const lane=op==='status'?'read':'write'
+  if(!token&&(req.headers.authorization!==undefined||!reading)){res.statusCode=401;res.end();return}
+  const lane=reading?'read':'write'
   let release
   try{
    release=traffic.http(req,lane)
    const user=token?await authenticate(token,'http'):null
    if(token&&!user){res.statusCode=401;res.end();return}
    if(user)traffic.player(user.id,lane)
-   const result=await (op==='status'&&!user?readPublicStatus(mountain):peakOperation(db,user,op,mountain))
+   if(waiting){
+    const result=await readWaitingPeaks()
+    res.setHeader('Content-Type','application/json')
+    res.end(JSON.stringify({...result,serverTime:new Date().toISOString()}))
+    return
+   }
+   const result=await (op==='status'&&!user?readPublicStatus(mountain):peakOperation(db,user,op,mountain,requireHost,drawTotals))
+   if(!reading){waitingRead=undefined;waitingSnapshot=undefined}
    if(op==='enter')entryCommitted?.()
    res.setHeader('Content-Type','application/json');res.end(JSON.stringify(result))
   }catch(error){
    if(respondIfLimited(res,error))return
-   res.statusCode=409
-   res.end('無法確認山峰狀態或資格')
+   res.statusCode=waiting?503:409
+   res.end(waiting?'候戰山峰暫時無法讀取':'無法確認山峰狀態或資格')
   }finally{release?.()}
  }
 }

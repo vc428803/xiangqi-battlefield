@@ -3,10 +3,12 @@ import {hostTraffic} from './traffic.mjs'
 const balanceSql='coalesce((select balance from dao_game.stone_wallets where player=$1),0)::text'
 const matchIds={private:/^[a-f0-9]{16}$/,peak:/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/}
 
-export async function readStones(pool,player,params){
+export async function readStones(pool,player,params,journey=false){
  if(params.has('mode')){
+  const includeJourney=journey&&params.get('mode')==='peak'
   const {rows:[row]}=await pool.query(`select ${balanceSql} balance,
-   (select amount from dao_game.stone_rewards where player=$1 and mode=$2 and match_id=$3) amount`,
+   (select amount from dao_game.stone_rewards where player=$1 and mode=$2 and match_id=$3) amount
+   ${includeJourney?', dao_market.peak_journey_receipt($1,$3::uuid) journey':''}`,
    [player,params.get('mode'),params.get('match')])
   return row
  }

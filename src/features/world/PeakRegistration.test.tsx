@@ -21,6 +21,21 @@ it('keeps unapproved registration closed even for an established player',()=>{
  expect(enterPeak).not.toHaveBeenCalled()
  expect(readPeak).not.toHaveBeenCalled()
 })
+it('shows the signed-in player’s mountain-specific draw totals from the status response',async()=>{
+ vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
+ const lastSelectedAt='2026-12-07T03:45:00.000Z'
+ vi.mocked(readPeak).mockResolvedValue({enabled:true,serverTime:new Date().toISOString(),
+  nextDraw:new Date(Date.now()+300000).toISOString(),used:4,participants:0,personal:0,personalLimit:0,
+  matchId:null,status:'lost',drawTotals:{validEntries:4,notSelected:3,lastSelectedAt,consecutiveNotSelected:3,priorityAfter:3}})
+ render(<PeakRegistration mountainId="east" ready playerId="player"/>)
+ const totals=await screen.findByLabelText('我的此山抽選紀錄')
+ expect(totals).toHaveTextContent('有效報名4 次')
+ expect(totals).toHaveTextContent('累計未中選3 次')
+ expect(totals).toHaveTextContent('連續未中選3 次 · 已符合優先')
+ expect(screen.getByText('下輪具優先抽選資格')).toBeVisible()
+ expect(totals.querySelector('time')).toHaveAttribute('datetime',lastSelectedAt)
+ expect(readPeak).toHaveBeenCalledTimes(1)
+})
 
 it('advances the draw clock using server time without re-reading the peak on each tick',async()=>{
  vi.useFakeTimers()

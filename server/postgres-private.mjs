@@ -4,10 +4,11 @@ import {withTransaction} from './transaction.mjs'
 import {randomBytes,randomInt} from 'node:crypto'
 
 // The same authoritative chess engine drives both modes. Only room admission and timeout policy differ.
-export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=30_000){
+export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=30_000,requireHost){
  async function joinWaitingRoom(client,player,code){
-  const {rows:[host]}=await client.query("select s.side from dao_game.private_rooms r join dao_game.private_seats s using(code) where code=$1 and phase='waiting' for update of r",[code])
+  const {rows:[host]}=await client.query("select s.player,s.side from dao_game.private_rooms r join dao_game.private_seats s using(code) where code=$1 and phase='waiting' for update of r",[code])
   if(!host)throw Error('房間無法加入')
+  await requireHost?.(client,host.player)
 
   const turn=rules.startChess(clock(),newTurnMilliseconds)
   const side=host.side==='red'?'black':'red'
@@ -30,6 +31,7 @@ export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=30
   return withTransaction(pool, async c=>{
    // Serialise admissions, including an empty quick queue. Moves and reads never take this lock.
    await c.query("select pg_advisory_xact_lock(19794031,1)")
+   await requireHost?.(c,player)
    if((await c.query('select 1 from dao_game.private_seats where player=$1 and active',[player])).rowCount)
     throw Error('已有對局，請繼續目前棋局')
    const quick=op==='quick'
@@ -87,7 +89,13 @@ export function postgresPrivate(pool,rules,clock=Date.now,newTurnMilliseconds=30
  }
  return {lobby,snapshot,act,drain,
   async nextDeadline(){const d=(await pool.query('select min(deadline) d from dao_game.private_rooms where '+due)).rows[0].d;return d===null?null:Number(d)},
-  async restore(player){return (await pool.query('select code from dao_game.private_seats join dao_game.private_rooms using(code) where player=$1 order by active desc,ordinal desc limit 1',[player])).rows[0]?.code},
+  async restore(player,resumeCode){
+   const {rows:[seat]}=await pool.query(`select coalesce(
+    (select code from dao_game.private_seats where player=$1 and active),
+    (select code from dao_game.private_seats where player=$1 and code=$2)
+   ) as code`,[player,resumeCode??null])
+   return seat.code??undefined
+  },
   async history(player,code,after){return (await pool.query('select entry from dao_game.private_actions a join dao_game.private_seats s using(code) where s.player=$1 and code=$2 and seq>$3 order by seq limit 64',[player,code,after])).rows.map(r=>r.entry)},
   async rememberPlayer(player,name){if(name)await pool.query('insert into dao_game.private_names values($1,$2) on conflict(player) do update set name=excluded.name where dao_game.private_names.name<>excluded.name',[player,name])}
  }

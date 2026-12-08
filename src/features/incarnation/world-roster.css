@@ -1,0 +1,155 @@
+.incarnation-roster {
+  --roster-paper:#f4ebda;
+  --roster-rule:#b99970;
+  --roster-ink:#392922;
+  height:100dvh;
+  overflow:auto;
+  scroll-padding-block:.8rem;
+  padding:clamp(.6rem,2.8vw,2rem);
+  background:#2b231f;
+  color:var(--roster-ink);
+  font-family:var(--theme-font);
+}
+.incarnation-roster :where(button,input,a):focus-visible {outline:2px solid #9b432d;outline-offset:2px}
+.incarnation-roster button {
+  min-height:44px;
+  padding:.38rem .7rem;
+  border:1px solid #a48761;
+  border-radius:var(--theme-control-radius);
+  background:#f8efdd;
+  color:#642e25;
+  font:600 .87rem var(--theme-font);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.incarnation-roster button:hover:not(:disabled) {background:#ead5bb}
+.incarnation-roster button:disabled {opacity:.55;cursor:default}
+.incarnation-roster a {color:#6d2f25;text-underline-offset:.22em}
+.incarnation-roster-head,.roster-spread {max-width:72rem;margin-inline:auto}
+.incarnation-roster-head {
+  margin-bottom:clamp(.65rem,1.7vw,1.1rem);
+  padding:.38rem clamp(.7rem,2.6vw,1.75rem) clamp(.68rem,1.4vw,1.15rem);
+  border:3px double #947752;
+  border-bottom-color:#a76e48;
+  background:linear-gradient(90deg,#f2e7d6 20%,#f2e7d6d6 56%,#f2e7d67d),var(--theme-landscape) right 57% / cover no-repeat;
+}
+.incarnation-roster-head nav {display:flex;justify-content:space-between;align-items:center;gap:.35rem .8rem;flex-wrap:wrap}
+.incarnation-roster-head a {display:inline-flex;align-items:center;min-height:44px;font-size:.88rem}
+.incarnation-roster h1 {
+  margin:.08rem 0 0;
+  color:#582b22;
+  font:800 clamp(1.9rem,4.8vw,3.35rem)/1.18 var(--theme-heading);
+  letter-spacing:.1em;
+}
+.roster-spread {
+  display:grid;
+  align-items:start;
+  grid-template:"index folio" auto "census folio" 1fr / minmax(13.5rem,19rem) minmax(0,1fr);
+  gap:clamp(.6rem,1.7vw,1.1rem);
+}
+.roster-spread[data-reading=false] {
+  grid-template:"index census" auto / minmax(0,1fr) minmax(13.5rem,19rem);
+}
+.roster-folio {grid-area:folio}
+.roster-folio,.roster-history {display:grid;gap:clamp(.6rem,1.7vw,1.1rem);min-width:0}
+.roster-index {grid-area:index}
+.incarnation-census {grid-area:census}
+.incarnation-register,.incarnation-census {
+  min-width:0;
+  padding:clamp(.8rem,1.8vw,1.3rem);
+  border:3px double #ac9069;
+  background:linear-gradient(135deg,#faf3e5,var(--roster-paper));
+  box-shadow:0 4px 12px #140c0b44;
+}
+.incarnation-register h2,.incarnation-census h2 {margin:0;color:#57362a;font:750 1.28rem/1.23 var(--theme-heading)}
+.roster-index-heading,.incarnation-census header,.roster-timeline-heading {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .65rem;
+  padding-bottom:.55rem;border-bottom:1px solid var(--roster-rule);
+}
+.roster-identity {
+  display:flex;align-items:center;gap:clamp(.65rem,2vw,1.25rem);
+  padding-bottom:.8rem;border-bottom:1px solid var(--roster-rule);
+}
+.roster-identity h2 {font-size:clamp(1.55rem,3.7vw,2.6rem);overflow-wrap:anywhere}
+.roster-identity .incarnation-portrait {
+  width:clamp(56px,9vw,78px);height:auto;padding:5px;border:3px double #a15f41;border-radius:8px;background:#f3e2c7;
+}
+.incarnation-portrait {flex:none;object-fit:contain}
+.roster-section-label {margin:0 0 .24rem;color:#862f24;font-size:.79rem;font-weight:700;letter-spacing:.09em}
+.roster-identity-meta,.roster-timeline-heading p {margin:.28rem 0 0;color:#6f4d3c;font-size:.85rem;font-variant-numeric:tabular-nums}
+.roster-character-facts {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
+  gap:.5rem;margin:.82rem 0 0;
+}
+.roster-character-facts>div {min-width:0;padding:.45rem .58rem;border-inline-start:2px solid #bd9d78;background:#eadcc366}
+.roster-character-facts dt,.incarnation-census dt {color:#74523c;font-size:.77rem}
+.roster-character-facts dd,.incarnation-census dd {margin:.18rem 0 0;overflow-wrap:anywhere}
+.roster-biography {margin:.68rem 0 0;line-height:1.6;overflow-wrap:anywhere}
+.roster-lease {margin-top:.92rem;padding:.7rem .8rem;border:1px solid #9b9279;border-inline-start:3px solid #586557;background:#e7e7d7}
+.roster-lease[data-condition='unstable'] {border-inline-start-color:#946227;background:#f3e5c8}
+.roster-lease:is([data-condition='ending'],[data-condition='completing'],[data-condition='ended']) {border-inline-start-color:#9b4433;background:#f3ddce}
+.roster-lease-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .8rem}
+.roster-lease-heading time {font:750 1.1rem var(--theme-font);font-variant-numeric:tabular-nums}
+.roster-lease-heading strong {color:#67402c;font-size:.82rem}
+.roster-lease>p {margin:.42rem 0 0;font-size:.83rem;line-height:1.5}
+.roster-lease button {margin-inline-start:.2rem}
+.roster-index form {margin:.66rem 0 .85rem}
+.roster-index label {display:block;margin-bottom:.3rem;color:#664834;font-size:.81rem}
+.roster-search-row {display:flex;gap:.42rem}
+.roster-search-row input {
+  flex:1;min-width:0;min-height:44px;width:100%;padding:.42rem .52rem;
+  border:1px solid #b29370;border-radius:var(--theme-control-radius);background:#fff8e9;color:var(--roster-ink);font:inherit;
+}
+.roster-search-row button {flex:none;background:#77372a;color:#fff2d6}
+.incarnation-roster .roster-search-row button:hover:not(:disabled) {background:#5d2a21}
+.roster-index .roster-search-toggle {display:none}
+.incarnation-directory {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13.5rem),1fr));
+  gap:5px;margin:0;padding:2px;list-style:none;
+}
+.incarnation-directory a {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.35rem;
+  min-height:44px;padding:.28rem .42rem;
+  border:1px solid #cfb79a;border-radius:var(--theme-control-radius);background:#fbf3e3;text-decoration:none;
+}
+.incarnation-directory a[aria-current=page] {border-color:#943d2d;border-inline-start:3px solid #943d2d;background:#efdbca}
+.incarnation-directory a:hover {background:#efdec4}
+.incarnation-directory strong {overflow-wrap:anywhere}
+.incarnation-directory img {width:27px;height:27px}
+.incarnation-directory a span {color:#724c37;font:600 .78rem var(--theme-font);font-variant-numeric:tabular-nums}
+.incarnation-roster :is(.incarnation-navigation,.incarnation-record) {font-size:.88rem}
+.roster-timeline-heading {padding-bottom:.55rem}
+.incarnation-timeline {list-style:none;margin:1rem 0 0;padding:0 0 0 1.34rem}
+.incarnation-timeline>li {
+  position:relative;padding:.03rem 0 1rem 1rem;border-inline-start:1px solid #ba9572;
+}
+.incarnation-timeline>li:last-child {padding-bottom:0}
+.incarnation-timeline>li::before {
+  content:"";position:absolute;inset:.3rem auto auto -.34rem;width:.6rem;aspect-ratio:1;
+  transform:rotate(45deg);border:1px solid #f8ebd5;background:#9b5837;
+}
+.incarnation-timeline header {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.incarnation-timeline h3 {margin:0;font:750 1.08rem var(--theme-heading);color:#5f3024}
+.incarnation-timeline header span {border:1px solid #c8b192;border-radius:2px;padding:.05rem .33rem;color:#694c39;font-size:.75rem}
+.incarnation-timeline header span[data-active=true] {border-color:#9f5a40;background:#f1d8c2;color:#732d24}
+.incarnation-timeline .incarnation-record {line-height:1.55}
+.incarnation-timeline .life-end-reason {color:#803d30}
+.incarnation-timeline ul {margin:.36rem 0 0;padding-inline-start:1.05rem}
+.incarnation-census dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem;margin:.64rem 0 0}
+.incarnation-census dl>div {min-width:0;padding:.4rem .46rem;border:1px solid #d2b9a0;background:#fbf1de}
+.incarnation-census dd {font:700 1.2rem var(--theme-heading);font-variant-numeric:tabular-nums}
+@media (min-width:721px) {
+  .roster-spread[data-reading=true] .incarnation-directory {grid-template-columns:minmax(0,1fr);max-height:min(42dvh,27rem);overflow:auto;overscroll-behavior:contain}
+}
+@media (max-width:720px) {
+  .roster-spread {grid-template:"folio" "index" "census" / minmax(0,1fr)}
+  .roster-spread[data-reading=false] {grid-template:"index" "census" / minmax(0,1fr)}
+  .roster-spread[data-own=true] {grid-template:"host" "index" "history" "census" / minmax(0,1fr)}
+  .roster-spread[data-own=true] .roster-folio {display:contents}
+  .roster-host {grid-area:host}
+  .roster-history {grid-area:history}
+  .roster-index .roster-search-toggle {display:inline-block}
+  .roster-index[data-expanded=false] .roster-index-content {display:none}
+  .roster-character-facts {grid-template-columns:repeat(auto-fit,minmax(min(100%,6.8rem),1fr))}
+  .incarnation-timeline {padding-left:.35rem}
+}

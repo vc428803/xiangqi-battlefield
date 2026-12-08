@@ -5,6 +5,10 @@ import {avatars,validName} from '../profile/profile'
 import {titles} from '../sect/membership'
 import {BattleRecords} from '../profile/BattleRecords'
 import {StoneBalance,StoneHistory} from '../profile/SpiritStones'
+import {characterNumber,leaseText} from '../incarnation/worldSession'
+import {LeaseStatus} from '../incarnation/LeaseStatus'
+import {useWorldLease} from '../incarnation/useWorldLease'
+import '../../panel-frame.css'
 import './account.css'
 
 interface AccountPanelProps {model?:typeof account;sect?:PublicSect;visit?:()=>void}
@@ -14,7 +18,9 @@ export function AccountPanel({model=account,sect,visit}:AccountPanelProps){
 }
 function AccountDialog({model,sect,visit}:AccountPanelProps & {model:typeof account}){
  const state=useStore(model.store)
- const {id,phase,profile,membership,message,busy}=state
+ const {id,phase,profile,membership,message,busy,incarnation}=state
+ const host=incarnation?.status==='inhabiting'?incarnation:null
+ const {lease,error:leaseError,refresh:refreshLease}=useWorldLease(host?id:null,host)
  const dialog=useRef<HTMLDialogElement>(null)
  const [tab,setTab]=useState<'profile'|'records'|'stones'>('profile')
  const [name,setName]=useState(''),[avatar,setAvatar]=useState<string|null>(null)
@@ -25,11 +31,17 @@ function AccountDialog({model,sect,visit}:AccountPanelProps & {model:typeof acco
  const loading=phase==='loading'
  const label=profile?.display_name??(loading?'正在讀取修士身分…':id?'修士身分':'訪客身分')
  const title=tab==='records'?'論道戰績':tab==='stones'?'靈石紀錄':label
- return <div className="dao-account"><button type="button" className="account-trigger" onClick={()=>dialog.current?.showModal()}>
+ return <div className="dao-account" data-world-host={!!host}><button type="button" className="account-trigger" onClick={()=>dialog.current?.showModal()}>
  {profile?.avatar_url&&<img width={27} height={27} decoding="async" src={profile.avatar_url} alt=""/>}
  <span className="account-identity"><strong>{label}</strong>{!loading&&<small>{profile?membership?.name??'散修':id?'我的宗門':'登入'}</small>}</span>
  {phase==='ready'&&profile&&id&&<StoneBalance playerId={id}/>}</button>
- <dialog ref={dialog} className={profile?'account-dialog account-records jade-register':'account-dialog'} aria-labelledby="account-title" onClose={()=>setTab('profile')}>
+ {host&&<a className="account-host-link" href={'#world-roster/'+characterNumber(host.character.number)}>
+  <span>宿主 {characterNumber(host.character.number)} · 第 {host.life.generation} 世</span>
+  {lease?.condition!=='normal'&&<strong className="account-host-warning" data-condition={lease?.condition??'released'} role="status">
+   {lease?leaseText[lease.condition]:'上一世已結束'}
+  </strong>}
+ </a>}
+ <dialog ref={dialog} className={profile?'account-dialog jade-frame account-records jade-register':'account-dialog jade-frame'} aria-labelledby="account-title" onClose={()=>setTab('profile')}>
  <button className="account-close" aria-label="關閉帳號面板" onClick={close}>×</button>
  {profile?<header className="register-heading">
   <h2 id="account-title">{title}</h2>
@@ -56,6 +68,9 @@ function AccountDialog({model,sect,visit}:AccountPanelProps & {model:typeof acco
    {sect&&<button type="button" onClick={()=>{close();visit?.()}}>前往宗門山門</button>}
   </div>
   <p className="profile-id">玩家 ID <code>{id}</code></p>
+  {host&&<><p><a href={'#world-roster/'+characterNumber(host.character.number)} onClick={close}>
+   宿主 {characterNumber(host.character.number)} · 第 {host.life.generation} 世
+  </a></p><LeaseStatus lease={lease} error={leaseError} refresh={refreshLease} recover={()=>{close();void model.retry()}}/></>}
  </section>
  :<><p>{model.connected?'使用 Google 帳號建立或找回你的修士身分。':'此環境尚未連接玩家帳號服務。訪客可以遊覽全島與單機演練。'}</p>
  <button className="account-primary" disabled={!model.connected||busy} onClick={()=>void model.login()}>使用 Google 帳號登入</button></>}

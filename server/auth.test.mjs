@@ -11,6 +11,11 @@ function fixture(signature){
 const ok=body=>({ok:true,json:async()=>body})
 const identity=ok({id:'member',identities:[{provider:'google'}]})
 describe('upstream session verification',()=>{
+ it('allows verified Google accounts to reach world onboarding before a profile exists',async()=>{
+  const auth=arenaAuthenticator(env,vi.fn(async url=>url.endsWith('/auth/v1/user')?identity:ok([])))
+  expect(await auth.identity(fixture('new-google'))).toMatchObject({id:'member',name:null})
+  expect(await auth(fixture('new-google'))).toBeNull()
+ })
  it('shares only an unfinished check, then revalidates the token on the next request',async()=>{
   let resume
   const upstream=vi.fn().mockImplementationOnce(()=>new Promise(resolve=>{resume=resolve}))

@@ -2,8 +2,8 @@ import {once} from 'node:events'
 import {WebSocket} from 'ws'
 
 // Local fixtures only. Event-driven receipt avoids rounding latency to a polling interval.
-export async function testSocketClient(server,id,peers,view){
- const ws=new WebSocket('ws://127.0.0.1:'+server.address().port+'/pvp/socket')
+export async function testSocketClient(server,id,peers,view,resumeCode,{formal=false,origin}={}){
+ const ws=new WebSocket('ws://127.0.0.1:'+server.address().port+(formal?'/peak/socket':'/pvp/socket'),{origin})
  peers.push(ws)
  const queued=[],listeners=new Set()
  ws.on('message',raw=>{
@@ -26,7 +26,7 @@ export async function testSocketClient(server,id,peers,view){
   })
  }
  await once(ws,'open')
- send({type:'auth',token:id,view})
+ send({type:'auth',token:id,view,...(formal?{matchId:resumeCode}:{resumeCode})})
  const room=(await take(m=>m.type==='snapshot')).room
  return {ws,take,send,room,id}
 }

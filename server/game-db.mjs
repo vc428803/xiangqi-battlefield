@@ -42,7 +42,7 @@ function playerRead(pool, player, read) {
  }, { readOnly: true })
 }
 
-export const gameRecords=(pool,player,mode,cursor)=>playerRead(pool,player,
- client=>postgresRecords(client,player,mode,cursor,true))
-export const gameStones=(pool,player,params)=>playerRead(pool,player,
- client=>readStones(client,player,params))
+export const gameRecords=(pool,player,mode,cursor,scope=true)=>playerRead(pool,player,
+ client=>postgresRecords(client,player,mode,cursor,scope))
+export const gameStones=(pool,player,params,journey)=>playerRead(pool,player,
+ client=>readStones(client,player,params,journey))

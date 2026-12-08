@@ -11,6 +11,7 @@ const playerMessages=new Set([
  '請從山峰報名','尚未加入房間','無效請求',
 ])
 const lobbyTypes=new Set(['create','join','quick'])
+const privateRoomCode=/^[a-f0-9]{16}$/
 const peakMatchId=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
 export function playerErrorMessage(error){
@@ -36,7 +37,7 @@ function intentFrom(raw){
   !Number.isInteger(raw.to?.row)||raw.to.row<0||raw.to.row>9)throw Error('無效著法')
  return {kind:'MOVE',pieceId:raw.pieceId,to:{column:raw.to.column,row:raw.to.row}}
 }
-export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthenticating=16,formal=false}={}){
+export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthenticating=16,formal=false,acceptsOrigin=acceptsGameOrigin}={}){
  const traffic=hostTraffic(authenticate)
  const wss=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:false})
  let authenticating=0
@@ -141,7 +142,7 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
  function upgrade(req,socket,head){
   if(req.url!==(formal?'/peak/socket':'/pvp/socket'))return
   // Upgrade requests bypass Vite's regular HTTP host middleware.
-  if(!acceptsGameOrigin(req.headers,socket)){socket.destroy();return}
+  if(!acceptsOrigin(req.headers,socket)){socket.destroy();return}
   if(wss.clients.size>=maxClients){socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');return}
   wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,peerAddress(socket)))
  }
@@ -198,7 +199,8 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
     clearTimeout(expires);expires=setTimeout(()=>ws.close(4001),Math.min(user.expires-Date.now(),2147483647))
     await rooms.rememberPlayer?.(user.id,user.name)
     if(ws.readyState!==WebSocket.OPEN)return
-    await sync(ws,formal?message.matchId:await rooms.restore(ws.player),0,true)
+    const resumeCode=typeof message.resumeCode==='string'&&privateRoomCode.test(message.resumeCode)?message.resumeCode:undefined
+    await sync(ws,formal?message.matchId:await rooms.restore(ws.player,resumeCode),0,true)
     pending=false
    }catch(error){replyError(error)}
    finally{releaseRestore?.();authenticating--}
@@ -220,7 +222,7 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
     if(Date.now()>=ws.validUntil){ws.close(4001);return}
     if(lobbyTypes.has(m.type)){
      if(formal)throw Error('請從山峰報名')
-     if(m.type==='join'&&!/^[a-f0-9]{16}$/.test(m.code))throw Error('無效房號')
+     if(m.type==='join'&&!privateRoomCode.test(m.code))throw Error('無效房號')
      release=traffic.socket(ws.player,'lobby')
      await enterLobby(ws,m)
      return

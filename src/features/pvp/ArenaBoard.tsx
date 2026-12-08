@@ -1,7 +1,8 @@
-import {Suspense,useLayoutEffect,useMemo,useRef,type RefObject} from 'react'
+import {memo,Suspense,useLayoutEffect,useMemo,useRef} from 'react'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {OrbitControls} from '@react-three/drei'
-import {Matrix4,PerspectiveCamera,Vector3,type Group} from 'three'
+import type {OrbitControls as Orbit} from 'three-stdlib'
+import {PerspectiveCamera,type Group} from 'three'
 import {boardDistance} from './arenaFraming'
 import {Realm} from '../../game/realm/Realm'
 import {Lighting} from '../../game/realm/Lighting'
@@ -16,46 +17,38 @@ import {BoardInstances} from '../../game/cultivation/BoardInstances'
 
 import {classes} from '../../game/cultivation/classes'
 import type {ChessTurn} from '../../game/online/xiangqi'
-import type {Piece,Faction} from '../../game/pieces'
+import {labels,type Piece,type Faction} from '../../game/pieces'
 import {squareName} from './arenaTargets'
+import {BoardOverlay,ProjectBoardOverlay,type Marker} from './BoardOverlay'
 
 const ActorBatch=characterArt.ActorBatch
 
-interface Marker {pos:Position;label:string;kind:'piece'|'move'|'attack'|'skill'}
-function BoardCamera({side}:{side:Faction}){
+function BoardCamera({side,reset,tactical}:{side:Faction;reset?:number;tactical:boolean}){
  const {camera,size}=useThree()
+ const controls=useRef<Orbit>(null)
  useLayoutEffect(()=>{
   if(!(camera instanceof PerspectiveCamera)||!size.width||!size.height)return
-  const pitch=Math.PI*.29,distance=boardDistance(size.width/size.height,camera.fov,pitch)
+  const pitch=tactical?Math.PI/2-.006:Math.PI*.29
+  const distance=boardDistance(size.width/size.height,camera.fov,pitch)
+  const orbit=controls.current
+  if(orbit){
+   const damping=orbit.enableDamping
+   // Clear residual touch rotation before applying the board's framed position.
+   orbit.enableDamping=false
+   orbit.reset()
+   orbit.enableDamping=damping
+   orbit.target.set(0,.45,0)
+  }
   camera.position.set(0,.45+Math.sin(pitch)*distance,(side==='red'?1:-1)*Math.cos(pitch)*distance)
   camera.lookAt(0,.45,0)
+  orbit?.update()
   camera.updateMatrixWorld()
- },[camera,size.width,size.height,side])
- return <OrbitControls target={[0,.45,0]} enablePan minDistance={5} maxDistance={55} maxPolarAngle={1.22}/>
-}
-function ProjectMarkers({markers,layer}:{markers:Marker[];layer:RefObject<HTMLDivElement|null>}){
- const point=useMemo(()=>new Vector3(),[])
- const previous=useMemo(()=>new Matrix4(),[])
- const matrix=useMemo(()=>new Matrix4(),[])
- const dirty=useRef(true)
- useLayoutEffect(()=>{dirty.current=true},[markers])
- useFrame(({camera})=>{
-  if(!layer.current||layer.current.children.length!==markers.length)return
-  matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
-  if(!dirty.current&&previous.equals(matrix))return
-  previous.copy(matrix);dirty.current=false
-  markers.forEach(({pos},index)=>{
-   const [x,,z]=toWorld(pos)
-   point.set(x,bridgeLift(x,z)+.12,z).project(camera)
-   const node=layer.current!.children[index] as HTMLButtonElement
-   node.style.left=(50+point.x*50)+'%';node.style.top=(50-point.y*50)+'%'
-   node.hidden=point.z< -1||point.z>1
-  })
- })
- return null
+ },[camera,size.width,size.height,side,reset,tactical])
+ return <OrbitControls ref={controls} target={[0,.45,0]} enabled={!tactical} enablePan minDistance={5} maxDistance={55}
+  maxPolarAngle={tactical?Math.PI/2:1.22}/>
 }
 
-function Anchor({unit,entries,actors,move,selected}:{unit:Piece;selected:boolean;move?:ChessTurn['lastMove'];entries:ReturnType<typeof registry>;actors:ReturnType<typeof registry>}){
+function Anchor({unit,entries,actors,move}:{unit:Piece;move?:ChessTurn['lastMove'];entries:ReturnType<typeof registry>;actors:ReturnType<typeof registry>}){
  const ref=useRef<Group>(null)
  const elapsed=useRef(1)
  useLayoutEffect(()=>{elapsed.current=move?0:1},[move])
@@ -73,30 +66,45 @@ function Anchor({unit,entries,actors,move,selected}:{unit:Piece;selected:boolean
   return ()=>{removeBase();removeActor()}
  },[unit,entries,actors])
  const [x,,z]=toWorld(unit.position)
- return <group ref={ref} position={[x,bridgeLift(x,z),z]}>{selected&&<mesh raycast={()=>null} rotation={[-Math.PI/2,0,0]} position-y={.1}><ringGeometry args={[.35,.39,40]}/><meshBasicMaterial color="#ffdb86"/></mesh>}</group>
+ return <group ref={ref} position={[x,bridgeLift(x,z),z]}/>
 }
 interface BoardProps {
  match:Match|ChessTurn['match'];move?:ChessTurn['lastMove'];selected:string;choose:(p:Position)=>void;side:Faction;actingSide?:Faction;mine:boolean
- targets:Position[];targetKind:'move'|'attack'|'skill';coordinates:boolean
+ targets:Position[];targetKind:'move'|'attack'|'skill';coordinates:boolean;cameraReset?:number;tactical?:boolean;previousMove?:ChessTurn['lastMove']
+ paintedBackdrop?:boolean
 }
-export default function ArenaBoard({match,move,selected,choose:onChoose,side,actingSide=side,mine,targets,targetKind,coordinates}:BoardProps){
+const ArenaBoard=memo(function ArenaBoard({match,move,selected,choose:onChoose,side,actingSide=side,mine,targets,targetKind,coordinates,cameraReset,tactical=false,previousMove,paintedBackdrop=false}:BoardProps){
  const pointers=useRef(new Map<number,{x:number;y:number}>()),gesture=useRef(false)
  const choose=(p:Position)=>{if(!gesture.current)onChoose(p)}
  const entries=useMemo(()=>registry(),[]),actors=useMemo(()=>registry(),[])
  const echo=useMemo(()=>captureCue(),[])
  const layer=useRef<HTMLDivElement>(null)
+ const trail=useRef<SVGLineElement>(null)
+ const pieces=useMemo(()=>match.pieces.filter(p=>!('alive' in p)||p.alive),[match.pieces])
  const markers=useMemo<Marker[]>(()=>{
-  if(!mine)return []
-  const goals=new Set(targets.map(squareName))
-  const allies=match.pieces.filter(p=>(!("alive" in p)||p.alive)&&p.faction===actingSide&&!goals.has(squareName(p.position)))
-  return [...allies.map(p=>({pos:p.position,label:classes[p.type][1],kind:'piece' as const})),
-   ...targets.map(pos=>{
-    const capture=!('formations' in match)&&match.pieces.some(p=>squareName(p.position)===squareName(pos))
-    return {pos,label:capture?'吃子':{move:'移動',attack:'攻擊',skill:'功法目標'}[targetKind],kind:capture?'attack' as const:targetKind}
+  if(!mine&&!tactical)return []
+  const occupied=new Map(pieces.map(piece=>[squareName(piece.position),piece]))
+  const goals=new Set(mine?targets.map(squareName):[])
+  const shown=pieces.filter(p=>(tactical||p.faction===actingSide)&&!goals.has(squareName(p.position)))
+  return [...shown.map(p=>({pos:p.position,label:classes[p.type][1],kind:'piece' as const,
+   actionable:mine&&p.faction===actingSide,selected:p.id===selected,faction:p.faction,
+   glyph:tactical||p.id===selected?labels[p.type][p.faction]:undefined})),
+   ...(mine?targets:[]).map(pos=>{
+    const occupant=occupied.get(squareName(pos))
+    const capture=!('formations' in match)&&!!occupant
+    return {pos,label:capture?'吃子':{move:'移動',attack:'攻擊',skill:'功法目標'}[targetKind],kind:capture?'attack' as const:targetKind,
+     actionable:true,faction:occupant?.faction,glyph:occupant&&(tactical||capture)?labels[occupant.type][occupant.faction]:undefined}
    })]
- },[match,mine,actingSide,targets,targetKind])
- const pick=(id:string)=>{const unit=match.pieces.find(p=>p.id===id&&(!('alive' in p)||p.alive));if(unit)choose(unit.position)}
- return <div className="arena-realm" aria-label="仙域對戰棋盤"
+ },[match,pieces,mine,tactical,actingSide,targets,targetKind,selected])
+ const pick=(id:string)=>{
+  if(!mine||tactical||gesture.current||move?.id===id)return false
+  const unit=pieces.find(p=>p.id===id)
+  if(!unit)return false
+  onChoose(unit.position)
+  return true
+ }
+ return <div className="arena-realm" aria-label="仙域對戰棋盤" data-view={tactical?'tactical':'perspective'}
+ data-backdrop={paintedBackdrop?'ink-cloud-sea':undefined}
  onPointerDownCapture={e=>{
   gesture.current=pointers.current.size>0
   pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY})
@@ -106,13 +114,13 @@ export default function ArenaBoard({match,move,selected,choose:onChoose,side,act
  }} onPointerUpCapture={e=>pointers.current.delete(e.pointerId)}
  onPointerCancelCapture={e=>{pointers.current.delete(e.pointerId);gesture.current=true}}
  onLostPointerCapture={e=>pointers.current.delete(e.pointerId)}>
- <Canvas shadows dpr={[1,1.3]} camera={{position:[0,10,side==='black'?-13:13],fov:48}}>
- <Suspense fallback={null}><Lighting realm quality="standard"/><Realm debug={false} hints quality="standard"/>
+ <Canvas shadows="percentage" dpr={[1,1.3]} camera={{position:[0,10,side==='black'?-13:13],fov:48}}>
+ <Suspense fallback={null}><Lighting realm quality="standard"/><Realm debug={false} hints quality="standard" paintedBackdrop={paintedBackdrop}/>
  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.025,0]} onClick={e=>{
   if(e.delta>5)return
   const pos=fromWorld(e.point.x,e.point.z);if(pos){e.stopPropagation();choose(pos)}
  }}><planeGeometry args={[9,10]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
- <PieceBatch.Provider value={entries}>{match.pieces.filter(p=>!('alive' in p)||p.alive).map(p=><Anchor key={p.id} entries={entries} actors={actors} selected={selected===p.id} unit={p} move={p.id===move?.id?move:undefined}/>)}
+ <PieceBatch.Provider value={entries}>{pieces.map(p=><Anchor key={p.id} entries={entries} actors={actors} unit={p} move={p.id===move?.id?move:undefined}/>)}
  {roles.map(role=><ActorBatch key={role} entries={actors} directions={characterArt.directions} role={role} gallery={false} selected={selected} select={pick} cue={echo.read}/>)}
  {move?.capture&&<CaptureEffect key={move.id+move.capture} move={move} actors={actors} echo={echo}/>}
  <BoardInstances health={'formations' in match} choose={pick}/></PieceBatch.Provider>
@@ -120,8 +128,11 @@ export default function ArenaBoard({match,move,selected,choose:onChoose,side,act
   const [x,,z]=toWorld(pos)
   return <mesh key={f.id+i} position={[x,.08,z]} rotation={[-Math.PI/2,0,0]} raycast={()=>null}>
   <ringGeometry args={[.37,.43,32]}/><meshBasicMaterial color={f.faction==='red'?'#edbc6b':'#7fd1dc'}/></mesh>
- }))}<ProjectMarkers markers={markers} layer={layer}/></Suspense><BoardCamera side={side}/></Canvas>
- <div ref={layer} className={'arena-markers'+(coordinates?' show-squares':'')}>
- {markers.map(({pos,label,kind})=><button key={squareName(pos)} className={'arena-marker '+kind} aria-label={label+' '+squareName(pos)}
-  onClick={e=>{if(!e.detail||!gesture.current)onChoose(pos)}}>{label} {squareName(pos)}</button>)}</div></div>
-}
+ }))}<ProjectBoardOverlay markers={markers} layer={layer} previousMove={previousMove} trail={trail}/></Suspense>
+ <BoardCamera reset={cameraReset} side={side} tactical={tactical}/></Canvas>
+ <BoardOverlay key={tactical?'tactical':'perspective'} markers={markers} layer={layer} previousMove={previousMove} trail={trail} coordinates={coordinates}
+  choose={(pos,keyboard)=>{if(keyboard||!gesture.current)onChoose(pos)}}/>
+ </div>
+})
+
+export default ArenaBoard

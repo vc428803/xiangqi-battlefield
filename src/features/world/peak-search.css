@@ -1,0 +1,213 @@
+.atlas-search {
+  --peak-red: var(--theme-red);
+  --peak-deep-red: var(--theme-wine);
+  --peak-gold: var(--theme-gold);
+  --peak-paper: var(--theme-paper);
+  position: absolute;
+  z-index: 14;
+}
+
+.peak-search-bar {
+  display: grid;
+  grid-template-columns: 33px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 7px;
+  border: 1px solid var(--peak-gold);
+  border-radius: 6px;
+  background: var(--peak-deep-red);
+  box-shadow: 0 4px 12px #28142139;
+}
+
+.peak-search-lantern {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 30px;
+  height: 24px;
+  border: 1px solid #efbb64;
+  border-radius: 42%;
+  color: #fff0ba;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 5px, #ffdd9c28 5px 6px),
+    radial-gradient(ellipse at 38% 30%, #c34d33, #802321 75%);
+  font: 700 15px/1 "PMingLiU", "Noto Serif TC", serif;
+}
+
+.peak-search-lantern::before,
+.peak-search-lantern::after {
+  position: absolute;
+  right: 50%;
+  transform: translateX(50%);
+  background: var(--peak-gold);
+  content: '';
+}
+
+.peak-search-lantern::before {
+  top: -3px;
+  width: 12px;
+  height: 3px;
+  border-radius: 1px;
+  box-shadow: 0 25px var(--peak-gold);
+}
+
+.peak-search-lantern::after {bottom: -8px; width: 3px; height: 6px; border-radius: 0 0 1px 1px}
+
+.peak-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 11px 0;
+  border: 1px solid #e4b978;
+  border-radius: 3px;
+  background: var(--peak-paper);
+  color: #422a24;
+}
+
+.peak-search-field:focus-within {outline: 2px solid #f8cc82; outline-offset: 2px}
+
+.peak-search-icon {
+  position: relative;
+  flex: 0 0 12px;
+  height: 12px;
+  border: 1.5px solid var(--peak-red);
+  border-radius: 50%;
+}
+
+.peak-search-icon::after {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 6px;
+  height: 1.5px;
+  background: var(--peak-red);
+  transform: rotate(45deg);
+  transform-origin: left;
+  content: '';
+}
+
+.peak-search-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 7px 0 2px;
+  border: 0;
+  outline: 0;
+  color: inherit;
+  background: transparent;
+  font: 500 16px/1.45 "Microsoft JhengHei", sans-serif;
+}
+
+.peak-search-field input::placeholder {color: #765a4b; opacity: 1}
+
+.atlas-search .peak-search-clear {
+  align-self: stretch;
+  min-width: 44px;
+  padding-inline: 7px;
+  border: 0;
+  border-inline-start: 1px solid #dfc29a;
+  color: var(--peak-red);
+  background: #f3e0bf;
+  font-size: 13px;
+}
+
+.peak-results {
+  max-height: min(320px, 43dvh);
+  margin-top: 5px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #a87a57 #f6ead5;
+  scrollbar-width: thin;
+  border: 1px solid var(--peak-gold);
+  border-top: 3px solid var(--peak-red);
+  border-radius: 4px;
+  background: var(--peak-paper);
+  color: #442822;
+  box-shadow: 0 5px 14px #150e1160;
+}
+
+.peak-results button {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 31px 8px 23px;
+  border: 0;
+  border-bottom: 1px solid #dec49e;
+  background: transparent;
+  text-align: left;
+}
+
+.peak-results button:last-child {border-bottom: 0}
+.peak-results button:hover, .peak-results button:focus-visible {background: #f4dfb8}
+.peak-results button::before {
+  position: absolute;
+  top: 16px;
+  left: 9px;
+  width: 5px;
+  height: 5px;
+  border: 1px solid #975c36;
+  background: #c18752;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.peak-results button::after {
+  position: absolute;
+  top: calc(50% - 4px);
+  right: 15px;
+  width: 7px;
+  height: 7px;
+  border-block-start: 1px solid #925441;
+  border-inline-end: 1px solid #925441;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.peak-results button:focus-visible, .peak-search-clear:focus-visible {
+  outline: 2px solid var(--peak-red);
+  outline-offset: -3px;
+}
+
+.peak-results small {display: block; margin-top: 2px; color: #765448; font: 12px/1.5 "Microsoft JhengHei", sans-serif}
+.peak-results p {margin: 0; padding: 12px 14px; color: #765448; font-size: 14px}
+
+.peak-search-bar:has(.peak-waiting-toggle) {grid-template-columns: 33px minmax(0, 1fr) auto}
+.atlas-search .peak-waiting-toggle {
+  min-height: 44px;
+  padding-inline: 9px;
+  border: 1px solid var(--peak-gold);
+  border-radius: 3px;
+  background: transparent;
+  color: #fff0ba;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.atlas-search .peak-waiting-toggle[aria-pressed=true] {background: #ffd78a; color: #552318}
+.peak-waiting-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 14px 8px;
+  border-bottom: 1px solid #dec49e;
+  font-size: 14px;
+}
+.peak-waiting-heading time {font-variant-numeric: tabular-nums}
+.peak-waiting-heading button {
+  width: auto;
+  min-height: 44px;
+  padding-inline: 8px;
+  border: 0;
+  color: #7b3529;
+  font-size: 13px;
+}
+.peak-waiting-heading button::before, .peak-waiting-heading button::after {content: none}
+
+@media (max-width: 360px) {
+  .peak-search-bar:has(.peak-waiting-toggle) {grid-template-columns: minmax(0, 1fr) auto}
+  .peak-search-bar:has(.peak-waiting-toggle) .peak-search-lantern {display: none}
+}

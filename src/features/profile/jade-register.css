@@ -1,27 +1,26 @@
-/* Nine-slice artwork keeps the jade rails and bronze corners intact as the register grows. */
 dialog.account-dialog.jade-register {
-  width:min(880px,96vw); max-height:92dvh; padding:0;
-  border:solid transparent; border-width:52px 54px 48px;
-  border-image:url('./jade-register.jpg') 98 97 82 fill / 1 stretch;
-  background:#f1e9d8; color:#302b20; font:17px/1.5 "Microsoft JhengHei",sans-serif;
+  --jade-edge:clamp(20px,4.2vw,50px);
+  --jade-surface:var(--theme-paper);
+  width:min(880px,96vw); max-height:92dvh; padding:clamp(12px,3vw,26px);
+  color:var(--theme-ink); font:17px/1.5 "Microsoft JhengHei",sans-serif;
 }
 .jade-register .register-heading {display:block;padding:0;border:0}
-.jade-register .register-heading h2 {display:table;margin:0 auto 8px;padding:2px 24px;position:relative;color:#18392f;background:linear-gradient(115deg,#afbda2,#e4e7ce,#a3b9a3);border:4px double #78784f;border-radius:12px;font:700 clamp(22px,3vw,36px)/1.25 serif;letter-spacing:.13em}
+.jade-register .register-heading h2 {display:table;max-width:100%;margin:0 auto 8px;padding:4px 20px;color:var(--theme-wine);background:var(--theme-rose);border:2px solid var(--theme-line);border-radius:14px;box-shadow:var(--theme-tile-shadow);font:800 clamp(22px,3vw,36px)/1.25 var(--theme-heading);letter-spacing:.05em;overflow-wrap:anywhere}
 .register-heading strong {font:700 21px/1.6 serif}
 .jade-register .register-heading img {display:block;margin:10px auto 4px}
-.jade-register.account-dialog .account-close {right:0;top:0;z-index:1;color:#413822;background:#f4eddb;border:1px solid #998454;border-radius:50%;width:38px;height:38px;padding:0}
+.jade-register.account-dialog .account-close {right:8px;top:8px;z-index:1;color:var(--theme-ink);background:var(--theme-rose);border:2px solid var(--theme-line);border-radius:50%;width:38px;height:38px;padding:0}
 .jade-register nav {display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 14px;border-bottom:1px solid #b9a988}
 .jade-register.account-dialog button {color:#3f4234;background:#eee6d3;border-color:#9a8968}
 .jade-register nav button,.jade-register footer button {border:0;background:transparent!important;padding:7px 10px;font-size:14px}
-.jade-register.account-dialog button[aria-pressed=true]{outline:none;color:#fff1ce;background:#255342;border:3px double #a08c59}
-.jade-register.account-dialog nav button[aria-pressed=true]{color:#214734;background:transparent;border:0;border-bottom:2px solid #426c55}
+.jade-register.account-dialog button[aria-pressed=true]{outline:none;color:#fff1ce;background:var(--theme-red);border:1px solid var(--theme-red)}
+.jade-register.account-dialog nav button[aria-pressed=true]{color:var(--theme-red);background:transparent;border:0;border-bottom:2px solid var(--theme-red)}
 .jade-register section[aria-label="論道戰績"]{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 16px}
 .jade-register .record-filters{gap:5px}
 .jade-register .record-filters button{min-height:44px;padding:5px 12px;font-weight:bold}
 .jade-register .record-totals{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:end;margin:0}
 .jade-register .record-totals div{display:flex!important;align-items:baseline;gap:4px}
 .jade-register .record-totals div:first-child{flex-basis:100%;justify-content:end;font-weight:bold}
-.jade-register .record-totals dt{font-size:.86em}.jade-register .record-totals dd{color:#243728;margin:0;font-size:1.05em}
+.jade-register .record-totals dt{font-size:.86em}.jade-register .record-totals dd{color:var(--theme-ink);margin:0;font-size:1.05em}
 .jade-register .record-totals div:first-child dd{font:700 30px Georgia,serif}
 .jade-register section>h4,.jade-register section>ol,.jade-register section>p{grid-column:1/-1}
 .jade-register h4{text-align:center;margin:12px 0 4px;font:700 20px serif;border-block:1px solid #cbb995;padding:5px}
@@ -40,15 +39,15 @@ dialog.account-dialog.jade-register {
 }
 .profile-sect .profile-emblem {
   display:grid;place-items:center;flex:none;width:46px;height:54px;
-  border:4px double #b99c62;border-radius:3px;background:#244638;color:#f2dea9;
+  border:4px double #b99c62;border-radius:3px;background:var(--theme-wine);color:#f2dea9;
   font:700 24px/1 "PMingLiU",serif;
 }
-.jade-register .profile-sect h3 {color:#214734;font-size:23px;margin:0}
+.jade-register .profile-sect h3 {color:var(--theme-red);font-size:23px;margin:0}
 .jade-register .profile-sect p {display:block;margin:3px 0;color:#514c3c}
 .jade-register .profile-sect button {margin-inline-start:auto;min-height:44px}
 .cultivator-profile .profile-id {color:#574e3f;overflow-wrap:anywhere}
 @media(max-width:720px){
- dialog.account-dialog.jade-register{border-width:38px 20px 30px;font-size:15px}
+ dialog.account-dialog.jade-register{font-size:15px}
  .jade-register .register-heading h2{margin-top:0}.jade-register section[aria-label="論道戰績"]{grid-template-columns:1fr}
  .jade-register .record-totals,.jade-register .record-totals div:first-child{justify-content:start}
  .jade-register summary{grid-template-columns:28px minmax(0,1.25fr) minmax(0,1fr) auto;gap:4px 7px}

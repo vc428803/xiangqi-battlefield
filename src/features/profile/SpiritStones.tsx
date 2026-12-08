@@ -1,66 +1,25 @@
-import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react'
-import {arenaAccessToken} from '../../lib/supabase/account'
+import {useCallback,useEffect,useState,useSyncExternalStore} from 'react'
+import {useStones,type Wallet} from './useStones'
 import {formatHistoryTime} from './historyTime'
-import {confirmBalance,confirmedBalance,listenWallet,nextWalletRead,observeBalance,settledWallet} from './walletUpdates'
+import {SpiritTicketIcon} from './SpiritTicketIcon'
+import {confirmedBalance,observeBalance,settledWallet} from './walletUpdates'
 import './spirit-stones.css'
 
-interface Wallet {balance:string}
-interface Receipt extends Wallet {amount:number|null}
+interface PeakJourney {
+ counted:boolean
+ earnedTicket:boolean
+ renewed:boolean
+ expiresAt:string|null
+}
+interface Receipt extends Wallet {amount:number|null;journey?:PeakJourney|null}
 interface Entry {id:string;mode:'private'|'peak';matchId:string;amount:number;at:string}
 interface History extends Wallet {entries:Entry[];next:string|null}
-const balanceFreshMs=5000
 
 const stoneImageUrl=new URL('./spirit-stone.webp',import.meta.url).href
 
 function StoneGain({amount,lazy=false,size=22}:{amount:number;lazy?:boolean;size?:number}){
  return <span className="stone-gain">＋{amount}<img src={stoneImageUrl} alt="" width={size} height={size}
   loading={lazy?'lazy':'eager'} decoding="async"/></span>
-}
-
-function useStones<T extends Wallet>(playerId:string,query:string,refreshOnReturn=false){
- const [attempt,setAttempt]=useState(0)
- const [result,setResult]=useState<{query:string;playerId:string;attempt:number;value?:T;error?:boolean;disabled?:boolean}>()
- const pending=useRef(false),lastRead=useRef(-Infinity)
- useEffect(()=>{
-  if(!refreshOnReturn)return
-  const refresh=()=>{
-   if(document.visibilityState!=='visible'||pending.current||Date.now()-lastRead.current<balanceFreshMs)return
-   pending.current=true
-   setAttempt(n=>n+1)
-  }
-  const stop=listenWallet(playerId,()=>{setAttempt(n=>n+1)})
-  window.addEventListener('focus',refresh)
-  document.addEventListener('visibilitychange',refresh)
-  return ()=>{stop();window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
- },[refreshOnReturn,playerId])
- useEffect(()=>{
-  const controller=new AbortController(),readOrder=nextWalletRead()
-  pending.current=true
-  async function read(){
-   const token=await arenaAccessToken(playerId)
-   if(!token||controller.signal.aborted)throw Error()
-   const response=await fetch('/pvp/stones'+query,{headers:{Authorization:'Bearer '+token},signal:controller.signal,cache:'no-store'})
-   if(response.status===503){
-    const failure=await response.json() as {code?:string}
-    if(failure.code==='STONES_NOT_ENABLED'){
-     if(!controller.signal.aborted)setResult({query,playerId,attempt,disabled:true})
-     return
-    }
-   }
-   if(!response.ok)throw Error()
-   const value=await response.json() as T
-   if(!/^\d+$/.test(value.balance))throw Error()
-   if(!controller.signal.aborted){
-    confirmBalance(playerId,readOrder,value.balance)
-    setResult({query,playerId,attempt,value})
-   }
-  }
-  void read().catch(()=>{if(!controller.signal.aborted)setResult({query,playerId,attempt,error:true})})
-   .finally(()=>{if(!controller.signal.aborted){lastRead.current=Date.now();pending.current=false}})
-  return ()=>controller.abort()
- },[query,attempt,playerId])
- const current=result?.playerId===playerId&&result.query===query&&result.attempt===attempt?result:undefined
- return {...current,retry:()=>setAttempt(n=>n+1)}
 }
 
 export function StoneBalance({playerId}:{playerId:string}){
@@ -93,21 +52,41 @@ export function StoneHistory({playerId}:{playerId:string}){
  </section>
 }
 
-export function PeakVictoryReceipt({match,playerId}:{match:string;playerId:string}){
+const leaseDate=new Intl.DateTimeFormat('zh-TW',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Taipei'})
+
+function PeakJourneyFacts({journey}:{journey:PeakJourney}){
+ return <ul className="peak-journey-facts" aria-label="本場山峰結算">
+  <li><SpiritTicketIcon size={32}/><div>
+   <strong>{journey.earnedTicket?'本場取得 1 張靈籤':'本場未新增靈籤'}</strong>
+   <small>{journey.counted?'本場已計入山峰抽寶進度':'本場未計入山峰抽寶進度'}</small>
+  </div></li>
+  {journey.expiresAt&&<li className="peak-journey-lease"><div>
+   <strong>{journey.renewed?'寄宿已續期 30 天':'目前寄宿期限'}</strong>
+   <small><time dateTime={journey.expiresAt}>{leaseDate.format(new Date(journey.expiresAt))}</time>（台灣時間）</small>
+  </div></li>}
+ </ul>
+}
+
+export function PeakMatchReceipt({match,playerId,winner}:{match:string;playerId:string;winner:boolean}){
  const {value,error,disabled,retry}=useStones<Receipt>(playerId,'?'+new URLSearchParams({mode:'peak',match}).toString())
  const amount=value?.amount
  const confirmed=typeof amount==='number'&&Number.isInteger(amount)&&amount>=1&&amount<=5
  useEffect(()=>{
   if(confirmed)settledWallet(playerId,match)
  },[confirmed,match,playerId])
- if(value&&confirmed)return <div className="peak-receipt" role="status">
-  <p>本場獲得</p>
-  <strong><StoneGain amount={amount} size={56}/> 靈石</strong>
-  <p>目前持有 <b>{value.balance}</b> 顆靈石</p>
- </div>
  const unconfirmed=error||(value && amount!==null)
  return <>
-  <span role="status">{disabled?'此環境尚未啟用靈石':unconfirmed?'靈石結算尚未確認':!value?'正在確認本場靈石…':'此局無靈石獎勵'}</span>
-  {unconfirmed&&<button onClick={retry}>重新查詢</button>}
+  {winner&&(value&&confirmed?<div className="peak-receipt" role="status">
+   <p>本場獲得</p>
+   <strong><StoneGain amount={amount} size={56}/> 靈石</strong>
+   <p>目前持有 <b>{value.balance}</b> 顆靈石</p>
+  </div>:<>
+   <span role="status">{disabled?'此環境尚未啟用靈石':unconfirmed?'靈石結算尚未確認':!value?'正在確認本場靈石…':'此局無靈石獎勵'}</span>
+   {unconfirmed&&<button onClick={retry}>重新查詢</button>}
+  </>)}
+  {value?.journey?<PeakJourneyFacts journey={value.journey}/>:!winner&&<>
+   <span role="status">{disabled||value?'暫無寄宿或抽寶結算資料':error?'山峰結算尚未確認':'正在確認本場山峰結算…'}</span>
+   {error&&<button onClick={retry}>重新查詢</button>}
+  </>}
  </>
 }

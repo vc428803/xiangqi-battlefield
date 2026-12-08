@@ -1,7 +1,294 @@
-.world{height:100dvh;background:#0c282d;color:#eee5c9;font-family:"Noto Serif TC","Microsoft JhengHei",serif;--br:#a78a55;display:flex;flex-direction:column}.world *{box-sizing:border-box}.world button,.world select{cursor:pointer;color:inherit;font:inherit}.world button{touch-action:manipulation}.world-head{height:70px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(12px,3vw,50px);border-bottom:1px solid var(--br);background:linear-gradient(110deg,#112e32,#183c41 75%,#10292d)}.world-head div{display:flex;align-items:center;gap:14px}.world-head h1{font:600 clamp(21px,2.8vw,38px) serif;letter-spacing:.12em;margin:0;color:#ead4a5}.seal{background:#854938;border:1px solid #d2aa7c;padding:4px;writing-mode:vertical-rl;font:12px serif}.world-head button,.map-footer button,.map-footer label,.atlas-search label,.peak-pin{border:1px solid #a89166;background:#173537;color:#f1deae;border-radius:4px;padding:8px 13px}.atlas-layout{display:grid;grid-template-columns:74px minmax(0,1fr) clamp(230px,23vw,340px);flex:1;min-height:0}.atlas-nav{display:flex;flex-direction:column;background:#123337;border-right:1px solid #6c694d}.atlas-nav button{background:none;border:0;border-bottom:1px solid #526157;padding:16px 2px;font-size:12px}.atlas-nav button b{display:block;font:24px serif;color:#e5c481;margin-bottom:6px}.atlas-nav button[aria-pressed=true]{background:#294948;color:#ffe1a4;box-shadow:inset 3px 0 #ccad72}.atlas-viewport{position:relative;min-height:0;isolation:isolate}.atlas-search{position:absolute;left:16px;top:14px;width:min(310px,calc(100% - 32px));z-index:14}.atlas-search label{display:flex;align-items:center;gap:8px;background:#efe5ce;color:#344940;padding:6px 10px}.atlas-search input{flex:1;width:0;font-family:inherit;font-size:15px;background:transparent;border:0;color:#243c39;padding:4px}.atlas-search button,.sect-list button,.details-button,.territory-more button{background:transparent;border:0}.peak-results{background:#123438;max-height:36vh;overflow:auto;border:1px solid #91825e}.peak-results button,.sect-list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #677368;padding:10px;background:transparent}.peak-results small,.sect-list small{display:block;opacity:.8}.range-label{writing-mode:vertical-rl;white-space:nowrap;color:#fff2ca;font:bold 15px serif;letter-spacing:.22em;text-shadow:0 1px 4px #0c241d,0 0 3px #0c241d}.peak-pin{white-space:nowrap;font-size:12px!important;padding:3px 6px;box-shadow:0 2px 7px #001c22}.peak-pin.focus{background:#865c29;color:white}.map-footer{position:absolute;bottom:14px;left:16px;display:flex;gap:8px;z-index:13;font-size:12px}.map-footer select{background:#173537;border:0}.mountain-info{background:linear-gradient(135deg,#eee5cc,#d8d1b7);color:#283d35;padding:18px;overflow:auto;border-left:3px double var(--br)}.mountain-info h2{text-align:center;font:600 18px serif;letter-spacing:.26em;padding:12px;background:#193d3c;color:#ead3a5;margin:0}.summit-title{border-bottom:1px solid #aa9e7c;padding:18px 0 12px}.summit-title span,.mountain-info footer,.mountain-info>small{font-size:12px}.summit-title h3{font:600 30px serif;color:#733d29;margin:5px 0}.summit-title strong{font-size:21px}.mountain-info dl{display:grid;grid-template-columns:auto 1fr;font-size:14px;margin:8px 0}.mountain-info dt,.mountain-info dd{border-bottom:1px solid #b6ad90;padding:7px 0;margin:0}.mountain-info dd{text-align:right}.sect-list button{display:flex;align-items:center;gap:12px}.sect-list i{background:#183735;padding:5px 9px;font:20px serif}.sect-list span{flex:1}.mountain-info .challenge,.details-button{display:block;width:100%;padding:9px;margin:7px 0;border:1px solid #8a7958}.challenge{background:#783d2c;color:#fff1cd!important}.mountain-info footer{margin:18px 0 0;color:#546053}.mountain-info a{color:#34554c}.legend,.territory-more{font-size:13px}.world-return{color:#ead7b5}
-@media(max-width:720px){.world-head{height:48px}.atlas-layout{display:flex;flex-direction:column}.atlas-nav{flex-direction:row;flex:none}.atlas-nav button{flex:1;padding:6px}.atlas-nav button b{display:none}.atlas-viewport{flex:1}.mountain-info{border-left:0;border-top:2px solid #9b855c;padding:8px 14px;max-height:32dvh}.mountain-info h2{padding:4px;font-size:15px}.summit-title{padding:4px 0}.summit-title h3{display:inline-block;font-size:22px;margin:0 8px}.sect-list{display:flex;overflow:auto}.sect-list button{width:auto;flex:none;padding:8px}.mountain-info footer{margin:5px 0}.range-label{font-size:11px}.atlas-search{top:6px;left:8px}.map-footer{bottom:6px;left:8px}.mountain-info dl{font-size:13px}.world-head button{padding:5px 8px}}
-.map-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}.map-labels>*{position:absolute;top:0;left:0;visibility:hidden}.map-labels button{pointer-events:auto}.map-labels .focus{z-index:2}
-.sheet-toggle{display:none}@media(max-width:720px){.sheet-toggle{display:block;float:right;background:#244944;color:#eed9a9!important;border:1px solid #ab966b;padding:4px;font-size:12px!important}.mountain-info.expanded{max-height:57dvh}}
-.range-index{margin:12px 0;font-size:13px}.range-index summary{cursor:pointer}.range-index button{background:transparent;border:1px solid #ad9b75;padding:4px 7px;margin:5px 3px 0 0}
+.world {
+  --world-rule:var(--theme-line);
+  --world-inset:clamp(10px,1.35vw,22px);
+  --world-control:44px;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  height:100dvh;
+  min-width:0;
+  background:var(--theme-canvas);
+  color:var(--theme-ink);
+  font-family:var(--theme-font);
+}
+.world * {box-sizing:border-box}
+.world :is(button,select) {cursor:pointer;color:inherit;font:inherit}
+.world :is(button,a,summary) {touch-action:manipulation}
+.world-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:64px;
+  padding:8px var(--world-inset);
+  border-bottom:1px solid var(--world-rule);
+  background:linear-gradient(90deg,#faf4e8 32%,#faf4e8bd 75%,#faf4e8e8),var(--theme-landscape) right 63% / cover no-repeat var(--theme-paper);
+}
+.world-brand {
+  display:flex;align-items:center;gap:10px;min-width:0;
+  padding:5px 12px 5px 0;
+  background:var(--theme-paper);
+}
+.world-head h1 {margin:0;color:var(--theme-ink);font:800 clamp(19px,2vw,29px)/1.15 var(--theme-heading);letter-spacing:.06em;text-shadow:none}
+.world-seal,.world-dock b {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:32px;
+  height:32px;
+  border:1px solid var(--theme-line);
+  border-radius:5px;
+  color:var(--theme-red);
+  font:700 16px/1 "PMingLiU",serif;
+}
+.world-seal {border:3px double #e7c0a4;border-radius:2px;background:var(--theme-red);color:var(--theme-light);font:800 13px/1 var(--theme-heading)}
+.world .account-trigger {
+  min-height:var(--world-control);
+  border:1px solid var(--world-rule);
+  border-radius:4px;
+  padding:5px 10px;
+  background:var(--theme-paper);
+}
+.world .account-trigger strong {overflow-wrap:anywhere}
+.world .dao-account[data-world-host=true] {display:flex;gap:6px;min-width:0}
+.world .account-host-link {
+  min-height:var(--world-control);
+  border:1px solid var(--world-rule);
+  border-radius:4px;
+  padding-inline:8px;
+  background:var(--theme-rose);
+  color:var(--theme-wine);
+}
+.atlas-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(288px,28%,406px);
+  gap:var(--world-inset);
+  min-height:0;
+  padding:var(--world-inset);
+}
+.atlas-viewport {
+  --map-inset:14px;
+  position:relative;
+  isolation:isolate;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  border:2px solid var(--theme-stroke);
+  border-radius:var(--theme-card-radius);
+  background:#153e48;
+}
+.world-map-status {position:absolute;inset:50% 12px auto;margin:0;color:var(--theme-light);text-align:center}
+.atlas-nav {
+  position:absolute;
+  z-index:13;
+  inset:var(--map-inset) auto auto var(--map-inset);
+  display:flex;
+  padding:2px;
+  border:1px solid var(--theme-line);
+  border-radius:var(--theme-control-radius);
+  background:var(--theme-paper);
+  box-shadow:0 3px 9px #231f1c45;
+}
+.atlas-nav button {
+  min-height:var(--world-control);
+  padding:0 clamp(8px,1.1vw,15px);
+  border:0;
+  border-radius:4px;
+  background:transparent;
+  font-size:13px;
+  white-space:nowrap;
+}
+.atlas-nav button[aria-pressed=true] {background:var(--theme-red);color:var(--theme-light)}
+.atlas-viewport .atlas-search {
+  inset:calc(var(--map-inset) + var(--world-control) + 13px) auto auto var(--map-inset);
+  display:flex;
+  flex-direction:column;
+  width:min(360px,calc(100% - 2 * var(--map-inset)));
+  max-height:calc(100% - var(--world-control) * 2 - var(--map-inset) * 2 - 24px);
+}
+.atlas-viewport .peak-search-bar {flex:none}
+.atlas-viewport .peak-results {min-height:0}
+.map-labels {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.map-labels>* {position:absolute;top:0;left:0;visibility:hidden}
+.map-labels button {pointer-events:auto}
+.map-labels .focus {z-index:2}
+.range-label {writing-mode:vertical-rl;white-space:nowrap;color:#fff2ca;font:bold 15px serif;letter-spacing:.22em;text-shadow:0 1px 4px #0c241d,0 0 3px #0c241d}
+.world .peak-pin {padding:3px 6px;border:1px solid var(--theme-line-dark);border-radius:3px;background:var(--theme-night);color:var(--theme-light);font-size:12px;white-space:nowrap;box-shadow:0 2px 4px #231f1c85}
+.world .peak-pin.focus {background:var(--theme-red);border-color:var(--theme-gold);color:white}
+.map-footer {
+  position:absolute;
+  z-index:13;
+  inset:auto auto var(--map-inset) var(--map-inset);
+  display:flex;
+  align-items:flex-end;
+  gap:6px;
+}
+.map-footer button,.map-settings summary,.world-overview-title button {
+  display:grid;
+  place-items:center;
+  min-height:var(--world-control);
+  border:1px solid var(--theme-line);
+  border-radius:6px;
+  padding:0 10px;
+  background:var(--theme-paper);
+  color:var(--theme-wine);
+  font-size:13px;
+}
+.map-settings {position:relative}
+.map-settings summary {cursor:pointer;list-style:none}
+.map-settings summary::-webkit-details-marker {display:none}
+.map-settings[open] summary {background:var(--theme-rose)}
+.map-settings-options {
+  position:absolute;
+  inset:auto auto calc(100% + 5px) 0;
+  display:grid;
+  min-width:148px;
+  border:1px solid var(--theme-line);
+  border-radius:6px;
+  padding:4px 9px;
+  background:var(--theme-paper);
+  font-size:13px;
+}
+.map-settings-options label {display:flex;justify-content:space-between;align-items:center;gap:8px}
+.map-settings select {min-height:var(--world-control);border:0;background:var(--theme-paper)}
 
-.landmarks{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.landmarks button{font:inherit;font-size:.82rem;color:#4e5442;background:#e9e3ce;border:1px solid #bcb397;border-radius:3px;padding:4px 7px}
+.mountain-info {
+  --ink:var(--theme-ink);
+  --muted:var(--theme-muted);
+  --rule:var(--theme-line);
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  border:1px solid var(--theme-stroke);
+  border-radius:var(--theme-card-radius);
+  background:var(--theme-paper);
+}
+.world-info-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:46px;
+  padding:0 15px;
+  border-bottom:1px solid var(--world-rule);
+  background:var(--theme-surface);
+}
+.world-info-heading h2 {margin:0;padding-inline-start:9px;border-inline-start:3px solid var(--theme-red);color:var(--theme-wine);font:700 17px/1.2 var(--theme-heading)}
+.world-info-content {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#af877c var(--theme-paper);padding:12px}
+.sheet-toggle {display:none}
+.world-overview {padding:0 3px}
+.world-overview-title {display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.world-overview-title h3 {flex:1;margin:0;color:var(--theme-ink);font:800 24px/1.2 var(--theme-heading)}
+.world-overview-title button {font-size:12px;text-align:center}
+.world-overview-details {font-size:14px}
+.sect-list {display:grid;gap:5px}
+.sect-list button {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:48px;
+  border:1px solid var(--theme-line);
+  border-radius:7px;
+  padding:7px 10px;
+  background:#fffdf9;
+  text-align:left;
+}
+.sect-list :is(button:hover,button:focus-visible) {background:var(--theme-rose)}
+.sect-list i {display:grid;place-items:center;width:33px;height:33px;border-radius:10px;border:2px solid var(--theme-stroke);background:var(--theme-night);font:800 18px var(--theme-heading)}
+.sect-list span {flex:1;font-weight:650}
+.sect-list small {display:block;margin-top:2px;color:var(--theme-muted);font:12px/1.4 var(--theme-font)}
+.sect-list b {color:var(--theme-red);font-size:19px}
+.range-index {margin:11px 0;font-size:13px}
+.range-index summary {cursor:pointer;align-content:center;min-height:var(--world-control)}
+.range-index button,.landmarks button {min-height:var(--world-control);border:1px solid var(--world-rule);border-radius:5px;padding:0 8px;background:#fbf0e8;color:var(--theme-wine);font-size:12px}
+.range-index button {margin:3px 4px 0 0}
+.landmarks {display:flex;flex-wrap:wrap;gap:5px}
+.legend {color:var(--theme-muted);font-size:12px}
+.mountain-info dl {display:grid;grid-template-columns:auto 1fr;font-size:14px;margin:8px 0}
+.mountain-info dt,.mountain-info dd {border-bottom:1px solid var(--rule);padding:7px 0;margin:0}
+.mountain-info dd {text-align:right}
+.world-info-secondary {margin-top:12px}
+.world-info-secondary footer {margin:12px 2px 3px;color:var(--theme-muted);font-size:11px;line-height:1.6}
+.world-info-secondary footer a {color:var(--theme-red)}
+
+.world-dock {
+  display:flex;
+  justify-content:center;
+  gap:clamp(4px,1.25vw,18px);
+  padding:5px var(--world-inset) max(5px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--world-rule);
+  background:var(--theme-paper);
+}
+.world-dock :is(button,a) {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:0;
+  min-height:48px;
+  border:1px solid transparent;
+  border-radius:7px;
+  padding:4px clamp(8px,1.2vw,16px);
+  background:transparent;
+  color:var(--theme-ink);
+  text-align:center;
+  text-decoration:none;
+  font-size:14px;
+}
+.world-dock :is(button,a):hover {background:var(--theme-surface)}
+.world-dock [aria-current=page] {border-color:var(--theme-line);background:var(--theme-rose);color:var(--theme-red);font-weight:700}
+.world-dock b {width:28px;height:28px;border-radius:2px;background:var(--theme-surface);font:800 15px/1 var(--theme-heading)}
+.world-dock [aria-current=page] b {border-color:var(--theme-red);background:var(--theme-red);color:var(--theme-light)}
+.world :is(button,a,summary):focus-visible {outline:2px solid var(--theme-red);outline-offset:2px}
+
+@media (max-width:720px), (max-width:1024px) and (orientation:portrait) {
+  .world {--world-inset:10px}
+  .world-head {min-height:54px;padding-block:4px}
+  .world-head h1 {font-size:clamp(18px,4.4vw,25px)}
+  .world-head .dao-account[data-world-host=true] {display:grid;gap:0}
+  .world-head .dao-account .account-trigger {font-size:12px}
+  .world .account-host-link {min-height:30px;border-top:0;font-size:11px}
+  .atlas-layout {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;padding:0}
+  .atlas-viewport {--map-inset:8px;border:0;border-radius:0}
+  .atlas-nav {max-width:calc(100% - 2 * var(--map-inset))}
+  .atlas-nav button {padding-inline:clamp(6px,2.4vw,14px)}
+  .range-label {font-size:11px}
+  .mountain-info {border-inline:0;border-bottom:0;border-radius:9px 9px 0 0}
+  .mountain-info.expanded {max-height:57dvh}
+  .world-info-heading {min-height:var(--world-control);padding-inline:12px}
+  .world-info-heading h2 {font-size:15px}
+  .sheet-toggle {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-height:var(--world-control);
+    border:0;
+    padding:0 8px;
+    background:transparent;
+    color:var(--theme-red);
+    font-size:13px;
+  }
+  .sheet-toggle::after {content:'';width:7px;height:7px;border-left:1px solid;border-top:1px solid;transform:rotate(45deg);margin-top:5px}
+  .sheet-toggle[aria-expanded=true]::after {transform:rotate(225deg);margin-top:-3px}
+  .world-info-content {padding:6px 9px}
+  .world-overview-title {margin:0}
+  .world-overview-title h3 {font-size:21px}
+  .mountain-info:not(.expanded) :is(.world-overview-details,.world-info-secondary,.mountain-card-details,.sect-disclosure,.peak-quota,.peak-ledger,.peak-priority,.peak-draw-disclosure) {display:none}
+  .world-dock {gap:3px;padding-inline:5px}
+  .world-dock :is(button,a) {flex:1 1 0;flex-direction:column;gap:3px;min-height:54px;padding:4px 1px;font-size:clamp(11px,3.2vw,13px)}
+  .world-dock b {width:22px;height:22px;font-size:13px}
+}
+
+@media (max-width:480px) {
+  .world-head {gap:6px}
+  .world-brand {gap:6px;padding:3px 5px}
+  .world-head h1 {font-size:clamp(14px,4.1vw,19px);letter-spacing:.015em;white-space:nowrap}
+  .world-seal {width:26px;height:26px;font-size:11px}
+  .world-head .account-trigger {padding-inline:6px}
+  .world-head .account-trigger > img {display:none}
+}
+
+@media (max-width:360px) {
+  .world-head h1 {white-space:normal;text-wrap:balance}
+}

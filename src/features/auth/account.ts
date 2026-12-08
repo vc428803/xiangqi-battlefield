@@ -1,31 +1,41 @@
 import {createStore} from 'zustand/vanilla'
 import {avatars,validName,type Profile} from '../profile/profile'
 import type {Membership} from '../sect/membership'
+import type {WorldSession} from '../incarnation/worldSession'
+
+type Identity={profile:Profile|null;membership:Membership|null;incarnation?:WorldSession}
 
 export interface Gateway {
  subscribe(listener:(id:string|null)=>void):()=>void
  restore():Promise<string|null>
- load(id:string):Promise<{profile:Profile|null;membership:Membership|null}>
+ load(this:void,id:string):Promise<Identity>
+ rebirth?(this:void,id:string):Promise<Identity>
+ claim?(this:void,id:string,offer:string):Promise<Identity>
+ markSeen?(id:string,incarnation:string):Promise<void>
  save(id:string,profile:Profile):Promise<void>
  login():Promise<void>
  logout():Promise<void>
 }
-type Phase='guest'|'loading'|'new'|'ready'|'error'
-interface State {phase:Phase;id:string|null;profile:Profile|null;membership:Membership|null;message:string;busy:boolean}
-const guest:State={phase:'guest',id:null,profile:null,membership:null,message:'',busy:false}
+type Phase='guest'|'loading'|'new'|'ready'|'error'|'waiting'|'returning'|'offered'|'offer-expired'
+interface State {phase:Phase;id:string|null;profile:Profile|null;membership:Membership|null;message:string;busy:boolean;incarnation:WorldSession|null}
+const guest:State={phase:'guest',id:null,profile:null,membership:null,message:'',busy:false,incarnation:null}
+const phaseOf=(details:Identity):Phase=>{
+ if(details.incarnation&&details.incarnation.status!=='inhabiting')return details.incarnation.status
+ return details.profile?'ready':'new'
+}
 export function accountStore(api:Gateway|null){
  const initial:State={...guest,phase:api?'loading':'guest'}
  const store=createStore<State>(()=>({...initial}))
  let generation=0
- async function identify(id:string|null,force=false){
+ async function identify(id:string|null,force=false,load=api?.load){
   const state=store.getState()
-  if(!force&&state.id===id&&['loading','new','ready'].includes(state.phase)&&id)return
+  if(!force&&state.id===id&&id&&state.phase!=='error')return
   const ticket=++generation
   store.setState({...guest,id,phase:id?'loading':'guest'})
-  if(!api||!id)return
+  if(!load||!id)return
   try{
-   const details=await api.load(id)
-   if(ticket===generation)store.setState({...details,phase:details.profile?'ready':'new'})
+   const details=await load(id)
+   if(ticket===generation)store.setState({...details,incarnation:details.incarnation??null,phase:phaseOf(details)})
   }catch{if(ticket===generation)store.setState({phase:'error',message:'讀取修士資料失敗，請重試。'})}
  }
  return {store,connected:!!api,
@@ -45,6 +55,19 @@ export function accountStore(api:Gateway|null){
    return ()=>{active=false;generation++;unsub();store.setState({...initial})}
   },
   retry:()=>identify(store.getState().id,true),
+  rebirth:()=>identify(store.getState().id,true,api?.rebirth),
+  async beginAssignedIncarnation(offer:string){
+   const {id,incarnation}=store.getState()
+   const claim=api?.claim
+   if(id&&claim&&(incarnation?.status==='waiting'||incarnation?.status==='offered'))
+    await identify(id,true,owner=>claim(owner,offer))
+  },
+  async finishIncarnation(){
+   const {id,incarnation}=store.getState()
+   if(!id||incarnation?.status!=='inhabiting'||!incarnation.reveal)return
+   store.setState({incarnation:{...incarnation,reveal:false}})
+   try{await api?.markSeen?.(id,incarnation.incarnationId)}catch{/* A later verified session can show the pending reveal again. */}
+  },
   async login(){
    if(!api||store.getState().busy)return
    store.setState({busy:true,message:''})

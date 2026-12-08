@@ -62,6 +62,34 @@ it('shows a continuing countdown only in an active room and clears presence when
  expect(result.current.message).toBe('')
 })
 
+it('leaves a fresh private lobby open when an older server sends a completed room',async()=>{
+ const socket=new TestSocket()
+ vi.stubGlobal('isSecureContext',true)
+ vi.stubGlobal('WebSocket',class {constructor(){return socket}})
+ const {result}=renderHook(()=>useArena('test-player'))
+ await waitFor(()=>expect(socket.onmessage).toBeDefined())
+
+ socket.snapshot(12,'finished')
+ expect(result.current.status).toBe('已連線')
+ expect(result.current.room).toBeNull()
+
+ socket.snapshot(0,'waiting','new-room')
+ expect(result.current.room?.phase).toBe('waiting')
+ socket.snapshot(0,'playing','new-room')
+ socket.snapshot(3,'finished','new-room')
+ expect(result.current.room?.phase).toBe('finished')
+})
+
+it('opens the result when the player explicitly visits a finished mountain match',async()=>{
+ const socket=new TestSocket()
+ vi.stubGlobal('isSecureContext',true)
+ vi.stubGlobal('WebSocket',class {constructor(){return socket}})
+ const {result}=renderHook(()=>useArena('test-player','mountain-match'))
+ await waitFor(()=>expect(socket.onmessage).toBeDefined())
+ socket.snapshot(12,'finished','mountain-match')
+ expect(result.current.room?.phase).toBe('finished')
+})
+
 it('coalesces changes while a snapshot is pending and catches up from the last applied sequence',async()=>{
  const socket=new TestSocket()
  vi.stubGlobal('isSecureContext',true)
@@ -82,6 +110,34 @@ it('coalesces changes while a snapshot is pending and catches up from the last a
  expect(socket.send).toHaveBeenCalledTimes(2)
 })
 
+it('refreshes the clock on an identical snapshot without replacing the board, and accepts a correction at the same sequence',async()=>{
+ const socket=new TestSocket()
+ vi.useFakeTimers()
+ vi.setSystemTime(10_000)
+ vi.stubGlobal('isSecureContext',true)
+ vi.stubGlobal('WebSocket',class {constructor(){return socket}})
+ const {result}=renderHook(()=>useArena('test-player'))
+ await act(async()=>{})
+
+ const room={code:'test-room',side:'red',phase:'playing',serverTime:10_000,
+  state:{actionSequence:2,turnDeadlineAt:40_000}}
+ socket.deliver({type:'snapshot',room})
+ const original=result.current.room?.state
+ const originalAct=result.current.act
+
+ socket.deliver({type:'snapshot',room:{...room,serverTime:10_250}})
+ expect(result.current.offset).toBe(250)
+ expect(result.current.room?.serverTime).toBe(10_250)
+ expect(result.current.room?.state).toBe(original)
+ expect(result.current.act).toBe(originalAct)
+ expect(socket.send).not.toHaveBeenCalled()
+
+ const corrected={...room.state,turnDeadlineAt:41_000}
+ socket.deliver({type:'snapshot',room:{...room,state:corrected}})
+ expect(result.current.room?.state).not.toBe(original)
+ expect(result.current.room?.state).toEqual(corrected)
+})
+
 it('recovers a pending read on reconnect and accepts a change arriving before the auth snapshot',async()=>{
  vi.useFakeTimers()
  const sockets:TestSocket[]=[]
@@ -97,9 +153,11 @@ it('recovers a pending read on reconnect and accepts a change arriving before th
  act(()=>first.onclose?.({code:1006}))
  await act(async()=>vi.advanceTimersByTimeAsync(2000))
  const second=sockets[1]!
+ second.onopen?.()
+ expect(JSON.parse(String(second.send.mock.calls[0]?.[0]))).toMatchObject({type:'auth',resumeCode:'test-room'})
  second.snapshot(3)
  second.change(4)
- expect(second.send.mock.calls).toEqual([[JSON.stringify({type:'sync',after:3})]])
+ expect(second.send.mock.calls.slice(1)).toEqual([[JSON.stringify({type:'sync',after:3})]])
  second.snapshot(4)
  expect(result.current.room?.state?.actionSequence).toBe(4)
 })

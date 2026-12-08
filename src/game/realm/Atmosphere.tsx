@@ -24,12 +24,19 @@ export function CloudLayer({height,veil,opacity=1}:{height:number;veil:boolean;o
  vec3 col=mix(vec3(.54,.61,.64),vec3(.83,.86,.85),smoothstep(.20,.79,a)+rim*.55);
  col=mix(col,vec3(.69,.75,.75),smoothstep(28.,83.,length(xy)));gl_FragColor=vec4(col,veil>.5?smoothstep(.36,.83,a)*.76*opacity:1.);}`}/></mesh>
 }
-export function Atmosphere({layers}:{layers:number}){
+export function Atmosphere({layers,paintedBackdrop=false}:{layers:number;paintedBackdrop?:boolean}){
  const sky=useMemo(()=>{const t=makeTexture(256,128,ctx=>{
  const g=ctx.createLinearGradient(0,0,0,128);g.addColorStop(0,'#405457');g.addColorStop(.4,'#a1b6b8');g.addColorStop(.55,'#d7d9c8');g.addColorStop(1,'#777e76');ctx.fillStyle=g;ctx.fillRect(0,0,256,128)
  });t.mapping=EquirectangularReflectionMapping;return t},[])
  useEffect(()=>()=>sky.dispose(),[sky])
- return <><color attach="background" args={['#b5c2c2']}/><primitive attach="environment" object={sky}/>
- <fog attach="fog" args={['#b1c4c7',12,36]}/>
- <CloudLayer height={-6.1} veil={false}/>{layers>1 && <CloudLayer height={-4.0} veil/>}{layers>2 && <CloudLayer height={-3.38} veil/>}</>
+ return <>
+  <primitive attach="environment" object={sky}/>
+  <fog attach="fog" args={['#b1c4c7',12,36]}/>
+  {!paintedBackdrop&&<>
+   <color attach="background" args={['#b5c2c2']}/>
+   <CloudLayer height={-6.1} veil={false}/>
+   {layers>1&&<CloudLayer height={-4.0} veil/>}
+   {layers>2&&<CloudLayer height={-3.38} veil/>}
+  </>}
+ </>
 }

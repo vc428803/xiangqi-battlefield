@@ -1,0 +1,322 @@
+.practice-hall {
+  --hall-header-height:clamp(50px,7.8dvh,68px);
+  --hall-line:#8b7459;
+  --hall-gold:#dbba85;
+  --hall-ivory:#eee4d4;
+  --hall-heading:"DFKai-SB", "BiauKai", "Kaiti TC", var(--theme-heading);
+  --hall-corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M1 33V1h33M4 30V4h26l-4 4H13v5H8v13zm3-9v-9h3V7h10m-7 8v-4h8l5-5M11 14v8l-5 5' fill='none' stroke='%23b38f61' stroke-width='1.15'/%3E%3Cpath d='M4 5h8L5 12Z' fill='%23745b43'/%3E%3C/svg%3E");
+  min-height:100dvh;
+  height:100dvh;
+  overflow:auto;
+  color:#2e2822;
+  background:#1e1b1a;
+  font-family:var(--theme-font);
+  scrollbar-color:#927658 #211b19;
+}
+.practice-hall-header,.practice-roster,.practice-guide {position:relative}
+.practice-hall-header::before,.practice-hall-header::after,
+.practice-roster::before,.practice-roster::after,
+.practice-guide::before,.practice-guide::after {
+  content:"";
+  position:absolute;
+  z-index:2;
+  width:clamp(15px,2.1vw,30px);
+  aspect-ratio:1;
+  pointer-events:none;
+  background:var(--hall-corner) center/contain no-repeat;
+}
+.practice-hall-header::before,.practice-roster::before {inset:0 auto auto 0}
+.practice-hall-header::after,.practice-guide::before {inset:0 0 auto auto;transform:scaleX(-1)}
+.practice-roster::after {inset:auto auto 0 0;transform:scaleY(-1)}
+.practice-guide::after {inset:auto 0 0 auto;transform:scale(-1)}
+.practice-hall-header {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:.25rem;
+  min-height:var(--hall-header-height);
+  padding:0 clamp(.75rem,2.8vw,2.4rem);
+  color:#f2e5ce;
+  border:3px double var(--hall-line);
+  background:linear-gradient(90deg,#16171be0,#242225a3 55%,#151518e6),
+    #212127 url('./art/practice-mountain-stage.webp') center 25% / cover no-repeat;
+}
+.practice-hall-header h1 {
+  display:flex;
+  align-items:center;
+  gap:clamp(.25rem,2.5vw,2.4rem);
+  margin:0;
+  font:800 clamp(1.7rem,3.3vw,2.8rem)/1.08 var(--hall-heading);
+  letter-spacing:.13em;
+  white-space:nowrap;
+}
+.practice-hall-header h1::before,.practice-hall-header h1::after {
+  content:"";
+  width:clamp(16px,7vw,92px);
+  height:5px;
+  border-block:1px solid #b1986a75;
+}
+.practice-hall button,.practice-hall-header a {touch-action:manipulation}
+.practice-hall button {cursor:pointer}
+.practice-hall :where(button,a):focus-visible {outline:2px solid #aa512a;outline-offset:2px}
+.practice-hall-header :is(a,button) {
+  justify-self:start;
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:0 .25rem;
+  border:0;
+  color:inherit;
+  background:transparent;
+  font:700 clamp(.78rem,1.35vw,1.1rem)/1.15 var(--theme-heading);
+  text-decoration:none;
+  white-space:nowrap;
+}
+.practice-hall-header :is(a,button):hover {color:#ffcb8a}
+.practice-hall-header button {justify-self:end}
+.practice-hall-layout {
+  display:grid;
+  min-height:calc(100dvh - var(--hall-header-height));
+  grid-template-areas:"roster stage guide";
+  grid-template-columns:18.5% minmax(0,1fr) 29%;
+}
+.practice-roster,.practice-guide,.practice-stage {min-width:0;border:3px double var(--hall-line)}
+.practice-roster,.practice-guide {
+  background:linear-gradient(#f0ebdf5c,#f0ebdf31),var(--hall-ivory) url('./art/practice-rice-paper.webp') center / 100% 100% no-repeat;
+  box-shadow:inset 0 0 0 3px #f9efe36b;
+}
+.practice-roster {
+  grid-area:roster;
+  display:grid;
+  align-content:space-evenly;
+  gap:clamp(4px,.9dvh,10px);
+  padding:clamp(8px,1.35vw,20px) clamp(8px,.9vw,14px);
+}
+.practice-roster button {
+  display:flex;
+  align-items:center;
+  gap:clamp(.38rem,1vw,.85rem);
+  min-width:0;
+  min-height:clamp(47px,9.3dvh,91px);
+  padding:.3rem clamp(.28rem,1.1vw,.9rem);
+  border:3px double #987d5d;
+  border-radius:3px;
+  background:linear-gradient(90deg,#eee2d3,#eee2d393 65%,#eee2d338),url('./art/practice-rice-paper.webp') right bottom / 70% auto;
+  color:#2c2520;
+  text-align:left;
+  white-space:nowrap;
+  font:800 clamp(1rem,2vw,1.7rem)/1.14 var(--hall-heading);
+}
+.practice-roster button:hover {background-color:#fff7ea;filter:brightness(1.05)}
+.practice-roster button[aria-current=true] {
+  border-color:#8e3d30;
+  box-shadow:0 1px 7px #6c302820,inset 0 0 14px #b9644c30;
+  color:#4f221b;
+}
+.practice-emblem {flex:none;width:clamp(27px,4.1vw,54px);height:auto;color:#f1dfc4}
+.practice-emblem-shield {fill:#322e29;stroke:#7f694d;stroke-width:1.5}
+.practice-emblem-rim {fill:none;stroke:#c6ab84;stroke-width:1}
+.practice-roster button[aria-current=true] .practice-emblem-shield {fill:#7a3329}
+.practice-emblem-mark {fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+
+.practice-stage {
+  grid-area:stage;
+  position:relative;
+  display:grid;
+  grid-template-rows:minmax(0,1fr);
+  min-width:0;
+  border-inline-width:1px;
+  background:#272428;
+}
+.practice-stage-view {
+  min-block-size:300px;
+  min-width:0;
+  background:
+    linear-gradient(0deg,#19151695,transparent 29%),
+    #565257 url('./art/practice-mountain-stage.webp') center / cover no-repeat;
+}
+.practice-stage-view canvas {touch-action:none;cursor:grab}
+.practice-stage-view canvas:active {cursor:grabbing}
+.practice-stage-controls {
+  position:absolute;
+  inset:auto 0 clamp(12px,4dvh,33px);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:.4rem .92rem;
+  padding:.25rem .4rem;
+  color:#f0e0c4;
+  text-shadow:0 1px 4px #171312;
+  pointer-events:none;
+}
+.practice-stage-controls > div {display:flex;gap:clamp(.3rem,1vw,.9rem);pointer-events:auto}
+.practice-stage-controls button,.practice-demo {
+  min-height:44px;
+  padding:0 clamp(.66rem,2.1vw,1.65rem);
+  border:3px double #a98a64;
+  border-radius:9px 4px;
+  background:linear-gradient(#3e3a35,#242020);
+  color:#fff0d6;
+  font:800 clamp(.94rem,1.55vw,1.25rem)/1.1 var(--theme-heading);
+  letter-spacing:.1em;
+  white-space:nowrap;
+}
+.practice-stage-controls button[aria-pressed=true] {
+  background:linear-gradient(#873c30,#5b2522);
+  border-color:#e0b985;
+  box-shadow:0 0 10px #d5734b73,inset 0 0 5px #dc8a6446;
+}
+.practice-stage-controls button[data-faction=black][aria-pressed=true] {background:linear-gradient(#33494f,#232b31)}
+.practice-stage-controls p {margin:0;font:700 clamp(.72rem,1.1vw,.95rem)/1.4 var(--theme-heading)}
+.practice-guide {
+  grid-area:guide;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:clamp(.52rem,1.8dvh,1rem);
+  padding:clamp(2rem,10.5dvh,6.2rem) clamp(1rem,3.15vw,3.25rem) 1.3rem;
+}
+.practice-guide h2 {
+  margin:0;
+  color:#241b16;
+  font:900 clamp(1.85rem,3.35vw,3.2rem)/1.12 var(--hall-heading);
+  letter-spacing:.05em;
+}
+.practice-guide h2::after {
+  content:"";
+  display:block;
+  margin-top:.63rem;
+  width:85%;
+  height:6px;
+  background:linear-gradient(100deg,#61564b9c,#61564b14);
+  clip-path:polygon(0 58%,8% 32%,29% 9%,63% 24%,100% 78%,60% 69%,17% 97%);
+}
+.practice-guide-title p {margin:1.1rem 0 .5rem;font:700 clamp(.94rem,1.6vw,1.35rem)/1.55 var(--hall-heading)}
+
+.practice-diagram {
+  isolation:isolate;
+  position:relative;
+  display:grid;
+  align-self:center;
+  width:min(calc(100% + 28px),350px);
+  border:0;
+  background:#efe4d517;
+
+}
+.practice-grid-lines {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.practice-grid-lines path {fill:none;stroke:#8e7557;stroke-width:1;vector-effect:non-scaling-stroke}
+.practice-grid-lines .practice-palace {stroke:#a88555}
+.practice-travel path {
+  stroke:#af6729;
+  stroke-width:3;
+  stroke-linecap:round;
+  animation:practice-ray .42s ease-out both;
+}
+.practice-travel[data-capture=true] path {
+  stroke:color-mix(in srgb,currentColor 26%,#962e22);
+  filter:drop-shadow(0 0 2px currentColor);
+}
+.practice-cell {
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-width:0;
+  min-height:0;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.practice-token {
+  display:grid;
+  place-items:center;
+  width:min(84%,34px);
+  aspect-ratio:1;
+  border:3px double #c8a478;
+  border-radius:50%;
+  background:#343639;
+  color:#fff0cf;
+  font:700 clamp(.76rem,1.5vw,1.05rem)/1 var(--theme-heading);
+  box-shadow:0 1px 2px #3f2a254d;
+}
+.practice-token[data-faction=red] {background:#842f28}
+.practice-token[data-actor=true] {outline:2px solid #9b6c32;outline-offset:1px}
+.practice-token[data-screen=true] {width:min(95%,36px);font:700 .6rem/1 var(--theme-font)}
+.practice-target::after {
+  content:"";
+  position:absolute;
+  width:9px;
+  aspect-ratio:1;
+  border:1px solid #334a3e;
+  border-radius:50%;
+  background:#63816c;
+}
+.practice-target:has(.practice-token)::after {
+  width:min(96%,41px);
+  border:2px solid #a34029;
+  border-radius:4px;
+  background:transparent;
+}
+.practice-target:hover,.practice-target:focus-visible {background:#89502224;z-index:1}
+.practice-cell[data-traveller=true] {
+  z-index:1;
+  animation:practice-travel .52s cubic-bezier(.2,.78,.34,1) both;
+}
+
+
+.practice-cannon-line path {stroke:#9a641c;stroke-width:2;stroke-dasharray:8 5}
+.practice-lesson-note {margin:0;color:#5b4b40;font-size:.81rem;line-height:1.45}
+.practice-lesson-result {margin:0;min-height:1.2em;color:#623a25;font-size:.83rem;line-height:1.4}
+.practice-demo {
+  align-self:center;
+  margin-top:.5rem;
+  padding-inline:clamp(.9rem,2.4vw,2rem);
+  background:linear-gradient(#775c40,#3e2d21);
+  text-shadow:0 1px 2px #160f09;
+}
+.practice-demo:hover {background:linear-gradient(#93734f,#5c412b)}
+@media (min-width:961px) and (min-height:650px) {
+  .practice-hall-layout {
+    block-size:calc(100dvh - var(--hall-header-height));
+    grid-template-rows:minmax(0,1fr);
+  }
+  .practice-guide {overflow:auto}
+  .practice-diagram {flex:none;width:min(calc(100% + 28px),350px,39dvh)}
+}
+@media (max-width:960px) {
+  .practice-hall-layout {grid-template-areas:"stage roster" "guide guide";grid-template-columns:minmax(0,1fr) minmax(120px,28%)}
+  .practice-stage-view {block-size:clamp(338px,56dvh,580px)}
+  .practice-roster {padding:7px;gap:4px;align-content:stretch}
+  .practice-roster button {min-height:44px}
+  .practice-guide {padding:1.3rem clamp(1rem,4vw,2rem) 2rem}
+}
+@media (min-width:700px) and (max-width:960px) and (max-height:520px) and (orientation:landscape) {
+  .practice-stage-view {min-block-size:0;block-size:clamp(208px,64dvh,290px)}
+  .practice-roster button {gap:.28rem;height:auto;min-height:44px;padding:.1rem .28rem;font-size:.86rem}
+  .practice-emblem {width:25px}
+}
+@media (max-width:560px) {
+  .practice-hall-header {padding-inline:.4rem}
+  .practice-hall-header h1 {font-size:clamp(1.35rem,6vw,1.8rem)}
+  .practice-hall-header h1::before,.practice-hall-header h1::after {display:none}
+  .practice-hall-header :is(a,button) {padding:0 .12rem;font-size:.76rem}
+  .practice-hall-layout {grid-template-areas:"stage" "roster" "guide";grid-template-columns:minmax(0,1fr)}
+  .practice-stage-view {min-block-size:0;block-size:clamp(245px,min(98vw,48dvh),420px)}
+  .practice-roster {grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px}
+  .practice-roster button {justify-content:center;gap:.18rem;padding:.18rem .04rem;font-size:.77rem}
+  .practice-emblem {width:19px}
+  .practice-stage-controls {inset-block-end:6px;gap:.34rem .55rem}
+  .practice-stage-controls button {padding-inline:.5rem;font-size:.84rem}
+}
+@media (max-width:359px) {
+  .practice-roster {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@keyframes practice-ray {from {stroke-dasharray:0 1} to {stroke-dasharray:1 0}}
+@keyframes practice-travel {
+  from {transform:translate(var(--travel-x),var(--travel-y))}
+  to {transform:translate(0,0)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .practice-travel path,.practice-cell[data-traveller=true] {animation:none}
+}

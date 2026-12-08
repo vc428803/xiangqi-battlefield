@@ -2,4 +2,4 @@ import type {Plugin} from 'vite'
 export function arenaPlugin():Plugin
 
 
-export function gameSession():string|null
+export {gameSession} from './local-game-config.mjs'

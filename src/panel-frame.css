@@ -1,0 +1,10 @@
+.jade-frame {
+  --frame-edge: var(--jade-edge, clamp(20px, 3.8vw, 42px));
+  --frame-surface: var(--jade-surface, var(--theme-paper));
+  box-sizing: border-box;
+  border: 3px double var(--theme-stroke);
+  border-radius: var(--theme-card-radius);
+  padding: clamp(6px, calc(var(--frame-edge) * .5), 16px);
+  background: var(--frame-surface);
+  box-shadow: var(--theme-tile-shadow);
+}

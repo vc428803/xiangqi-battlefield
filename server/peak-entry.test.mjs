@@ -9,7 +9,7 @@ import * as database from './game-db.mjs'
 import {arenaPlugin} from './plugin.mjs'
 import {gameSession} from './local-game-config.mjs'
 
-vi.mock('./local-game-config.mjs', () => ({gameSession: vi.fn()}))
+vi.mock('./local-game-config.mjs', async importOriginal => ({...await importOriginal(),gameSession:vi.fn()}))
 vi.mock('vite', async importOriginal => ({
  ...await importOriginal(),
  loadEnv: () => ({
@@ -39,6 +39,21 @@ it.each([
   expect(settings.server.proxy ?? {}).toEqual({})
   expect(settings.preview.proxy ?? {}).toEqual({})
   expect(settings.define['import.meta.env.VITE_PEAK_REGISTRATION']).toBe(JSON.stringify(enabled ? 'enabled' : 'closed'))
+ })
+
+it.each([
+ {command:'serve',selected:true,isPreview:false,expected:'enabled'},
+ {command:'serve',selected:false,isPreview:false,expected:'closed'},
+ {command:'serve',selected:true,isPreview:true,expected:'closed'},
+ {command:'build',selected:true,isPreview:false,expected:'closed'},
+])('restricts the combined features to the prepared lab ($command, $selected, $isPreview)',
+ ({command,selected,isPreview,expected})=>{
+  vi.mocked(gameSession).mockReturnValue(selected?'session-fixture':null)
+  const settings=config({command,mode:'world-market-acceptance',isPreview})
+  for(const feature of ['PEAK_REGISTRATION','WORLD_INCARNATION','MARKET_AUCTION']){
+   expect(settings.define['import.meta.env.VITE_'+feature]).toBe(JSON.stringify(expected))
+  }
+  if(command==='serve'&&!isPreview)expect(vi.mocked(gameSession).mock.lastCall[0]).toMatch(/[\\/]world-market-acceptance[\\/]active\.json$/)
  })
 
 it.each(['missing','malformed','database unavailable'])('keeps SQLite sealed when the unified host cannot start: %s',async failure=>{

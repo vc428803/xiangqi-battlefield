@@ -1,0 +1,29 @@
+:root {
+  --theme-font: system-ui, "Microsoft JhengHei", sans-serif;
+  --theme-heading: "Noto Serif TC", "PMingLiU", "Songti TC", serif;
+  --theme-ink: #2e251f;
+  --theme-muted: #6b594a;
+  --theme-night: #231f1c;
+  --theme-night-raised: #39312b;
+  --theme-wine: #56362f;
+  --theme-red: #882d25;
+  --theme-red-hover: #6d231e;
+  --theme-rose: #f2e1d4;
+  --theme-paper: #faf4e8;
+  --theme-surface: #f2ebde;
+  --theme-canvas: #eee6d7;
+  --theme-line: #d6c4aa;
+  --theme-line-dark: #9a8061;
+  --theme-gold: #d4af75;
+  --theme-gold-ink: #734b2c;
+  --theme-light: #fff5e3;
+  --theme-stroke: #8f765a;
+  --theme-card-radius: 6px;
+  --theme-control-radius: 4px;
+  --theme-tile-shadow: 0 4px 14px #37251a16;
+  --theme-landscape: url('./intro/ink-mountain-terrace.webp');
+}
+
+@media (max-width:650px) and (orientation:portrait) {
+  :root {--theme-landscape:url('./intro/ink-mountain-terrace-mobile.webp')}
+}

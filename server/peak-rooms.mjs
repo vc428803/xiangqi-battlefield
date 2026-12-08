@@ -2,7 +2,7 @@ import {resolveAction} from './settlement.mjs'
 import {withTransaction} from './transaction.mjs'
 import {EventEmitter} from 'node:events'
 // Only peak admission and settlement can consume a mountain slot.
-export function peakRooms(db,rules){
+export function peakRooms(db,rules,{incarnations=false}={}){
  const admissions=new EventEmitter()
  async function nextWorkDelay(){
   const {rows:[{delay}]}=await db.query(`select extract(epoch from (least(
@@ -55,12 +55,17 @@ export function peakRooms(db,rules){
     where scheduled and not drawn and draw_after<=clock_timestamp() and exists(select from dao_peak.policy where enabled)
     order by draw_after limit 8 for update skip locked`)
    for(const p of pools.rows){
-    if(p.valid)await c.query('select dao_peak.draw($1)',[p.id])
+    if(p.valid){
+     if(incarnations)await c.query('select dao_world.prune_pool($1)',[p.id])
+     await c.query('select dao_peak.draw($1)',[p.id])
+    }
     else await c.query('update dao_peak.pools set drawn=true where id=$1',[p.id])
    }
    const due=await c.query(`select * from dao_peak.matches where not finished and ruleset_version='xiangqi-capture-v1' and deadline<=clock_timestamp()
     order by deadline limit 32 for update skip locked`)
    const changes=[]
+   // Terminal actions take the drop counter lock for their mountain.
+   due.rows.sort((a,b)=>a.mountain.localeCompare(b.mountain))
    for(const m of due.rows){const t=board(m);changes.push(await save(c,m,t,null,null,null,t.turnDeadlineAt))}
    return changes
   })

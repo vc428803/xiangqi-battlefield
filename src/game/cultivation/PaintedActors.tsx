@@ -118,7 +118,7 @@ function batch(textures:Texture[],directions:4|8,role?:import('../pieces').Piece
   return {mesh,ids,update,dispose(){mesh.dispose();geo.dispose();material.dispose()}}
 }
 export interface PaintedProps {
-  entries:ReturnType<typeof registry>;gallery:boolean;selected:string;select:(id:string)=>void
+  entries:ReturnType<typeof registry>;gallery:boolean;selected:string;select:(id:string)=>boolean|void
   role?:import('../pieces').PieceType;stress?:boolean;directions?:4|8
   legacyUrls?:string[];cue?:Cue;idle?:boolean
 }
@@ -131,5 +131,8 @@ export function PaintedActors({entries,gallery,selected,select,role,legacyUrls,s
   },[textures,directions,role])
   useEffect(()=>()=>art.dispose(),[art])
   useFrame(({camera})=>art.update(camera.position,entries,gallery,stress,selected,idle?performance.now()*.001:0,cue))
-  return <primitive object={art.mesh} dispose={null} onClick={(e:{instanceId:number;stopPropagation:()=>void})=>{const id=art.ids[e.instanceId];if(id){e.stopPropagation();select(id)}}}/>
+  return <primitive object={art.mesh} dispose={null} onClick={(e:{instanceId:number;stopPropagation:()=>void})=>{
+    const id=art.ids[e.instanceId]
+    if(id&&select(id)!==false)e.stopPropagation()
+  }}/>
 }

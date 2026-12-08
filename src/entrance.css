@@ -1,0 +1,115 @@
+@import "./theme.css";
+
+:root:has(.entrance) {color-scheme:light;background:var(--theme-canvas)}
+body:has(.entrance) {margin:0}
+
+.entrance {
+  --entrance-edge:clamp(12px,2.1vw,32px);
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  align-items:center;
+  min-height:100dvh;
+  box-sizing:border-box;
+  overflow:hidden;
+  padding:clamp(38px,8vw,120px);
+  background:var(--theme-canvas);
+  color:var(--theme-ink);
+  font-family:var(--theme-font);
+}
+
+.entrance-landscape,.entrance-landscape::after,.entrance-art {position:absolute;inset:0}
+.entrance-landscape {z-index:-1;pointer-events:none}
+.entrance-art {width:100%;height:100%;object-fit:cover;object-position:62% center}
+.entrance-landscape::after {
+  background:linear-gradient(90deg,#f3e9d8e0,#f3e9d875 42%,transparent 68%);
+  content:'';
+}
+.entrance::after {
+  position:absolute;
+  inset:var(--entrance-edge);
+  border:1px solid #88684b86;
+  outline:1px solid #fbefda70;
+  outline-offset:3px;
+  pointer-events:none;
+  content:'';
+}
+
+.entrance-scene {display:grid;justify-items:start;gap:clamp(18px,3.3vw,44px)}
+.entrance-brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:var(--theme-wine);
+  font:700 clamp(15px,1.5vw,19px)/1 var(--theme-heading);
+  letter-spacing:.24em;
+}
+.entrance-brand span {
+  display:grid;
+  place-items:center;
+  width:30px;
+  aspect-ratio:1;
+  border:3px double #e7c0a4;
+  border-radius:2px;
+  background:var(--theme-red);
+  color:var(--theme-light);
+  font-size:18px;
+  letter-spacing:0;
+}
+.entrance h1 {
+  margin:0;
+  font:900 clamp(50px,8vw,120px)/1.12 "DFKai-SB", "Kaiti TC", var(--theme-heading);
+  letter-spacing:.04em;
+  text-shadow:none;
+}
+.entrance h1 strong {color:var(--theme-red);font-weight:inherit}
+
+.entrance-choice {
+  display:inline-flex;
+  align-items:center;
+  gap:16px;
+  min-height:68px;
+  padding:0 18px 0 0;
+  border:0;
+  border-radius:4px;
+  background:none;
+  color:var(--theme-ink);
+  font:700 clamp(17px,1.8vw,23px)/1.15 var(--theme-heading);
+  letter-spacing:.11em;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.entrance-piece {
+  display:grid;
+  place-items:center;
+  width:68px;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:var(--theme-red) url('./intro/chariot.webp') center / contain no-repeat;
+  color:transparent;
+  box-shadow:0 5px 10px #592e2680;
+}
+.entrance-label {padding:9px 0;border-block-end:1px solid var(--theme-line-dark)}
+.entrance-choice:focus-visible {outline:2px solid var(--theme-red);outline-offset:5px}
+.entrance-choice:enabled:hover .entrance-label {color:var(--theme-red);border-color:currentColor}
+.entrance-choice:enabled:active .entrance-piece {transform:translateY(2px)}
+.entrance-choice:disabled {cursor:progress}
+.entrance-message {margin:8px 0 0;color:var(--theme-muted);font-size:14px}
+.entrance-message:empty {margin:0}
+
+@media (max-width:650px) and (orientation:portrait) {
+  .entrance {align-items:start;padding:clamp(34px,10dvh,88px) 26px 36px}
+  .entrance-art {object-position:58% center}
+  .entrance-landscape::after {background:linear-gradient(180deg,#f5eaddce,#f5eaddab 40%,transparent 70%)}
+  .entrance-scene {gap:clamp(15px,3.5dvh,28px)}
+  .entrance h1 {font-size:clamp(48px,13vw,83px)}
+  .entrance-choice {min-height:59px}
+  .entrance-piece {width:57px}
+}
+@media (max-height:530px) and (orientation:landscape) {
+  .entrance {padding-block:28px}
+  .entrance-scene {gap:14px}
+  .entrance h1 {font-size:clamp(42px,12dvh,65px)}
+  .entrance-choice {min-height:48px}
+  .entrance-piece {width:48px}
+}

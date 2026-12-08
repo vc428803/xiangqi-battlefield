@@ -6,7 +6,7 @@ const current='xiangqi-capture-v1'
 const identifiers={private:/^private:[0-9a-f]{16}$/,peak:/^peak:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/}
 export async function postgresRecords(db,player,mode,cursor,scoped=false){
  const args=[player,mode,current]
- const source=scoped?'dao_acceptance.own_results':'dao_game.player_results'
+ const source=scoped==='cloud'?'dao_game.cloud_own_results':scoped?'dao_acceptance.own_results':'dao_game.player_results'
  const base=' from '+source+' where player=$1 and mode=$2 and ruleset_version=$3'
  // A single snapshot keeps the first page and totals consistent during a concurrent settlement.
  const {rows}=await db.query(`with page as (
