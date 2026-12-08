@@ -6,6 +6,7 @@ import {mkdirSync,mkdtempSync,readdirSync,unlinkSync,writeFileSync} from 'node:f
 import {createServer} from 'node:net'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
+import {setTimeout as delay} from 'node:timers/promises'
 import pg from 'pg'
 import {build} from 'vite'
 import {testSocketClient} from './test-socket-client.mjs'
@@ -51,26 +52,26 @@ run('pg_ctl',['-D',data,'-l',join(dir,'server.log'),'-o','-h 127.0.0.1 -p '+port
 const admins=poolFor('dao_cloud_fixture_admin',adminPassword)
 const players=[{id:randomUUID(),email:'a@example.invalid',name:'Alice'},{id:randomUUID(),email:'b@example.invalid',name:'Bird'}]
 const peers=[]
-let host,runtime
-const stopHost=async()=>{
+const hosts=new Set()
+const stopHost=async({host,runtime})=>{
  for(const socket of peers)socket.terminate()
- if(host)await new Promise(ok=>host.close(ok))
- host=null
+ await new Promise(ok=>host.close(ok))
  // The host normally releases the advisory lock and ends the pool itself.
- if(runtime&&!runtime.ending)await runtime.end()
- runtime=null
+ if(!runtime.ending)await runtime.end()
 }
 async function openHost(){
- runtime=poolFor('dao_cloud_runtime',appPassword)
+ const runtime=poolFor('dao_cloud_runtime',appPassword)
  await checkCloudDatabase(runtime,projectRef)
  const serverPort=await sparePort(),origin='https://127.0.0.1:'+serverPort
  const verify=async token=>{
   const player=players.find(candidate=>candidate.id===token)
   return player?{...player,expires:Date.now()+60_000}:null
  }
- host=await createCloudHost({origin,pool:runtime,verify,dist:resolve('dist')})
+ const host=await createCloudHost({origin,pool:runtime,verify,dist:resolve('dist')})
  await new Promise((ok,fail)=>host.once('error',fail).listen(serverPort,'127.0.0.1',ok))
  const http='http://127.0.0.1:'+serverPort
+ const instance={host,runtime,http,join:(id,code)=>testSocketClient(host,id,peers,'board-v1',code,{origin})}
+ hosts.add(instance)
  const health=await fetch(http+'/healthz')
  assert.equal(health.status,204)
  assert.equal((await fetch(http+'/auth/callback?code=fixture')).headers.get('cache-control'),'no-store')
@@ -80,7 +81,7 @@ async function openHost(){
   assert.match(page.headers.get('content-type'),/^text\/html\b/)
   assert.match(await page.text(),/href="\/playtest-information\.css"/)
  }
- return {http, join:(id,code)=>testSocketClient(host,id,peers,'board-v1',code,{origin})}
+ return instance
 }
 
 try{
@@ -150,8 +151,25 @@ try{
  }
  const saved=await act(red,0,'red-CANNON-1',1,0)
  const redId=red.id,blackId=black.id
- await stopHost()
- live=await openHost()
+ const nextHost=await openHost()
+ try{
+  const pending=await fetch(nextHost.http+'/pvp/records?mode=private',{headers:{Authorization:'Bearer '+redId}})
+  assert.equal(pending.status,503)
+  assert.equal(pending.headers.get('retry-after'),'2')
+  assert.equal((await fetch(live.http+'/pvp/records?mode=private')).status,401)
+ }finally{
+  await stopHost(live)
+  hosts.delete(live)
+ }
+ live=nextHost
+ const takeoverDeadline=Date.now()+10000
+ for(;;){
+  const status=(await fetch(live.http+'/pvp/records?mode=private')).status
+  if(status===401)break
+  assert.equal(status,503)
+  assert.ok(Date.now()<takeoverDeadline,'new host must acquire the released lock')
+  await delay(100)
+ }
  red=await live.join(redId,code);black=await live.join(blackId,code)
  assert.deepEqual(red.room.state,saved)
  assert.deepEqual(black.room.state,saved)
@@ -171,9 +189,9 @@ try{
   (select count(*)::int from dao_game.private_actions where code=$1) plies,
   (select count(*)::int from dao_game.stone_rewards) stones from dao_game.private_rooms r where r.code=$1`,[code])).rows[0]
  assert.deepEqual(checkpoint,{phase:'finished',plies:3,stones:0})
- console.log('Isolated PostgreSQL cloud host passed: invite, 30s clock, same-room moves, process restart, private results and no rewards')
+ console.log('Isolated PostgreSQL cloud host passed: invite, 30s clock, exclusive rollout takeover, room resume, private results and no rewards')
 }finally{
- await stopHost()
+ await Promise.all([...hosts].map(stopHost))
  await admins.end()
  run('pg_ctl',['-D',data,'-w','stop'])
 }
