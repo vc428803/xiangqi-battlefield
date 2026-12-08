@@ -6,7 +6,7 @@
 
 1. 取得試玩資料庫變更及名冊匯入核准後，驗證備份可還原。記錄既有玩家 ID、原始姓名、宗門成員及戰績筆數。確認山峰報名仍關閉，並選定 5,000 人的正式名冊。
 2. 以獨立試玩資料庫的維護身分設定工作階段的 `dao.release_project`，依序套用 `tools/backend/cloud-world-incarnation.sql`、使用參數化的 `select dao_world.initialize_roster($1::jsonb)` 匯入經確認的名冊，再套用 `tools/backend/cloud-world-peak-participation.sql` 與 `tools/backend/cloud-world-peak-runtime.sql`。準備期間舊前端的手動建角會被資料庫拒絕。既有玩家資料及房間保留。
-3. 同一次 Render 建置及啟動使用 `DAO_CLOUD_WORLD=enabled` 與 `DAO_CLOUD_PEAK=enabled`。後者只部署山峰介面、API、WebSocket 與排程。正式報名由資料庫獨立控制。
+3. 公開試玩站網址與獨立 Supabase 專案同時匹配時，Render 建置及啟動會載入宿主和山峰功能。可用 `DAO_CLOUD_WORLD=closed` 或 `DAO_CLOUD_PEAK=closed` 進行回退。其他環境預設關閉。山峰功能載入後，正式報名仍由資料庫獨立控制。
 4. 實測 Google 登入、自動分配宿主、既有身分與私人房間恢復，以及五座永久山門的報名拒絕。另獲試玩站報名核准後，執行 `tools/backend/cloud-open-peaks.sql`，使用相同山峰的兩個 Google 測試帳號實測報名、抽選、對局、戰績及靈石。
 
 保留既有名稱欄位供歷史紀錄查閱。啟用宿主後，世界地圖與輪迴介面顯示當前宿主的名冊姓名。已分配的宿主在重新登入時保持相同。正式名冊重送須與已建立的角色身分一致。
