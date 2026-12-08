@@ -9,11 +9,12 @@ export const privateFiles=[
 ]
 
 // Vite serves public/ as-is. Inspect its file names before starting the host or a build.
+export const publicInformationPages=new Set(['about.html','privacy.html','terms.html'])
 const publishedAsset=/^(?:_headers|_redirects|avatars\/[\w-]+\.svg|models\/(?:[\w-]+\/)*[\w-]+\.glb|portraits\/[\w-]+\/[\w-]+\.(?:webp|png)|world\/(?:[\w-]+\/)*[\w-]+\.(?:i16|bits))$/
 export function checkPublicAssets(root,folder=''){
  for(const item of readdirSync(join(root,folder),{withFileTypes:true})){
   const path=folder?folder+'/'+item.name:item.name
   if(item.isDirectory())checkPublicAssets(root,path)
-  else if(!item.isFile()||!publishedAsset.test(path))throw Error('Unapproved public asset: '+path)
+  else if(!item.isFile()||(!publishedAsset.test(path)&&!publicInformationPages.has(path)&&path!=='playtest-information.css'))throw Error('Unapproved public asset: '+path)
  }
 }
