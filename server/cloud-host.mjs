@@ -27,6 +27,8 @@ export async function createCloudHost({origin,pool,verify,dist}){
  const serve=await cloudStatic(dist)
  const headers=new URL(origin)
  const middleware=[]
+ const ownership=new AbortController()
+ let game, retry
  const http=createServer((req,res)=>{
   res.setHeader('Referrer-Policy','no-referrer')
   res.setHeader('X-Content-Type-Options','nosniff')
@@ -34,6 +36,10 @@ export async function createCloudHost({origin,pool,verify,dist}){
   res.setHeader('Content-Security-Policy',"frame-ancestors 'none'; object-src 'none'; base-uri 'self'")
   if(req.url==='/healthz'&&(req.method==='GET'||req.method==='HEAD')){res.writeHead(204).end();return}
   if(req.headers.host!==headers.host){res.writeHead(421).end();return}
+  if(!game&&req.url?.startsWith('/pvp/')){
+   res.writeHead(503,{'Cache-Control':'no-store','Retry-After':'2','Content-Type':'application/json'}).end('{}')
+   return
+  }
   let nextIndex=0
   const next=()=>{
    const handler=middleware[nextIndex++]
@@ -45,9 +51,27 @@ export async function createCloudHost({origin,pool,verify,dist}){
    else res.writeHead(500,{'Cache-Control':'no-store'}).end()
   })
  })
- await bindGameHost({httpServer:http,config:{},middlewares:{use:handler=>middleware.push(handler)}},{
-  pool,verify,rules,recordScope:'cloud',
-  privateOptions:{maxClients:64,acceptsOrigin:request=>request.host===headers.host&&request.origin===origin},
+ // Render checks the HTTP listener before retiring the former instance. Only
+ // the instance holding the database lock may start the game handlers.
+ async function claimGame(){
+  game=await bindGameHost({httpServer:http,config:{},middlewares:{use:handler=>middleware.push(handler)}},{
+   pool,verify,rules,recordScope:'cloud',ownerSignal:ownership.signal,
+   privateOptions:{maxClients:64,acceptsOrigin:request=>request.host===headers.host&&request.origin===origin},
+  })
+  if(game||ownership.signal.aborted)return
+  retry=setTimeout(()=>void claimGame().catch(()=>{
+   if(ownership.signal.aborted)return
+   console.error('Cloud game host failed during database takeover')
+   process.exitCode=1
+   http.close()
+  }),2000)
+  retry.unref()
+ }
+ await claimGame()
+ http.once('close',()=>{
+  ownership.abort()
+  clearTimeout(retry)
+  if(!game&&!pool.ending)void pool.end()
  })
  return http
 }
@@ -75,5 +99,5 @@ export async function startCloud(env){
  const stop=()=>http.close()
  process.once('SIGINT',stop)
  process.once('SIGTERM',stop)
- console.log('Cloud private game host ready')
+ console.log('Cloud private HTTP host listening')
 }
