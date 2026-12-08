@@ -76,6 +76,7 @@ function connect(client:NonNullable<typeof db>):Gateway{
   const member=await db.from('sect_members').select('role,sects(name)').eq('user_id',id)
    .eq('membership_status','ACTIVE').maybeSingle<{role:Membership['role'];sects:{name:string}}>()
   if(member.error)throw Error('Membership unavailable')
+  directory.invalidate()
   return {incarnation,profile:{display_name:incarnation.character.name,avatar_url:'/avatars/'+incarnation.character.appearance+'.svg'},
    membership:member.data?{name:member.data.sects.name,role:member.data.role}:incarnation.membership}
  }
@@ -122,6 +123,7 @@ function connect(client:NonNullable<typeof db>):Gateway{
    if(token)await worldWrite('seen/'+life,token)
   }:undefined,
   async save(id,profile){
+   if(world)throw Error('Character names come from the world roster')
    const {error}=await db.from('profiles').insert({id,...profile})
    if(error&&error.code!=='23505')throw error
    directory.invalidate()
