@@ -73,7 +73,8 @@ function AccountDialog({model,sect,visit}:AccountPanelProps & {model:typeof acco
   </a></p><LeaseStatus lease={lease} error={leaseError} refresh={refreshLease} recover={()=>{close();void model.retry()}}/></>}
  </section>
  :<><p>{model.connected?'使用 Google 帳號建立或找回你的修士身分。':'此環境尚未連接玩家帳號服務。訪客可以遊覽全島與單機演練。'}</p>
- <button className="account-primary" disabled={!model.connected||busy} onClick={()=>void model.login()}>使用 Google 帳號登入</button></>}
+ <button className="account-primary" disabled={!model.connected||busy} onClick={()=>void model.login()}>使用 Google 帳號登入</button>
+ <p><a href="/privacy.html">隱私權政策</a> · <a href="/terms.html">試玩服務條款</a></p></>}
  </>}
  {message&&<p role="alert">{message}</p>}
  <footer><button onClick={close}>{id?'返回修真世界':'訪客遊覽修真世界'}</button>{id&&<button disabled={busy} onClick={()=>void model.logout()}>登出</button>}</footer>
