@@ -9,7 +9,7 @@ import {bindGameHost} from './local-game-host.mjs'
 import {cloudPeakOperations} from './peak-api.mjs'
 import * as rules from '../src/game/online/turn.ts'
 
-export async function checkCloudDatabase(pool,projectRef,{world=false,peak=false}={}){
+export async function checkCloudDatabase(pool,projectRef,{world=false,peak=false,market=false}={}){
  const {rows:[status]}=await pool.query(`select current_user=session_user and r.rolname='dao_cloud_runtime' and r.rolcanlogin
   and not (r.rolsuper or r.rolbypassrls or r.rolcreaterole or r.rolcreatedb or r.rolreplication or r.rolinherit)
   and not exists(select from pg_auth_members where member=r.oid)
@@ -39,6 +39,23 @@ export async function checkCloudDatabase(pool,projectRef,{world=false,peak=false
    as ready`)
   if(!mountains.ready)throw Error('Cloud mountain admission permissions are incomplete')
  }
+ if(market){
+  const {rows:[auction]}=await pool.query(`select
+   has_schema_privilege(current_user,'dao_market','USAGE')
+   and not has_schema_privilege(current_user,'dao_market','CREATE')
+   and not has_schema_privilege('authenticated','dao_market','USAGE')
+   and not has_schema_privilege('anon','dao_market','USAGE')
+   and bool_and(has_function_privilege(current_user,signature,'EXECUTE'))
+   as ready from unnest(array[
+    'dao_market.create_listing(uuid,text,uuid,uuid,integer,integer)', 'dao_market.place_bid(uuid,uuid,uuid,integer)',
+    'dao_market.settle_due()', 'dao_market.next_due()', 'dao_market.snapshot(uuid,uuid)',
+    'dao_market.catalog_snapshot(uuid,text,text,uuid)', 'dao_market.listing_items_page(uuid,text,uuid)',
+    'dao_market.my_auctions_page(uuid,text,text,uuid)', 'dao_market.treasure_collection(uuid,text,uuid,uuid)',
+    'dao_market.peak_draw_directory(uuid)', 'dao_market.peak_draw_directory(uuid,text)',
+    'dao_market.peak_draw_roster(uuid,text,bigint)', 'dao_market.peak_journey_receipt(uuid,uuid)'
+   ]) signature`)
+  if(!auction?.ready)throw Error('Cloud sealed auction permissions are incomplete')
+ }
 }
 
 export async function createCloudHost({origin,pool,verify,dist,features={world:false,peak:false}}){
@@ -54,7 +71,7 @@ export async function createCloudHost({origin,pool,verify,dist,features={world:f
   res.setHeader('Content-Security-Policy',"frame-ancestors 'none'; object-src 'none'; base-uri 'self'")
   if(req.url==='/healthz'&&(req.method==='GET'||req.method==='HEAD')){res.writeHead(204).end();return}
   if(req.headers.host!==headers.host){res.writeHead(421).end();return}
-  if(!game&&/^\/(pvp|peak-api|world-api)\//.test(req.url??'')){
+  if(!game&&/^\/(pvp|peak-api|world-api|market-api)\//.test(req.url??'')){
    res.writeHead(503,{'Cache-Control':'no-store','Retry-After':'2','Content-Type':'application/json'}).end('{}')
    return
   }

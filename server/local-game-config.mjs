@@ -26,15 +26,17 @@ export function cloudGameFeatures(env=process.env){
   &&env.IS_PULL_REQUEST!=='true'
  const world=(env.DAO_CLOUD_WORLD??(publicPlaytest?'enabled':'closed'))==='enabled'
  const peak=(env.DAO_CLOUD_PEAK??(publicPlaytest&&world?'enabled':'closed'))==='enabled'
+ const market=publicPlaytest&&env.DAO_CLOUD_MARKET==='enabled'
  if(peak&&!world)throw Error('Cloud peak battles require the world roster')
- return {world,peak}
+ if(market&&!peak)throw Error('Cloud market requires mountain battles')
+ return {world,peak,market}
 }
 
-export function cloudGameFeatureFlags({world,peak}){
+export function cloudGameFeatureFlags({world,peak,market=false}){
  return {
   'import.meta.env.VITE_WORLD_INCARNATION':JSON.stringify(world?'enabled':'closed'),
   'import.meta.env.VITE_PEAK_REGISTRATION':JSON.stringify(peak?'enabled':'closed'),
-  'import.meta.env.VITE_MARKET_AUCTION':JSON.stringify('closed'),
+  'import.meta.env.VITE_MARKET_AUCTION':JSON.stringify(market?'enabled':'closed'),
  }
 }
 export function gameSession(file=activationFile){

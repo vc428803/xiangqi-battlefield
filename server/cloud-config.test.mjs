@@ -1,6 +1,7 @@
 import {describe,expect,it} from 'vitest'
 import {devAuthProject} from './auth.mjs'
 import {cloudConfig} from './cloud-config.mjs'
+import {cloudGameFeatures,cloudGameFeatureFlags} from './local-game-config.mjs'
 
 const ref='isolatedcloudfixture'
 const environment={
@@ -26,4 +27,15 @@ describe('Cloud private deployment configuration',()=>{
   expect(()=>cloudConfig({...environment,VITE_SUPABASE_URL:'https://anothercloudfixture1.supabase.co'}))
    .toThrow(/least-privilege/)
  })
+})
+
+it('publishes the market only on the dedicated playtest after explicit activation',()=>{
+ const playtest={RENDER_EXTERNAL_URL:'https://dao-battlefield-playtest.onrender.com',
+  VITE_SUPABASE_URL:'https://xpdzspepqouaxtogpfhd.supabase.co'}
+ const flag=env=>cloudGameFeatureFlags(cloudGameFeatures(env))['import.meta.env.VITE_MARKET_AUCTION']
+ expect(flag(playtest)).toBe('"closed"')
+ expect(flag({...playtest,DAO_CLOUD_MARKET:'enabled'})).toBe('"enabled"')
+ expect(flag({...playtest,DAO_CLOUD_MARKET:'enabled',IS_PULL_REQUEST:'true'})).toBe('"closed"')
+ expect(flag({...playtest,DAO_CLOUD_MARKET:'enabled',VITE_SUPABASE_URL:devAuthProject})).toBe('"closed"')
+ expect(()=>flag({...playtest,DAO_CLOUD_MARKET:'enabled',DAO_CLOUD_PEAK:'closed'})).toThrow(/requires mountain battles/)
 })
