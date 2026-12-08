@@ -10,6 +10,7 @@ import {setTimeout as delay} from 'node:timers/promises'
 import pg from 'pg'
 import {build} from 'vite'
 import {testSocketClient} from './test-socket-client.mjs'
+import {cloudMarketReleaseSql} from './cloud-market-release.mjs'
 
 const root=resolve('.local-ai/cloud-private-tests')
 mkdirSync(root,{recursive:true})
@@ -206,6 +207,12 @@ try{
  for(let i=0;i<2;i++)assert.equal((await admins.query('select dao_world.initialize_roster($1) total',[JSON.stringify(roster)])).rows[0].total,5000)
  cloudSql('cloud-world-peak-participation.sql')
  cloudSql('cloud-world-peak-runtime.sql')
+ const marketSetup=await admins.connect()
+ try{
+  await assert.rejects(marketSetup.query(await cloudMarketReleaseSql()),/Expected the provisioned/)
+  await marketSetup.query('rollback')
+  await marketSetup.query(await cloudMarketReleaseSql({fixture:true}))
+ }finally{marketSetup.release()}
  await admins.query('update dao_game.private_cloud_release set allow_all_google_accounts=true where project_ref=$1',[projectRef])
  const newcomer={id:randomUUID(),email:'new@example.invalid',name:null}
  const other={id:randomUUID(),email:'non-google@example.invalid',name:null}
@@ -219,7 +226,7 @@ try{
   has_any_column_privilege('dao_cloud_runtime','dao_game.stone_wallets','UPDATE') AS wallet,
   pg_has_role('dao_cloud_runtime','authenticated','MEMBER') AS inherited`)).rows[0]
  assert.deepEqual(forbidden,{profile:false,peak:false,wallet:false,inherited:false})
- live=await openHost({world:true,peak:true})
+ live=await openHost({world:true,peak:true,market:true})
  const request=(path,player,method='GET')=>fetch(live.http+path,{
   method,headers:player?{Authorization:'Bearer '+player.id}:{},
  })
@@ -245,6 +252,26 @@ try{
  const {rows:headquarters}=await admins.query("select mountain_id from public.territories where territory_type='SECT_HEADQUARTERS' order by mountain_id")
  assert.equal(headquarters.length,5)
  const mountain=resource.mountain_id, status='/peak-api/status/'+mountain, enter='/peak-api/enter/'+mountain
+ async function marketCall(path,player,body){
+  const send=()=>fetch(live.http+'/market-api/'+path,{
+   method:body?'POST':'GET',headers:{...(player?{Authorization:'Bearer '+player}:{}),
+    ...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,
+  })
+  const response=await send()
+  if(response.status!==429)return response
+  const seconds=Number(response.headers.get('Retry-After'))
+  assert.ok(seconds>0&&seconds<=5)
+  await delay(seconds*1000)
+  return send()
+ }
+ assert.equal((await marketCall('auction')).status,401)
+ assert.equal((await marketCall('auction',other.id)).status,401)
+ await assert.rejects(live.runtime.query('select * from dao_market.bids'),{code:'42501'})
+ const {rows:[{threshold}]}=await admins.query('select matches_per_drop threshold from dao_market.mountain_drop_rules where mountain=$1',[mountain])
+ assert.equal(threshold,100)
+ // Exercise the full draw-to-inventory path at the first valid match in this disposable database.
+ await admins.query('update dao_market.mountain_drop_rules set matches_per_drop=1 where mountain=$1',[mountain])
+ await admins.query('update dao_market.mountain_drop_pool set min_completed_matches=1 where mountain=$1',[mountain])
  assert.equal((await (await request(status)).json()).enabled,false)
  assert.equal((await request(enter,newcomer,'POST')).status,409)
  cloudSql('cloud-open-peaks.sql')
@@ -285,6 +312,32 @@ try{
  assert.equal((await matchRecord.json()).summary.wins,1)
  const settlement=(await admins.query(`select finished,winner,end_reason from dao_peak.matches where id=$1`,[peak.id])).rows[0]
  assert.deepEqual(settlement,{finished:true,winner:peak.red,end_reason:'general-captured'})
+
+ const {rows:[treasure]}=await admins.query('select owner,id from dao_market.items')
+ assert.equal(treasure.owner,peak.red)
+ await admins.query('insert into dao_game.stone_wallets(player,balance) values($1,20) on conflict(player) do update set balance=20',[peak.black])
+ const listing={key:randomUUID(),itemId:treasure.id,startPrice:2,days:1}
+ assert.equal((await marketCall('create',peak.black,listing)).status,409)
+ const created=await marketCall('create',peak.red,listing)
+ assert.equal(created.status,200)
+ const {id:auction}=await created.json()
+ const bid={key:randomUUID(),amount:6}
+ assert.equal((await marketCall('bid/'+auction,peak.black,bid)).status,200)
+ assert.equal((await marketCall('bid/'+auction,peak.black,bid)).status,200)
+ assert.equal((await marketCall('bid/'+auction,peak.black,{...bid,key:randomUUID()})).status,409)
+ const auctionFor=async player=>(await (await marketCall('auction/'+auction,player)).json()).auction
+ assert.equal((await auctionFor(peak.red)).mine,null)
+ assert.equal((await auctionFor(peak.black)).mine,6)
+ assert.equal((await auctionFor(peak.red)).bidCount,1)
+ await admins.query(`update dao_market.auctions set starts_at=now()-interval '2 days',ends_at=now()-interval '1 day' where id=$1`,[auction])
+ await Promise.all(Array.from({length:3},()=>live.runtime.query('select dao_market.settle_due()')))
+ assert.equal((await auctionFor(peak.black)).won,true)
+ const {rows:[receipt]}=await admins.query(`select owner,(select count(*)::int from dao_market.postings where auction_id=$2) postings,
+  (select balance from dao_game.stone_wallets where player=$3) as buyer_balance,
+  (select balance from dao_game.stone_wallets where player=$4) as seller_balance from dao_market.items where id=$1`,
+ [treasure.id,auction,peak.black,peak.red])
+ assert.deepEqual(receipt,{owner:peak.black,postings:2,buyer_balance:'14',seller_balance:String(6+rewards[0].amount)})
+ console.log('Isolated cloud market passed: peak draw, ownership, hidden bids, idempotent bidding and settlement without runtime table writes')
 
  const candidates=Array.from({length:22},()=>randomUUID())
  await admins.query("insert into auth.users(id,email,email_confirmed_at) select id,id||'@example.invalid',now() from unnest($1::uuid[]) id",[candidates])
