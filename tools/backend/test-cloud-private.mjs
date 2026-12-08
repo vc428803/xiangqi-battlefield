@@ -74,6 +74,12 @@ async function openHost(){
  const health=await fetch(http+'/healthz')
  assert.equal(health.status,204)
  assert.equal((await fetch(http+'/auth/callback?code=fixture')).headers.get('cache-control'),'no-store')
+ for(const file of ['about.html','privacy.html','terms.html']){
+  const page=await fetch(http+'/'+file)
+  assert.equal(page.status,200)
+  assert.match(page.headers.get('content-type'),/^text\/html\b/)
+  assert.match(await page.text(),/href="\/playtest-information\.css"/)
+ }
  return {http, join:(id,code)=>testSocketClient(host,id,peers,'board-v1',code,{origin})}
 }
 
@@ -83,6 +89,7 @@ try{
  const migrationDir=resolve('supabase/migrations')
  for(const file of readdirSync(migrationDir).filter(name=>name.endsWith('.sql')).sort())apply(join(migrationDir,file))
  psql('-c',"set dao.release_project='"+projectRef+"'",'-f',resolve('tools/backend/cloud-private-runtime.sql'))
+ psql('-c',"set dao.release_project='"+projectRef+"'",'-f',resolve('tools/backend/cloud-google-audience.sql'))
  await admins.query("alter role dao_cloud_runtime password '"+appPassword+"'")
 
  const provision=await admins.connect()
@@ -94,6 +101,15 @@ try{
   const {rows:[denial]}=await provision.query('select public.dao_cloud_invited_signup($1) decision',[rejected])
   assert.equal(denial.decision.error.http_code,403)
   await provision.query('commit')
+  await provision.query('begin')
+  await provision.query('update dao_game.private_cloud_release set allow_all_google_accounts = true where project_ref = $1',[projectRef])
+  await provision.query('set local role supabase_auth_admin')
+  const publicSignup=async user=>(await provision.query('select public.dao_cloud_invited_signup($1) decision',[{user}])).rows[0].decision
+  assert.deepEqual(await publicSignup(rejected.user),{})
+  assert.equal((await publicSignup({...rejected.user,app_metadata:{provider:'email'}})).error.http_code,403)
+  assert.equal((await publicSignup({app_metadata:{provider:'google'}})).error.http_code,403)
+  await provision.query('rollback')
+  assert.equal((await publicSignup(rejected.user)).error.http_code,403)
   for(const player of players){
    const input={user:{email:player.email,app_metadata:{provider:'google'}}}
    const signup=(await provision.query('select public.dao_cloud_invited_signup($1) decision',[input])).rows[0].decision
