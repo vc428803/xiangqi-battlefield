@@ -59,18 +59,19 @@ const stopHost=async({host,runtime})=>{
  // The host normally releases the advisory lock and ends the pool itself.
  if(!runtime.ending)await runtime.end()
 }
-async function openHost(){
+async function openHost(features){
  const runtime=poolFor('dao_cloud_runtime',appPassword)
- await checkCloudDatabase(runtime,projectRef)
+ await checkCloudDatabase(runtime,projectRef,features)
  const serverPort=await sparePort(),origin='https://127.0.0.1:'+serverPort
  const verify=async token=>{
   const player=players.find(candidate=>candidate.id===token)
   return player?{...player,expires:Date.now()+60_000}:null
  }
- const host=await createCloudHost({origin,pool:runtime,verify,dist:resolve('dist')})
+ verify.identity=verify
+ const host=await createCloudHost({origin,pool:runtime,verify,dist:resolve('dist'),features})
  await new Promise((ok,fail)=>host.once('error',fail).listen(serverPort,'127.0.0.1',ok))
  const http='http://127.0.0.1:'+serverPort
- const instance={host,runtime,http,join:(id,code)=>testSocketClient(host,id,peers,'board-v1',code,{origin})}
+ const instance={host,runtime,http,join:(id,code,formal=false)=>testSocketClient(host,id,peers,'board-v1',code,{origin,formal})}
  hosts.add(instance)
  const health=await fetch(http+'/healthz')
  assert.equal(health.status,204)
@@ -190,6 +191,119 @@ try{
   (select count(*)::int from dao_game.stone_rewards) stones from dao_game.private_rooms r where r.code=$1`,[code])).rows[0]
  assert.deepEqual(checkpoint,{phase:'finished',plies:3,stones:0})
  console.log('Isolated PostgreSQL cloud host passed: invite, 30s clock, exclusive rollout takeover, room resume, private results and no rewards')
+
+ await stopHost(live)
+ hosts.delete(live)
+ const profileSnapshot=async player=>(await admins.query(`select p.id,p.display_name,p.avatar_url,p.created_at,sm.sect_id
+  from public.profiles p join public.sect_members sm on sm.user_id=p.id and sm.membership_status='ACTIVE' where p.id=$1`,[player])).rows[0]
+ const retained=await profileSnapshot(players[0].id)
+ const cloudSql=file=>psql('-c',"set dao.release_project='"+projectRef+"'",'-f',resolve('tools/backend/'+file))
+ cloudSql('cloud-world-incarnation.sql')
+ const roster=Array.from({length:5000},(_,index)=>({
+  number:index+1,id:randomUUID(),name:'測試宿主'+(index+1),gender:'任意',appearance:'jade',
+  background:'Fixture',birthplace:'Fixture',realm:null,location:'Fixture',
+ }))
+ for(let i=0;i<2;i++)assert.equal((await admins.query('select dao_world.initialize_roster($1) total',[JSON.stringify(roster)])).rows[0].total,5000)
+ cloudSql('cloud-world-peak-participation.sql')
+ cloudSql('cloud-world-peak-runtime.sql')
+ await admins.query('update dao_game.private_cloud_release set allow_all_google_accounts=true where project_ref=$1',[projectRef])
+ const newcomer={id:randomUUID(),email:'new@example.invalid',name:null}
+ const other={id:randomUUID(),email:'non-google@example.invalid',name:null}
+ for(const [player,provider] of [[newcomer,'google'],[other,'email']]){
+  await admins.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[player.id,player.email])
+  await admins.query('insert into auth.identities values($1,$2)',[player.id,provider])
+  players.push(player)
+ }
+ const forbidden=(await admins.query(`select has_any_column_privilege('authenticated','public.profiles','INSERT') AS profile,
+  has_function_privilege('authenticated','public.dao_enter_peak(text)','EXECUTE') AS peak,
+  has_any_column_privilege('dao_cloud_runtime','dao_game.stone_wallets','UPDATE') AS wallet,
+  pg_has_role('dao_cloud_runtime','authenticated','MEMBER') AS inherited`)).rows[0]
+ assert.deepEqual(forbidden,{profile:false,peak:false,wallet:false,inherited:false})
+ live=await openHost({world:true,peak:true})
+ const request=(path,player,method='GET')=>fetch(live.http+path,{
+  method,headers:player?{Authorization:'Bearer '+player.id}:{},
+ })
+ const world=async player=>{
+  const response=await request('/world-api/restore',player,'POST')
+  assert.equal(response.status,200)
+  return response.json()
+ }
+ assert.equal((await (await request('/world-api/population')).json()).total,5000)
+ assert.equal((await request('/world-api/restore',null,'POST')).status,401)
+ assert.equal((await request('/world-api/restore',other,'POST')).status,503)
+ const [existingLife,newLife]=await Promise.all([world(players[0]),world(newcomer)])
+ for(const life of [existingLife,newLife]){
+  assert.equal(life.status,'inhabiting')
+  assert.equal(roster[life.character.number-1].name,life.character.name)
+ }
+ assert.notEqual(existingLife.character.number,newLife.character.number)
+ assert.equal((await world(newcomer)).incarnationId,newLife.incarnationId)
+ assert.deepEqual(await profileSnapshot(players[0].id),retained)
+ assert.equal((await profileSnapshot(newcomer.id)).display_name,newLife.character.name)
+ assert.equal((await (await request('/pvp/records?mode=private',players[0])).json()).summary.count,1)
+ const {rows:[resource]}=await admins.query("select mountain_id from public.territories where territory_type='RESOURCE_ZONE' order by mountain_id limit 1")
+ const {rows:headquarters}=await admins.query("select mountain_id from public.territories where territory_type='SECT_HEADQUARTERS' order by mountain_id")
+ assert.equal(headquarters.length,5)
+ const mountain=resource.mountain_id, status='/peak-api/status/'+mountain, enter='/peak-api/enter/'+mountain
+ assert.equal((await (await request(status)).json()).enabled,false)
+ assert.equal((await request(enter,newcomer,'POST')).status,409)
+ cloudSql('cloud-open-peaks.sql')
+ assert.equal((await (await request(status)).json()).enabled,true)
+ assert.equal((await request(enter,null,'POST')).status,401)
+ assert.equal((await request(enter,players[1],'POST')).status,401)
+ assert.equal((await request('/peak-api/enter/'+headquarters[0].mountain_id,newcomer,'POST')).status,409)
+ for(const {mountain_id} of headquarters){
+  await assert.rejects(live.runtime.query("select dao_game.cloud_peak_operation($1,'enter',$2)",[newcomer.id,mountain_id]),{code:'23514'})
+ }
+ for(const player of [newcomer,players[0]]){
+  const response=await request(enter,player,'POST')
+  assert.equal(response.status,200)
+  assert.equal((await (await request(status,player)).json()).status,'waiting')
+ }
+ assert.equal((await (await request('/peak-api/waiting')).json()).peaks.find(item=>item.mountainId===mountain).participants,2)
+ // Make the scheduled draw due in the disposable database.
+ const sealPool=pool=>admins.query("update dao_peak.pools set opens=clock_timestamp()-interval '2 seconds',closes=clock_timestamp()-interval '1 second',draw_after=clock_timestamp(),expires=clock_timestamp()+interval '4 minutes',day=(clock_timestamp() at time zone 'Asia/Taipei')::date where id=$1",[pool])
+ const {rows:[drawn]}=await admins.query(`select id from dao_peak.pools where mountain=$1 and not drawn`,[mountain])
+ await sealPool(drawn.id)
+ await live.runtime.query('select dao_peak.draw($1)',[drawn.id])
+ const {rows:[peak]}=await admins.query('select id,red,black,turn_seconds from dao_peak.matches where pool=$1',[drawn.id])
+ assert.equal(peak.turn_seconds,30)
+ assert.equal((await live.runtime.query('select dao_peak.draw($1) matches',[drawn.id])).rows[0].matches,1)
+ const claimant=await live.join(peak.red,peak.id,true),defender=await live.join(peak.black,peak.id,true)
+ assert.deepEqual(claimant.room.state,defender.room.state)
+ claimant.send({type:'action',code:peak.id,version:0,request:randomUUID(),intent:{kind:'MOVE',pieceId:'red-CANNON-1',to:{column:1,row:0}}})
+ await Promise.all([claimant,defender].map(peer=>peer.take(packet=>packet.type==='change'&&packet.seq===1)))
+ defender.send({type:'action',code:peak.id,version:1,request:randomUUID(),intent:{kind:'MOVE',pieceId:'black-ADVISOR-3',to:{column:4,row:1}}})
+ await Promise.all([claimant,defender].map(peer=>peer.take(packet=>packet.type==='change'&&packet.seq===2)))
+ claimant.send({type:'action',code:peak.id,version:2,request:randomUUID(),intent:{kind:'MOVE',pieceId:'red-CANNON-1',to:{column:4,row:0}}})
+ await Promise.all([claimant,defender].map(peer=>peer.take(packet=>packet.type==='change'&&packet.seq===3)))
+ const rewards=(await admins.query(`select amount,player from dao_game.stone_rewards where mode='peak' and match_id=$1`,[peak.id])).rows
+ assert.equal(rewards.length,1)
+ assert.equal(rewards[0].player,peak.red)
+ assert.ok(rewards[0].amount>=1&&rewards[0].amount<=5)
+ const matchRecord=await fetch(live.http+'/pvp/records?mode=peak',{headers:{Authorization:'Bearer '+peak.red}})
+ assert.equal((await matchRecord.json()).summary.wins,1)
+ const settlement=(await admins.query(`select finished,winner,end_reason from dao_peak.matches where id=$1`,[peak.id])).rows[0]
+ assert.deepEqual(settlement,{finished:true,winner:peak.red,end_reason:'general-captured'})
+
+ const candidates=Array.from({length:22},()=>randomUUID())
+ await admins.query("insert into auth.users(id,email,email_confirmed_at) select id,id||'@example.invalid',now() from unnest($1::uuid[]) id",[candidates])
+ await admins.query("insert into auth.identities select id,'google' from unnest($1::uuid[]) id",[candidates])
+ const admit=async player=>{
+  await live.runtime.query("select dao_world.visit($1,null,'restore')",[player])
+  await live.runtime.query("select dao_game.cloud_peak_operation($1,'enter',$2)",[player,mountain])
+ }
+ await Promise.all(candidates.map(admit))
+ const {rows:[crowd]}=await admins.query('select id from dao_peak.pools where mountain=$1 and not drawn',[mountain])
+ await sealPool(crowd.id)
+ const concurrentDraws=await Promise.all(Array.from({length:4},()=>live.runtime.query('select dao_peak.draw($1) matches',[crowd.id])))
+ for(const draw of concurrentDraws)assert.equal(draw.rows[0].matches,9)
+ const {rows:[counts]}=await admins.query(`select count(*)::int as matches,
+  (select count(distinct player)::int from dao_peak.seats where pool=$2) as drawn
+  from dao_peak.matches where mountain=$1 and day=(clock_timestamp() at time zone 'Asia/Taipei')::date`,[mountain,crowd.id])
+ assert.deepEqual(counts,{matches:10,drawn:18})
+ await assert.rejects(live.runtime.query("select dao_game.cloud_peak_operation($1,'enter',$2)",[newcomer.id,mountain]),/Peak full/)
+ console.log('Isolated cloud world passed: automatic names, intact identity and records, protected mountain, 30s match, single reward and a concurrent 10-match cap')
 }finally{
  await Promise.all([...hosts].map(stopHost))
  await admins.end()
