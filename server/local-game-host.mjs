@@ -10,7 +10,7 @@ import {listenPeakDraws,marketApi,marketEvents,marketRepository,startMarketWorke
 import {gameWithIncarnation,incarnationApi,requireWorldHost,startIncarnationWorker,worldRepository} from './incarnation.mjs'
 
 // The Vite plugin and isolated end-to-end test attach the same adapters and workers.
-export async function bindGameHost(server,{pool,verify,rules,privateOptions,recordScope=true,ownerSignal}){
+export async function bindGameHost(server,{pool,verify,rules,privateOptions,peakOptions,peakOperations,recordScope=true,ownerSignal}){
  const enabled=key=>server.config.define?.['import.meta.env.VITE_'+key]==='"enabled"'
  const http=server.httpServer
  let owner,stopWorld,stopPrivate,stopPeak,stopMarket
@@ -46,8 +46,8 @@ export async function bindGameHost(server,{pool,verify,rules,privateOptions,reco
   stopPrivate=attachArena(http,postgresPrivate(pool,rules,Date.now,30_000,guard),authenticate,privateOptions)
   if(enabled('PEAK_REGISTRATION')){
    const peaks=peakRooms(pool,rules,{incarnations:!!world})
-   server.middlewares.use(peakApi(pool,authenticate,peaks.entryCommitted,guard,!!world))
-   stopPeak=attachArena(http,peaks,authenticate,{formal:true})
+   server.middlewares.use(peakApi(pool,authenticate,peaks.entryCommitted,guard,!!world,peakOperations))
+   stopPeak=attachArena(http,peaks,authenticate,{...peakOptions,formal:true})
   }
   if(market){
    const events=marketEvents()

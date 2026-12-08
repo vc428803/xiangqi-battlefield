@@ -33,16 +33,26 @@ export async function peakOperation(db,user,op,mountain,requireHost,drawTotals=f
  })
 }
 
-// Same-origin adapter for the isolated acceptance database. Authentication remains with Tokyo.
-export function peakApi(db,authenticate,entryCommitted,requireHost,drawTotals=false){
+export function cloudPeakOperations(db){
+ const read=async(sql,params)=>(await db.query(sql,params)).rows[0].result
+ return {
+  operation:(user,op,mountain)=>read('select dao_game.cloud_peak_operation($1,$2,$3) as result',[user?.id??null,op,mountain]),
+  waiting:()=>read('select dao_game.cloud_waiting_peaks() as result'),
+ }
+}
+
+export function peakApi(db,authenticate,entryCommitted,requireHost,drawTotals=false,operations={
+ operation:(user,op,mountain)=>peakOperation(db,user,op,mountain,requireHost,drawTotals),
+ waiting:async()=>(await db.query('select dao_acceptance.waiting_peaks($1) as result',[Boolean(requireHost)])).rows[0].result,
+}){
  const traffic=hostTraffic(authenticate)
  const publicReads=new Map()
  let waitingRead,waitingSnapshot
  function readWaitingPeaks(){
   if(waitingSnapshot?.expires>Date.now())return waitingSnapshot.result
   if(waitingRead)return waitingRead
-  const pending=db.query('select dao_acceptance.waiting_peaks($1) as result',[Boolean(requireHost)])
-   .then(({rows:[{result}]})=>{
+  const pending=operations.waiting()
+   .then(result=>{
     if(waitingRead===pending)waitingSnapshot={result,expires:Math.min(Date.now()+5000,Date.parse(result.nextDraw))}
     return result
    }).finally(()=>{if(waitingRead===pending)waitingRead=undefined})
@@ -51,7 +61,7 @@ export function peakApi(db,authenticate,entryCommitted,requireHost,drawTotals=fa
  }
  function readPublicStatus(mountain){
   if(!publicReads.has(mountain)){
-   publicReads.set(mountain,peakOperation(db,null,'status',mountain).finally(()=>publicReads.delete(mountain)))
+   publicReads.set(mountain,operations.operation(null,'status',mountain).finally(()=>publicReads.delete(mountain)))
   }
   return publicReads.get(mountain)
  }
@@ -79,7 +89,7 @@ export function peakApi(db,authenticate,entryCommitted,requireHost,drawTotals=fa
     res.end(JSON.stringify({...result,serverTime:new Date().toISOString()}))
     return
    }
-   const result=await (op==='status'&&!user?readPublicStatus(mountain):peakOperation(db,user,op,mountain,requireHost,drawTotals))
+   const result=await (op==='status'&&!user?readPublicStatus(mountain):operations.operation(user,op,mountain))
    if(!reading){waitingRead=undefined;waitingSnapshot=undefined}
    if(op==='enter')entryCommitted?.()
    res.setHeader('Content-Type','application/json');res.end(JSON.stringify(result))

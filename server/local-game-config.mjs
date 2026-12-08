@@ -19,6 +19,21 @@ export function gameFeatureFlags({mode,serve,ready,developmentPeak=false}){
   'import.meta.env.VITE_WORLD_INCARNATION':JSON.stringify(serve&&ready&&worldMode(mode)?'enabled':'closed'),
  }
 }
+
+export function cloudGameFeatures(env=process.env){
+ const world=env.DAO_CLOUD_WORLD==='enabled'
+ const peak=env.DAO_CLOUD_PEAK==='enabled'
+ if(peak&&!world)throw Error('Cloud peak battles require the world roster')
+ return {world,peak}
+}
+
+export function cloudGameFeatureFlags({world,peak}){
+ return {
+  'import.meta.env.VITE_WORLD_INCARNATION':JSON.stringify(world?'enabled':'closed'),
+  'import.meta.env.VITE_PEAK_REGISTRATION':JSON.stringify(peak?'enabled':'closed'),
+  'import.meta.env.VITE_MARKET_AUCTION':JSON.stringify('closed'),
+ }
+}
 export function gameSession(file=activationFile){
  try{
   const {session}=JSON.parse(readFileSync(file,'utf8'))
