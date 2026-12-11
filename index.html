@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#14110d" />
+    <meta name="theme-color" content="#eee6d7" />
+    <link rel="icon" type="image/svg+xml" href="/avatars/jade.svg" />
     <meta
       name="description"
       content="Xiangqi Battlefield — 立體戰爭沙盤風格的中國象棋策略遊戲。"
@@ -12,6 +13,25 @@
   </head>
   <body>
     <div id="root"></div>
+    <template id="entrance-template">
+      <main class="entrance" aria-labelledby="entrance-title">
+        <picture class="entrance-landscape" aria-hidden="true">
+          <source media="(max-width: 650px) and (orientation: portrait)" />
+          <img class="entrance-art" alt="" fetchpriority="high" width="1536" height="1024" draggable="false" />
+        </picture>
+        <div class="entrance-scene">
+          <div class="entrance-brand"><span aria-hidden="true">弈</span>修仙戰場</div>
+          <h1 id="entrance-title">人生如棋<br /><strong>落子無悔</strong></h1>
+          <div class="entrance-action">
+            <button class="entrance-choice" type="button">
+              <span class="entrance-piece" aria-hidden="true"><span class="entrance-piece-face">車</span></span>
+              <span class="entrance-label">進入修真界</span>
+            </button>
+            <p class="entrance-message" role="status"></p>
+          </div>
+        </div>
+      </main>
+    </template>
     <script type="module" src="/src/play.ts"></script>
   </body>
 </html>
