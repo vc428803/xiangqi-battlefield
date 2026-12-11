@@ -80,25 +80,74 @@ body:has(.entrance) {margin:0}
   touch-action:manipulation;
 }
 .entrance-piece {
-  display:grid;
-  place-items:center;
+  position:relative;
+  isolation:isolate;
+  flex:none;
   width:68px;
   aspect-ratio:1;
+  pointer-events:none;
+}
+.entrance-piece-face {
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
   border-radius:50%;
   background:var(--theme-red) url('./intro/chariot.webp') center / contain no-repeat;
   color:transparent;
-  box-shadow:0 5px 10px #592e2680;
+}
+.entrance-piece::before,.entrance-piece::after {
+  position:absolute;
+  z-index:-1;
+  border-radius:50%;
+  content:'';
+}
+.entrance-piece::before {
+  inset:79% 10% -6%;
+  background:#592e26a0;
+  filter:blur(4px);
+}
+.entrance-piece::after {
+  inset:73% -15% -11%;
+  border:1px solid #753b2c;
+  box-shadow:0 0 0 3px #a46c3b28;
+  opacity:0;
 }
 .entrance-label {padding:9px 0;border-block-end:1px solid var(--theme-line-dark)}
 .entrance-choice:focus-visible {outline:2px solid var(--theme-red);outline-offset:5px}
 .entrance-choice:enabled:hover .entrance-label {color:var(--theme-red);border-color:currentColor}
-.entrance-choice:enabled:active .entrance-piece {transform:translateY(2px)}
+.entrance-choice:enabled:active .entrance-piece {opacity:.82}
 .entrance-choice:disabled {cursor:progress}
 .entrance-message {margin:8px 0 0;color:var(--theme-muted);font-size:14px}
 .entrance-message:empty {margin:0}
+
 .entrance-site-links {display:flex;flex-wrap:wrap;gap:8px 20px}
 .entrance-site-links a {color:var(--theme-ink);font-size:14px;text-underline-offset:3px}
 .entrance-site-links a:focus-visible {outline:2px solid var(--theme-red);outline-offset:3px}
+
+@media (prefers-reduced-motion:no-preference) {
+  .entrance-piece-face {animation:entrance-piece-land 640ms 100ms backwards}
+  .entrance-piece::before {animation:entrance-piece-shadow 640ms 100ms backwards}
+  .entrance-piece::after {animation:entrance-piece-ripple 390ms 360ms ease-out}
+
+  @keyframes entrance-piece-land {
+    0% {opacity:.35;transform:translateY(-56%) rotate(-8deg);animation-timing-function:cubic-bezier(.55,.02,.88,.46)}
+    40% {opacity:1;transform:translateY(0) rotate(-2deg) scale(1.04,.96);animation-timing-function:cubic-bezier(.15,.55,.37,1)}
+    66% {transform:translateY(-15%) rotate(2deg);animation-timing-function:ease-in}
+    88% {transform:translateY(0) scale(1.015,.985);animation-timing-function:ease-out}
+    100% {transform:none}
+  }
+  @keyframes entrance-piece-shadow {
+    0% {opacity:.25;transform:scale(.72,.7)}
+    40% {opacity:1;transform:scale(1.07,1)}
+    66% {opacity:.65;transform:scale(.87,.8)}
+    100% {opacity:1;transform:none}
+  }
+  @keyframes entrance-piece-ripple {
+    0% {opacity:.62;transform:scale(.65)}
+    100% {opacity:0;transform:scale(1.34)}
+  }
+}
 
 @media (max-width:650px) and (orientation:portrait) {
   .entrance {align-items:start;padding:clamp(34px,10dvh,88px) 26px 36px}
