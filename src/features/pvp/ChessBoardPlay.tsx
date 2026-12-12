@@ -10,14 +10,15 @@ import {ArenaControls,ArenaFoot,ArenaMoveLog,ArenaToolbar,TacticalViewButton,typ
 
 const noTargets:Position[]=[]
 
-export function ChessBoardPlay({turn,view,enabled,act,online,paintedBackdrop}:{turn:BoardTurn;view:Faction;enabled:boolean;online?:OnlineHud;
+export function ChessBoardPlay({turn,view,enabled,act,online,paintedBackdrop,initialTactical=false}:{turn:BoardTurn;view:Faction;enabled:boolean;online?:OnlineHud;
  paintedBackdrop?:boolean;
+ initialTactical?:boolean;
  act:(i:{kind:'MOVE';pieceId:string;to:Position})=>void}){
  const [joinedAt]=useState(turn.actionSequence)
  const [selection,select]=useState<{id:string;seq:number}|null>(null)
  const [coordinates,labels]=useState(false)
  const [cameraReset,resetCamera]=useState(0)
- const [tactical,setTactical]=useState(false)
+ const [tactical,setTactical]=useState(initialTactical)
  const [logOpen,setLogOpen]=useState(false)
  const logButton=useRef<HTMLButtonElement>(null)
  const [invalid,setInvalid]=useState(false)

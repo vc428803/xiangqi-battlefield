@@ -68,5 +68,6 @@ export default function ChessPractice({locationName,computer=false,returnHref='#
    rewards&&<PendingComputerRewards key={'computer-rewards:'+rewards} playerId={rewards} visible/>}
   {failed&&<p className="solo-practice-queue" role="alert">電腦暫時未能落子。 <button type="button" onClick={retry}>重試電腦行棋</button></p>}
  </div>
- <ChessBoardPlay turn={turn} view="red" enabled={!turn.match.result&&(!computer||turn.side==='red')} paintedBackdrop act={play}/></main>
+ <ChessBoardPlay turn={turn} view="red" enabled={!turn.match.result&&(!computer||turn.side==='red')}
+  paintedBackdrop initialTactical={computer} act={play}/></main>
 }

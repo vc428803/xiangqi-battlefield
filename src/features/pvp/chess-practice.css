@@ -45,6 +45,8 @@
 .solo-practice-mode {align-self:center;padding-inline:.3rem;font-size:.84rem}
 .solo-practice-queue {flex-basis:100%;margin:0;padding:.4rem .6rem;background:var(--solo-panel);font-size:.88rem}
 .solo-practice-queue :is(a,button) {display:inline-flex;align-items:center;min-height:44px}
+.peak-queue-wait {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.25rem .75rem}
+.peak-queue-clock {color:#ffdaa0;white-space:nowrap;font-variant-numeric:tabular-nums}
 .peak-seat-notice {
   position:fixed;
   z-index:20;

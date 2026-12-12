@@ -16,9 +16,11 @@ let rejectSignup = true
 let humanMatch = null
 let matchDeadline = 0
 let reads = 0
+let awaitingWorker = false
+const serverClockSkew = 420_000
 const matchId = '00000000-0000-4000-8000-000000000007'
 const rewardId = '00000000-0000-4000-8000-000000000008'
-const drawAt = new Date(Date.now() + 300_000).toISOString()
+const drawAt = Date.now() + 300_000
 const writes = []
 const claims = []
 const localRewards = process.argv.includes('--isolated-rewards')
@@ -58,10 +60,11 @@ const fixture = {
       } else if (req.url === '/peak-api/status/'+peak.id) {
         reads++
         payload = {enabled:true, used:Number(!!humanMatch), personal:Number(!!humanMatch), personalLimit:0,
-          participants:registrations&&!humanMatch?1:0, serverTime:new Date(now).toISOString(),
-          nextDraw:drawAt, status:humanMatch??(registrations?'waiting':'idle'),
+          participants:registrations&&!humanMatch?1:0, serverTime:new Date(now+serverClockSkew).toISOString(),
+          nextDraw:new Date(drawAt+serverClockSkew).toISOString(), awaitingWorker,
+          status:humanMatch??(registrations?'waiting':'idle'),
           matchId:humanMatch?matchId:null,
-          turn:humanMatch==='selected'?{seat:'red',active:'red',deadline:new Date(matchDeadline).toISOString()}:undefined}
+          turn:humanMatch==='selected'?{seat:'red',active:'red',deadline:new Date(matchDeadline+serverClockSkew).toISOString()}:undefined}
       } else if (req.url === '/pvp/stones') {
         payload = {balance: '0'}
       } else if (req.url === '/pvp/computer-stones') {
@@ -111,6 +114,13 @@ try {
       await cmd('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
     }
     const turnStatus = '.chess-toolbar [role=status]'
+    const viewToggle = 'button[aria-label="俯視視角"]'
+    const drawClock = `document.querySelector('[role="timer"][aria-label="真人抽選倒數"]')`
+    async function verifyBoardView(view) {
+      const pressed = view === 'tactical' ? 'true' : 'false'
+      await until(`document.querySelector('.arena-realm')?.dataset.view===${JSON.stringify(view)}&&
+        document.querySelector(${JSON.stringify(viewToggle)})?.getAttribute('aria-pressed')===${JSON.stringify(pressed)}`)
+    }
     const redTurn = "document.querySelector('.chess-toolbar [role=status]')?.textContent==='紅方行棋'"
     const showMove = (from, to) => `Boolean(document.querySelector('.arena-last-move[data-from="${from}"][data-to="${to}"]'))`
     async function playRed(from, to) {
@@ -128,20 +138,33 @@ try {
     assert.equal(await read(computerGame),false)
     await tap('.peak-pool .peak-practice button')
     await until(computerGame)
+    await verifyBoardView('tactical')
     assert.equal(registrations,0)
     assert.equal(writes.length,1)
-    assert.equal(await read("document.querySelector('.solo-practice')?.innerText.includes('已保留真人報名')"),false)
+    await until("document.querySelector('.solo-practice-queue')?.textContent.includes('此山尚未報名')")
+    assert.equal(await read(`Boolean(${drawClock})`),false)
     rejectSignup=false
     await tap('.solo-practice header a')
     await tap(signup)
     await until(computerGame)
-    await until("document.querySelector('.solo-practice-queue')?.textContent.includes('已保留真人報名')")
+    await until("document.querySelector('.solo-practice-queue')?.textContent.includes('已保留真人報名 · 本輪 1 人')")
+    const drawSample = await until(`(()=>{const timer=${drawClock}; return timer&&{text:timer.textContent.trim(),now:Date.now()}})()`)
+    const drawSeconds = drawSample.text.split(':').reduce((seconds,part)=>seconds*60+Number(part),0)
+    assert.ok(Math.abs(drawSeconds-Math.ceil((drawAt-drawSample.now)/1000))<=2,'countdown accounts for the server clock offset')
+    const readsWhileWaiting=reads
+    await until(`${drawClock}&&${drawClock}.textContent.trim()!==${JSON.stringify(drawSample.text)}`)
+    assert.equal(reads,readsWhileWaiting,'the draw countdown never requests status every second')
     assert.equal(registrations,1)
     assert.equal(await read('document.documentElement.scrollWidth'),390)
-    await tap('button[aria-label="俯視視角"]')
+    await verifyBoardView('tactical')
     await playRed('C10','E8')
     await until("document.querySelector('.chess-toolbar [role=status]')?.textContent==='黑方行棋'")
     await until(`${redTurn}&&Boolean(document.querySelector('.arena-last-move[data-from]:not([data-from="C10"])'))`)
+    await tap(viewToggle)
+    await verifyBoardView('perspective')
+    await tap(viewToggle)
+    await verifyBoardView('tactical')
+    assert.equal(await read("Boolean(document.querySelector('.arena-marker.piece[aria-label$=\" E8\"]'))"),true)
     await read("Array.from(document.querySelectorAll('.solo-practice-actions button')).find(b=>b.textContent==='重新開局').click()")
     await until(`${redTurn}&&!document.querySelector('.arena-last-move')`)
 
@@ -165,9 +188,12 @@ try {
     await read("document.querySelector('.solo-practice').scrollTo(0,1000)")
     await until("document.querySelector('.solo-practice').scrollTop>0")
     await wait(5_100)
+    awaitingWorker=true
+    await read("window.dispatchEvent(new Event('focus'))")
+    await until(`!${drawClock}&&document.querySelector('.solo-practice-queue')?.textContent.includes('已封池，等候本輪抽選結果。')`)
+    awaitingWorker=false
     matchDeadline=Date.now()+30_000
     humanMatch='selected'
-    await read("window.dispatchEvent(new Event('focus'))")
     const seat = '.peak-seat-notice a[href^="#peak-battle/"]'
     await until(`(()=>{
       const link=document.querySelector(${JSON.stringify(seat)})
@@ -189,7 +215,7 @@ try {
       assert.equal(await read("document.querySelector('.solo-practice-actions')?.textContent.includes('首勝獎勵')"),false)
       assert.deepEqual(claims,[])
       assert.deepEqual(errors,[])
-      console.log('Verified rejected signup practice, automatic recovery, mobile human seat handoff, and disabled cloud reward requests.')
+      console.log('Verified default overhead view, idle and drawing states, local countdown, automatic recovery, mobile handoff, and disabled cloud reward requests.')
       return
     }
     // Seed the proof from a recorded lawful game to focus this scenario on browser recovery.

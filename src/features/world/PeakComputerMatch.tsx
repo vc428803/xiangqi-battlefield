@@ -14,6 +14,16 @@ function SeatClock({turn,deadline}:{turn:NonNullable<PeakStatus['turn']>;deadlin
  return <span>{turn.seat===turn.active?'輪到你行棋':'對手行棋中'} · 本手剩餘 <strong role="timer" aria-live="off">{seconds} 秒</strong></span>
 }
 
+const drawPending='已封池，等候本輪抽選結果。'
+
+function QueueDrawClock({deadline}:{deadline:number}){
+ const seconds=useCountdown(deadline)
+ if(seconds===0)return <span role="status">{drawPending}</span>
+ const minutes=String(Math.floor(seconds/60)).padStart(2,'0')
+ const remainder=String(seconds%60).padStart(2,'0')
+ return <span className="peak-queue-clock">抽選倒數 <strong role="timer" aria-label="真人抽選倒數" aria-live="off">{minutes}:{remainder}</strong></span>
+}
+
 function QueueNotice({mountainId,playerId}:{mountainId:string;playerId:string}){
  const {data,offset,error,refresh}=usePeakRegistration(mountainId,true,playerId,{warmArena:false})
  if(data?.status==='selected'&&data.matchId){
@@ -33,8 +43,16 @@ function QueueNotice({mountainId,playerId}:{mountainId:string;playerId:string}){
   暫時無法確認真人配對。 <button type="button" onClick={()=>void refresh()}>重新確認</button>
  </p>
  if(!data)return <p className="solo-practice-queue" role="status">確認真人配對中…</p>
- if(data.status==='waiting')return <p className="solo-practice-queue" role="status">已保留真人報名，抽選結果會顯示在這裡。</p>
+ if(!data.enabled)return <p className="solo-practice-queue" role="status">真人報名目前暫停，可繼續下電腦局。</p>
+ if(data.status==='waiting'){
+  if(data.awaitingWorker)return <p className="solo-practice-queue" role="status">{drawPending}</p>
+  return <div className="solo-practice-queue peak-queue-wait">
+   <span role="status">已保留真人報名 · 本輪 {data.participants} 人</span>
+   <QueueDrawClock deadline={Date.parse(data.nextDraw)-offset}/>
+  </div>
+ }
  if(data.status==='lost')return <p className="solo-practice-queue" role="status">本輪未獲真人席位，可繼續下這場練習棋。</p>
+ if(data.status==='idle')return <p className="solo-practice-queue" role="status">此山尚未報名真人對局，可繼續下電腦局。</p>
  return null
 }
 
