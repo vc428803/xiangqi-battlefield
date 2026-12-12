@@ -59,7 +59,8 @@ for(const count of sizes.length?sizes:[10,100,500,1000,5000]){
  assert([10,100,500,1000,5000].includes(count))
  const store=openRooms(join(dir,'load-'+count+'.sqlite'),rules)
  const server=createServer()
- const stop=attachArena(server,store,async token=>/^fixture-[0-9]+$/.test(token)?{id:token,expires:Date.now()+300000}:null,{maxClients:5000,maxAuthenticating:64})
+ const stop=attachArena(server,store,async token=>/^fixture-[0-9]+$/.test(token)?{id:token,expires:Date.now()+300000}:null,
+  {maxClients:5000,maxAuthenticating:64,maxPending:64,maxPendingPerSource:64,reconnectReserve:0})
  server.listen(0,'127.0.0.1');await once(server,'listening')
  const clients=[],latencies=[],connectTimes=[]
  const cpu=process.cpuUsage(),start=performance.now()

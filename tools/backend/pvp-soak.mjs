@@ -27,7 +27,7 @@ async function host(dir){
   (lock,write)=>{record(wait,lock);record(tx,write)})
  const server=createServer()
  const stop=attachArena(server,db,async token=>/^test-\d+$/.test(token)?{id:token,expires:Date.now()+3600000}:null,
-  {maxClients:5100,maxAuthenticating:128})
+  {maxClients:5100,maxAuthenticating:128,maxPending:5100,maxPendingPerSource:5100})
  server.listen(0,'127.0.0.1')
  await once(server,'listening')
  const baseline=process.cpuUsage(),at=performance.now(),rss=[]

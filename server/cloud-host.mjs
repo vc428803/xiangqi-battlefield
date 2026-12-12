@@ -4,6 +4,7 @@ import pg from 'pg'
 import {arenaAuthenticator} from './auth.mjs'
 import {cloudConfig} from './cloud-config.mjs'
 import {cloudStatic} from './cloud-static.mjs'
+import {recordRequestAddress,trustedProxySource} from './request-source.mjs'
 import {cloudGameFeatureFlags,cloudGameFeatures} from './local-game-config.mjs'
 import {bindGameHost} from './local-game-host.mjs'
 import {cloudPeakOperations} from './peak-api.mjs'
@@ -58,7 +59,7 @@ export async function checkCloudDatabase(pool,projectRef,{world=false,peak=false
  }
 }
 
-export async function createCloudHost({origin,pool,verify,dist,features={world:false,peak:false}}){
+export async function createCloudHost({origin,pool,verify,dist,features={world:false,peak:false},identifySource=trustedProxySource()}){
  const serve=await cloudStatic(dist)
  const headers=new URL(origin)
  const middleware=[]
@@ -71,6 +72,7 @@ export async function createCloudHost({origin,pool,verify,dist,features={world:f
   res.setHeader('Content-Security-Policy',"frame-ancestors 'none'; object-src 'none'; base-uri 'self'")
   if(req.url==='/healthz'&&(req.method==='GET'||req.method==='HEAD')){res.writeHead(204).end();return}
   if(req.headers.host!==headers.host){res.writeHead(421).end();return}
+  recordRequestAddress(req,identifySource(req))
   if(!game&&/^\/(pvp|peak-api|world-api|market-api)\//.test(req.url??'')){
    res.writeHead(503,{'Cache-Control':'no-store','Retry-After':'2','Content-Type':'application/json'}).end('{}')
    return
@@ -90,7 +92,8 @@ export async function createCloudHost({origin,pool,verify,dist,features={world:f
  // the instance holding the database lock may start the game handlers.
  const define=cloudGameFeatureFlags(features)
  const peakOperations=features.peak?cloudPeakOperations(pool):undefined
- const arenaOptions={maxClients:features.peak?32:64,acceptsOrigin:request=>request.host===headers.host&&request.origin===origin}
+ const arenaOptions={maxClients:features.peak?32:64,
+  acceptsOrigin:request=>request.host===headers.host&&request.origin===origin,sourceAddress:identifySource}
  async function claimGame(){
   game=await bindGameHost({httpServer:http,config:{define},middlewares:{use:handler=>middleware.push(handler)}},{
    pool,verify,rules,recordScope:'cloud',ownerSignal:ownership.signal,
@@ -117,6 +120,7 @@ export async function createCloudHost({origin,pool,verify,dist,features={world:f
 export async function startCloud(env){
  const config=cloudConfig(env)
  const features=cloudGameFeatures(env)
+ const identifySource=trustedProxySource(env.DAO_TRUSTED_PROXY_IPS)
  const pool=new pg.Pool({connectionString:config.connectionString,ssl:config.ssl,max:8,
   connectionTimeoutMillis:5000,statement_timeout:8000,application_name:'dao-private-cloud'})
  pool.on('error',()=>console.error('Idle cloud database connection failed'))
@@ -128,7 +132,7 @@ export async function startCloud(env){
    const {rows:[result]}=await pool.query('select dao_game.cloud_email_invited($1) allowed',[user.email])
    return result.allowed
   }})
-  http=await createCloudHost({origin:config.origin,pool,verify,dist:resolve('dist'),features})
+  http=await createCloudHost({origin:config.origin,pool,verify,dist:resolve('dist'),features,identifySource})
   await new Promise((ok,fail)=>http.once('error',fail).listen(config.port,'0.0.0.0',ok))
  }catch(error){
   if(http)http.close()
