@@ -3,15 +3,17 @@ import {checkPublicAssets} from './web-files.mjs'
 import {resolve} from 'node:path'
 import {loadEnv} from 'vite'
 import {attachArena} from './socket.mjs'
-import {connectGameDatabase,gameRecords,gameStones} from './game-db.mjs'
+import {computerStoneLedgerReady,connectGameDatabase,gameRecords,gameStones} from './game-db.mjs'
 import {gameSession} from './local-game-config.mjs'
 import {peakRooms} from './peak-rooms.mjs'
 import {peakApi} from './peak-api.mjs'
 import {postgresPrivate} from './postgres-private.mjs'
 import {recordsApi} from './player-records.mjs'
 import {stonesApi} from './spirit-stones.mjs'
+import {computerStonesApi} from './computer-stones.mjs'
 import {logTraffic} from './traffic.mjs'
 import * as rules from '../src/game/online/turn.ts'
+import {maxComputerVictoryMoves,verifyComputerVictory} from '../src/game/online/computerVictory.ts'
 
 export function arenaPlugin(){
  let env
@@ -30,10 +32,13 @@ export function arenaPlugin(){
    owner=await pool.connect()
    const {rows:[{owns}]}=await owner.query('select pg_try_advisory_lock(19794031,2) owns')
    if(!owns)throw Error('另一個服務正在主持私人戰局')
-   server.middlewares.use(recordsApi({authenticate,read:gameRecords.bind(null,pool)}))
-   server.middlewares.use(stonesApi(authenticate,pool,gameStones))
-   const stop=attachArena(server.httpServer,postgresPrivate(pool,rules,Date.now,30_000),authenticate)
    const peakEnabled=server.config.define?.['import.meta.env.VITE_PEAK_REGISTRATION']==='"enabled"'
+   const computerWallet=peakEnabled&&await computerStoneLedgerReady(pool)
+   server.middlewares.use(recordsApi({authenticate,read:gameRecords.bind(null,pool)}))
+   server.middlewares.use(stonesApi(authenticate,pool,(db,player,params)=>gameStones(db,player,params,computerWallet)))
+   server.middlewares.use(computerStonesApi({authenticate,pool:computerWallet?pool:null,
+    verifyWin:verifyComputerVictory,maxMoves:maxComputerVictoryMoves}))
+   const stop=attachArena(server.httpServer,postgresPrivate(pool,rules,Date.now,30_000),authenticate)
    let stopPeak
    if(peakEnabled){
     const peaks=peakRooms(pool,rules)

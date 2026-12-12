@@ -7,6 +7,7 @@ import {connectGameDatabase,gameRecords,gameStones} from '../../server/game-db.m
 import {peakRooms} from '../../server/peak-rooms.mjs'
 import {peakOperation} from '../../server/peak-api.mjs'
 import {postgresPrivate} from '../../server/postgres-private.mjs'
+import {checkComputerStoneClaimHttp,checkComputerStones} from './test-computer-stones.mjs'
 
 // Called only with the fresh cluster created by test-peak-cluster.mjs.
 export async function checkRuntime(admin,root,session,benchmark=false){
@@ -78,6 +79,11 @@ export async function checkRuntime(admin,root,session,benchmark=false){
   assert.equal((await db.query('select * from dao_game.stone_rewards')).rowCount,0)
   assert.equal((await db.query('select * from dao_acceptance.own_results')).rowCount,0)
   if(benchmark)await checkPostgresSync(db,rules)
+  const computerPlayer={id:randomUUID(),name:'驗收丙'}
+  await peakOperation(db,computerPlayer,'enter',area)
+  await peakOperation(db,computerPlayer,'cancel',area)
+  await checkComputerStones(admin,db,match.red,match.black,stones)
+  await checkComputerStoneClaimHttp(db,computerPlayer.id)
   console.log('Restricted login: private and peak settlement, single reward, player-scoped reads, and privilege exclusions passed.')
  }finally{await db.end()}
 }

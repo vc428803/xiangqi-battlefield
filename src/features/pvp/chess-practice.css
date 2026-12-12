@@ -1,0 +1,38 @@
+.solo-practice { --solo-panel:#24252be8; }
+
+.solo-practice .solo-practice-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
+.solo-practice .solo-practice-actions > button { min-height:44px; }
+.solo-practice-mode { padding-inline:.3rem; font-size:.84rem; }
+
+.solo-practice-queue {flex-basis:100%;margin:0;padding:.4rem .6rem;background:var(--solo-panel);font-size:.88rem}
+.solo-practice-queue :is(a,button) {display:inline-flex;align-items:center;min-height:44px}
+.peak-seat-notice {
+  position:fixed;
+  z-index:20;
+  inset:auto max(.75rem,env(safe-area-inset-right)) max(.75rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.45rem .9rem;
+  max-width:31rem;
+  margin-inline:auto;
+  padding:.55rem .7rem;
+  border:1px solid #e8bd78;
+  border-radius:.35rem;
+  background:#29241f;
+  box-shadow:0 4px 18px #181714a6;
+}
+.peak-seat-notice-copy {display:grid;flex:1 1 11rem;gap:.12rem}
+.peak-seat-notice-copy [role="alert"] {color:#ffdaa0;font-size:1rem}
+.peak-seat-notice > a {
+  gap:.3rem;
+  justify-content:center;
+  padding-inline:.65rem;
+  border:1px solid #e8bd78;
+  border-radius:.25rem;
+  background:#e8bd78;
+  color:#2b1e15;
+  font-weight:700;
+  text-decoration:none;
+}
+.peak-seat-notice > a:focus-visible {outline:2px solid #fff0d6;outline-offset:3px}

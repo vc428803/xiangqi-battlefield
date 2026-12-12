@@ -1,12 +1,40 @@
 import {afterEach,expect,it,vi} from 'vitest'
 import {render,screen,fireEvent,cleanup,act} from '@testing-library/react'
 import {PeakRegistration} from './PeakRegistration'
-import {enterPeak,readPeak} from '../../lib/supabase/account'
+import {enterPeak,readPeak,type PeakStatus} from '../../lib/supabase/account'
 
 vi.mock('../pvp/loadArena',()=>({loadArena:vi.fn(()=>Promise.resolve({}))}))
 vi.mock('../../game/cultivation/portraitUrls',()=>({warmBoardPortraits:vi.fn(async()=>{})}))
 vi.mock('../../lib/supabase/account',()=>({enterPeak:vi.fn(),readPeak:vi.fn(),cancelPeak:vi.fn()}))
-afterEach(()=>{cleanup();vi.unstubAllEnvs();vi.resetAllMocks();vi.restoreAllMocks();vi.useRealTimers()})
+afterEach(()=>{cleanup();sessionStorage.clear();vi.unstubAllEnvs();vi.resetAllMocks();vi.restoreAllMocks();vi.useRealTimers()})
+
+it.each<{label:string;changes:Partial<PeakStatus>;computer:boolean}>([
+ {label:'the signed-in player is the only entrant',changes:{},computer:true},
+ {label:'the player has an older finished match',changes:{matchId:'earlier-match'},computer:true},
+ {label:'another player has entered the pool',changes:{participants:2},computer:false},
+ {label:'the state is still waiting on the draw worker',changes:{awaitingWorker:true},computer:false},
+ {label:'the pool has already closed',changes:{nextDraw:'2026-12-07T03:45:00.000Z'},computer:false},
+ {label:'the mountain has reached its cap',changes:{used:10},computer:false},
+ {label:'a human match is already assigned',changes:{status:'selected',matchId:'real-match'},computer:false},
+])('checks the fresh result after entering when $label',async({changes,computer})=>{
+ vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
+ const status:PeakStatus={enabled:true,serverTime:'2026-12-07T03:45:00.000Z',nextDraw:'2026-12-07T03:50:00.000Z',
+  used:0,participants:1,personal:0,personalLimit:0,matchId:null,status:'waiting'}
+ vi.mocked(readPeak).mockResolvedValueOnce({...status,status:'idle',participants:0})
+  .mockResolvedValue({...status,...changes})
+ vi.mocked(enterPeak).mockResolvedValue(undefined)
+ const onComputerMatch=vi.fn()
+ render(<PeakRegistration mountainId="first" ready playerId="player" onComputerMatch={onComputerMatch}/>)
+ const entry=await screen.findByRole('button',{name:'報名此山個人資源戰'})
+ expect(onComputerMatch).not.toHaveBeenCalled()
+ await act(async()=>{
+  fireEvent.click(entry)
+  await Promise.resolve()
+ })
+ expect(onComputerMatch).toHaveBeenCalledTimes(computer?1:0)
+ expect(enterPeak).toHaveBeenCalledTimes(1)
+ expect(readPeak).toHaveBeenCalledTimes(2)
+})
 it('keeps entry available after three appearances when the personal cap is disabled',async()=>{
  vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
  vi.mocked(readPeak).mockResolvedValue({enabled:true,serverTime:new Date().toISOString(),nextDraw:new Date(Date.now()+300000).toISOString(),used:6,participants:0,personal:4,personalLimit:0,matchId:null,status:'idle'})
@@ -20,6 +48,21 @@ it('keeps unapproved registration closed even for an established player',()=>{
  expect(screen.queryByRole('button')).toBeNull()
  expect(enterPeak).not.toHaveBeenCalled()
  expect(readPeak).not.toHaveBeenCalled()
+})
+it('shows the signed-in player’s mountain-specific draw totals from the status response',async()=>{
+ vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
+ const lastSelectedAt='2026-12-07T03:45:00.000Z'
+ vi.mocked(readPeak).mockResolvedValue({enabled:true,serverTime:new Date().toISOString(),
+  nextDraw:new Date(Date.now()+300000).toISOString(),used:4,participants:0,personal:0,personalLimit:0,
+  matchId:null,status:'lost',drawTotals:{validEntries:4,notSelected:3,lastSelectedAt,consecutiveNotSelected:3,priorityAfter:3}})
+ render(<PeakRegistration mountainId="east" ready playerId="player"/>)
+ const totals=await screen.findByLabelText('我的此山抽選紀錄')
+ expect(totals).toHaveTextContent('有效報名4 次')
+ expect(totals).toHaveTextContent('累計未中選3 次')
+ expect(totals).toHaveTextContent('連續未中選3 次 · 已符合優先')
+ expect(screen.getByText('下輪具優先抽選資格')).toBeVisible()
+ expect(totals.querySelector('time')).toHaveAttribute('datetime',lastSelectedAt)
+ expect(readPeak).toHaveBeenCalledTimes(1)
 })
 
 it('advances the draw clock using server time without re-reading the peak on each tick',async()=>{
@@ -72,6 +115,60 @@ it('defers a hidden draw-boundary read until visible and merges focus with visib
  expect(screen.getByRole('status')).toHaveTextContent('進入棋盤查看戰局')
 })
 
+it('recovers from a failed draw status read without submitting or waiting for focus',async()=>{
+ vi.useFakeTimers();vi.setSystemTime(1000);vi.spyOn(Math,'random').mockReturnValue(0)
+ vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
+ const waiting:PeakStatus={enabled:true,serverTime:new Date(1000).toISOString(),nextDraw:new Date(2000).toISOString(),
+  used:0,participants:1,personal:0,personalLimit:0,matchId:null,status:'waiting'}
+ vi.mocked(readPeak).mockResolvedValueOnce(waiting).mockRejectedValueOnce(Error('offline'))
+  .mockResolvedValueOnce({...waiting,status:'selected',matchId:'recovered-match',nextDraw:new Date(302000).toISOString()})
+ render(<PeakRegistration mountainId="east" ready playerId="original-player"/>)
+ await act(()=>vi.advanceTimersByTimeAsync(1))
+ await act(()=>vi.advanceTimersByTimeAsync(1350))
+ expect(screen.getByRole('alert')).toHaveTextContent('未確認')
+ await act(()=>vi.advanceTimersByTimeAsync(900))
+ expect(readPeak).toHaveBeenCalledTimes(2)
+ await act(()=>vi.advanceTimersByTimeAsync(100))
+ expect(readPeak).toHaveBeenCalledTimes(3)
+ expect(readPeak).toHaveBeenLastCalledWith('east',expect.any(AbortSignal),'original-player')
+ expect(screen.getByRole('link',{name:'進入棋盤'})).toHaveAttribute('href','#peak-battle/recovered-match')
+ expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+ expect(enterPeak).not.toHaveBeenCalled()
+})
+
+it('stops automatically retrying an unavailable status after three attempts beyond the initial read',async()=>{
+ vi.useFakeTimers();vi.spyOn(Math,'random').mockReturnValue(0)
+ vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
+ vi.mocked(readPeak).mockRejectedValue(Error('unavailable'))
+ render(<PeakRegistration mountainId="east" ready playerId="original-player"/>)
+ await act(()=>vi.advanceTimersByTimeAsync(1))
+ for(const delay of [1000,2000,4000,60000])await act(()=>vi.advanceTimersByTimeAsync(delay))
+ expect(readPeak).toHaveBeenCalledTimes(4)
+ expect(screen.getByRole('button',{name:'重新讀取'})).toBeVisible()
+})
+
+it('skips reads while offline and refreshes immediately once on reconnect and focus',async()=>{
+ vi.useFakeTimers();vi.setSystemTime(1000);vi.spyOn(Math,'random').mockReturnValue(0)
+ vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
+ const online=vi.spyOn(navigator,'onLine','get').mockReturnValue(true)
+ const waiting:PeakStatus={enabled:true,serverTime:new Date(1000).toISOString(),nextDraw:new Date(2000).toISOString(),
+  used:0,participants:1,personal:0,personalLimit:0,matchId:null,status:'waiting'}
+ vi.mocked(readPeak).mockResolvedValueOnce(waiting)
+  .mockResolvedValueOnce({...waiting,status:'selected',matchId:'reconnected-match',nextDraw:new Date(302000).toISOString()})
+ render(<PeakRegistration mountainId="first" ready/>)
+ await act(()=>vi.advanceTimersByTimeAsync(1))
+ online.mockReturnValue(false)
+ fireEvent(window,new Event('offline'))
+ await act(()=>vi.advanceTimersByTimeAsync(1350))
+ expect(readPeak).toHaveBeenCalledTimes(1)
+ online.mockReturnValue(true)
+ fireEvent(window,new Event('online'))
+ fireEvent.focus(window)
+ await act(()=>vi.advanceTimersByTimeAsync(0))
+ expect(readPeak).toHaveBeenCalledTimes(2)
+ expect(screen.getByRole('link',{name:'進入棋盤'})).toHaveAttribute('href','#peak-battle/reconnected-match')
+})
+
 it('cancels the previous mountain read so a late response cannot replace the newly selected mountain',async()=>{
  vi.stubEnv('VITE_PEAK_REGISTRATION','enabled')
  const status={enabled:true,serverTime:new Date().toISOString(),nextDraw:new Date(Date.now()+300000).toISOString(),used:0,participants:1,personal:0,personalLimit:0,matchId:null,status:'idle' as const}
@@ -92,16 +189,16 @@ it('submits only the selected mountain and confirms only after a successful resp
  vi.mocked(enterPeak).mockRejectedValueOnce(Error()).mockResolvedValueOnce(undefined)
  const status={enabled:true,serverTime:new Date().toISOString(),nextDraw:new Date(Date.now()+300000).toISOString(),used:0,participants:1,personal:0,personalLimit:3,matchId:null,status:'idle' as const}
  vi.mocked(readPeak).mockResolvedValue(status)
- const page=render(<PeakRegistration mountainId="second" ready={false}/>)
+ const page=render(<PeakRegistration mountainId="second" ready={false} playerId="original-player"/>)
  expect(await screen.findByRole('button',{name:'報名此山個人資源戰'})).toBeDisabled()
- page.rerender(<PeakRegistration mountainId="second" ready/>)
+ page.rerender(<PeakRegistration mountainId="second" ready playerId="original-player"/>)
  fireEvent.click(screen.getByRole('button',{name:'報名此山個人資源戰'}))
  await screen.findByRole('alert')
  vi.mocked(readPeak).mockResolvedValue({...status,status:'waiting'})
  fireEvent.click(screen.getByRole('button',{name:'報名此山個人資源戰'}))
  expect(await screen.findByRole('button',{name:'取消報名'})).toBeEnabled()
  expect(enterPeak).toHaveBeenCalledTimes(2)
- expect(enterPeak).toHaveBeenLastCalledWith('second')
+ expect(enterPeak).toHaveBeenLastCalledWith('second','original-player')
 })
 
 it('warms the arena for the registered player and displays the authoritative seat and deadline after draw',async()=>{

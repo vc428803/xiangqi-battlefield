@@ -3,7 +3,7 @@ import {hostTraffic} from './traffic.mjs'
 const balanceSql='coalesce((select balance from dao_game.stone_wallets where player=$1),0)::text'
 const matchIds={private:/^[a-f0-9]{16}$/,peak:/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/}
 
-export async function readStones(pool,player,params){
+export async function readStones(pool,player,params,computer=false){
  if(params.has('mode')){
   const {rows:[row]}=await pool.query(`select ${balanceSql} balance,
    (select amount from dao_game.stone_rewards where player=$1 and mode=$2 and match_id=$3) amount`,
@@ -12,9 +12,13 @@ export async function readStones(pool,player,params){
  }
  if(!params.has('history'))return (await pool.query('select '+balanceSql+' balance',[player])).rows[0]
  const before=params.get('before')
- const {rows:[row]}=await pool.query(`with page as (
-  select id,mode,match_id,amount,awarded_at from dao_game.stone_rewards
-   where player=$1 ${before?'and id < $2::bigint':''} order by id desc limit 21)
+ const filter=`where player=$1 ${before?'and id < $2::bigint':''} order by id desc limit 21`
+ const standard=`select id,mode,match_id,amount,awarded_at from dao_game.stone_rewards ${filter}`
+ // Both ledgers allocate IDs from the existing sequence, so one cursor spans both.
+ const page=computer?`(${standard}) union all
+  (select id,'computer' as mode,match_id::text,amount,awarded_at from dao_game.computer_stone_rewards ${filter})
+   order by id desc limit 21`:standard
+ const {rows:[row]}=await pool.query(`with page as (${page})
   select ${balanceSql} balance, coalesce((select jsonb_agg(jsonb_build_object(
    'id',id::text,'mode',mode,'matchId',match_id,'amount',amount,'at',awarded_at) order by id desc)
    from page),'[]') entries`,before?[player,before]:[player])

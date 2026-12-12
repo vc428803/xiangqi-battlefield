@@ -44,5 +44,31 @@ function playerRead(pool, player, read) {
 
 export const gameRecords=(pool,player,mode,cursor)=>playerRead(pool,player,
  client=>postgresRecords(client,player,mode,cursor,true))
-export const gameStones=(pool,player,params)=>playerRead(pool,player,
- client=>readStones(client,player,params))
+export const gameStones=(pool,player,params,computer=false)=>playerRead(pool,player,
+ client=>readStones(client,player,params,computer))
+
+export async function computerStoneLedgerReady(pool){
+ const {rows:[row]}=await pool.query(`select
+   has_function_privilege(to_regprocedure('dao_game.credit_computer_victory(uuid)'),'execute')
+   and has_table_privilege(to_regclass('dao_game.computer_stone_rewards'),'select')
+   and not has_any_column_privilege(to_regclass('dao_game.computer_stone_rewards'),'insert,update')
+   and not has_table_privilege(to_regclass('dao_game.computer_stone_rewards'),'delete,truncate') as ready`)
+ return row.ready===true
+}
+
+export const readComputerStoneClaim=(pool,player,matchId)=>playerRead(pool,player,async client=>{
+ const {rows:[row]}=await client.query(`
+  select case
+   when exists(select from dao_game.computer_stone_rewards where player=$1 and match_id=$2) then 1
+   when exists(select from dao_game.computer_stone_rewards where player=$1
+    and award_day=(statement_timestamp() at time zone 'Asia/Taipei')::date) then 0
+  end amount, coalesce((select balance from dao_game.stone_wallets where player=$1),0)::text balance`,[player,matchId])
+ return row
+})
+
+export const creditComputerStone=(pool,player,matchId,requireHost)=>withTransaction(pool,async client=>{
+ await client.query("select set_config('request.jwt.claim.sub',$1,true)",[player])
+ await requireHost?.(client,player)
+ const {rows:[row]}=await client.query('select dao_game.credit_computer_victory($1::uuid) receipt',[matchId])
+ return row.receipt
+})

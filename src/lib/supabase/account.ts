@@ -14,18 +14,23 @@ function createBackend(){
  return createClient(host.origin,key,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}})
 }
 const db=createBackend()
-export interface PeakStatus {enabled:boolean;serverTime:string;nextDraw:string;awaitingWorker?:boolean;turn?:{seat:'red'|'black';active:'red'|'black';deadline:string};used:number;personal:number;personalLimit:number;participants:number;matchId:string|null;status:'waiting'|'lost'|'selected'|'finished'|'idle'}
-async function peakRequest(op:'enter'|'status'|'cancel',mountain:string,signal?:AbortSignal){
- const token=await arenaAccessToken()
+export interface PeakDrawTotals {
+ validEntries:number;notSelected:number;lastSelectedAt:string|null
+ consecutiveNotSelected:number;priorityAfter:number
+}
+export interface PeakStatus {enabled:boolean;serverTime:string;nextDraw:string;awaitingWorker?:boolean;turn?:{seat:'red'|'black';active:'red'|'black';deadline:string};used:number;personal:number;personalLimit:number;participants:number;matchId:string|null;status:'waiting'|'lost'|'selected'|'finished'|'idle';drawTotals?:PeakDrawTotals}
+async function peakRequest(op:'enter'|'status'|'cancel',mountain:string,signal?:AbortSignal,playerId?:string){
+ const token=await arenaAccessToken(playerId)
  signal?.throwIfAborted()
+ if(playerId&&!token)throw Error('Peak identity unavailable')
  const response=await fetch('/peak-api/'+op+'/'+encodeURIComponent(mountain),{method:op==='status'?'GET':'POST',headers:token?{Authorization:'Bearer '+token}:{},cache:'no-store',signal})
  if(!response.ok)throw Error('Peak request not confirmed')
  return response.json() as Promise<unknown>
 }
-export async function enterPeak(mountainId:string){await peakRequest('enter',mountainId)}
-export async function cancelPeak(mountainId:string){await peakRequest('cancel',mountainId)}
-export async function readPeak(mountainId:string,signal?:AbortSignal):Promise<PeakStatus>{
- const value=await peakRequest('status',mountainId,signal)
+export async function enterPeak(mountainId:string,playerId?:string){await peakRequest('enter',mountainId,undefined,playerId)}
+export async function cancelPeak(mountainId:string,playerId?:string){await peakRequest('cancel',mountainId,undefined,playerId)}
+export async function readPeak(mountainId:string,signal?:AbortSignal,playerId?:string):Promise<PeakStatus>{
+ const value=await peakRequest('status',mountainId,signal,playerId)
  if(!value||typeof value!=='object')throw Error('Invalid peak response')
  const row=value as Partial<PeakStatus>
  if(typeof row.enabled!=='boolean'||typeof row.status!=='string'||!['idle','selected','waiting','finished','lost'].includes(row.status)||
@@ -34,6 +39,14 @@ export async function readPeak(mountainId:string,signal?:AbortSignal):Promise<Pe
     !(row.matchId===null||typeof row.matchId==='string'))throw Error('Invalid peak response')
  if(row.turn&&(!['red','black'].includes(row.turn.seat)||!['red','black'].includes(row.turn.active)||
     typeof row.turn.deadline!=='string'||!Number.isFinite(Date.parse(row.turn.deadline))))throw Error('Invalid peak turn')
+ if(row.drawTotals!==undefined){
+  const totals=row.drawTotals
+  if(!totals||![totals.validEntries,totals.notSelected,totals.consecutiveNotSelected,totals.priorityAfter]
+      .every(v=>Number.isSafeInteger(v)&&v>=0)||
+     totals.notSelected>totals.validEntries||totals.consecutiveNotSelected>totals.notSelected||totals.priorityAfter<1||
+     (totals.lastSelectedAt!==null&&!(typeof totals.lastSelectedAt==='string'&&Number.isFinite(Date.parse(totals.lastSelectedAt)))))
+   throw Error('Invalid peak draw totals')
+ }
  return row as PeakStatus
 }
 export async function arenaAccessToken(expectedPlayer?:string){
