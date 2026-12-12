@@ -22,3 +22,9 @@ public/_redirects 將 /auth/callback 內部改寫至 /index.html；地圖首頁�
 4. 取得私人 Repo 提交與推送授權後，Render 只連結該 Repo。使用 `npm ci --include=dev && npm run build:cloud` 建置及 `npm run start:cloud` 啟動，健康檢查路徑為 `/healthz`。選單一 Free instance 與手動部署，確認免卡且已有 `RENDER_EXTERNAL_URL` 的 HTTPS 網址。用兩名受邀帳號驗收真實 Google 登入、跨裝置下棋、斷線恢復與 PostgreSQL 戰績，再對外分享。
 
 本機 `node tools/backend/test-cloud-private.mjs` 使用新建的獨立 PostgreSQL 叢集及合成測試身分驗證開房、交替落子、30 秒權威計時、重啟續局、戰績與私人對決零獎勵。雲端 OAuth 與真實玩家操作須另外驗收。
+
+## 山峰候戰更新
+
+山峰報名狀態由後端確認。報名回應遺失時會先補查，確認只有自己候戰才自動開電腦局。若報名仍未確認，可手動下電腦局。公開版電腦局為練習，保留真人報名並顯示入席通知。
+
+公開站建置與啟動不套用 SQL。一分鐘封池由 `202612120001_one_minute_peak_draws.sql` 開啟，須另獲核准並核對專用試玩資料庫。切換前須等現有報名池處理完成。部署後核對 Render 的 Commit，並用 `/peak-api/status/osm-625245738` 的 `serverTime` 和 `nextDraw` 驗證實際運作的封池時間。

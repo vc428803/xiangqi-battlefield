@@ -12,10 +12,11 @@ interface PeakJourney {
  expiresAt:string|null
 }
 interface Receipt extends Wallet {amount:number|null;journey?:PeakJourney|null}
-interface Entry {id:string;mode:'private'|'peak';matchId:string;amount:number;at:string}
+interface Entry {id:string;mode:'private'|'peak'|'computer';matchId:string;amount:number;at:string}
 interface History extends Wallet {entries:Entry[];next:string|null}
 
 const stoneImageUrl=new URL('./spirit-stone.webp',import.meta.url).href
+const stoneSources={peak:'山峰對決',private:'私人好友對決',computer:'電腦對局'} as const
 
 function StoneGain({amount,lazy=false,size=22}:{amount:number;lazy?:boolean;size?:number}){
  return <span className="stone-gain">＋{amount}<img src={stoneImageUrl} alt="" width={size} height={size}
@@ -42,7 +43,7 @@ export function StoneHistory({playerId}:{playerId:string}){
     持有靈石 <strong>{value.balance}</strong> 顆
    </p>
    {value.entries.length?<ol className="stone-ledger-entries">{value.entries.map(entry=><li key={entry.id}>
-    <span>{entry.mode==='peak'?'山峰對決':'私人好友對決'}勝利</span>
+    <span>{stoneSources[entry.mode]}勝利</span>
     <time dateTime={entry.at}>{formatHistoryTime(entry.at)}</time>
     <strong><StoneGain amount={entry.amount} lazy/> 靈石</strong>
    </li>)}</ol>:<p>尚無靈石取得紀錄。</p>}

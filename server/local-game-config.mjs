@@ -37,6 +37,7 @@ export function cloudGameFeatureFlags({world,peak,market=false}){
   'import.meta.env.VITE_WORLD_INCARNATION':JSON.stringify(world?'enabled':'closed'),
   'import.meta.env.VITE_PEAK_REGISTRATION':JSON.stringify(peak?'enabled':'closed'),
   'import.meta.env.VITE_MARKET_AUCTION':JSON.stringify(market?'enabled':'closed'),
+  'import.meta.env.VITE_COMPUTER_STONES':JSON.stringify('closed'),
  }
 }
 export function gameSession(file=activationFile){

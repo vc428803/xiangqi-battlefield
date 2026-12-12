@@ -39,3 +39,9 @@ it('publishes the market only on the dedicated playtest after explicit activatio
  expect(flag({...playtest,DAO_CLOUD_MARKET:'enabled',VITE_SUPABASE_URL:devAuthProject})).toBe('"closed"')
  expect(()=>flag({...playtest,DAO_CLOUD_MARKET:'enabled',DAO_CLOUD_PEAK:'closed'})).toThrow(/requires mountain battles/)
 })
+
+it('leaves cloud computer games on the practice path without requesting stone rewards',()=>{
+ const flags=cloudGameFeatureFlags({world:true,peak:true,market:true})
+ expect(flags['import.meta.env.VITE_PEAK_REGISTRATION']).toBe('"enabled"')
+ expect(flags['import.meta.env.VITE_COMPUTER_STONES']).toBe('"closed"')
+})

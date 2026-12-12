@@ -1,5 +1,7 @@
 export const worldPeakRoute=/^#world\/([a-zA-Z0-9_-]{1,100})$/
 export const worldPeakHref=(id:string)=>'#world/'+id
+export const peakComputerRoute=/^#battle\/computer\/([a-zA-Z0-9_-]{1,100})$/
+export const peakComputerHref=(id:string)=>'#battle/computer/'+id
 
 const returnKey='dao:peak-after-login'
 

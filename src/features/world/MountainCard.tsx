@@ -2,6 +2,7 @@ import type {ReactNode} from 'react'
 import type {PublicSect} from '../../lib/supabase/account'
 import {checks, type Mountain} from './catalog'
 import {PeakRegistration} from './PeakRegistration'
+import {peakComputerHref} from './peakRoute'
 import '../../panel-frame.css'
 
 interface MountainCardProps {
@@ -57,7 +58,8 @@ export function MountainCard({mountain,sect,directoryStatus,isOwnSect,practice,p
               <dt>宗主</dt><dd>暫未指定</dd>{isOwnSect && <><dt>玩家歸屬</dt><dd>我的宗門</dd></>}
             </dl>
           </details>
-        </section> : <PeakRegistration key={playerId??'guest'} mountainId={mountain.id} playerId={playerId} ready={ready} renderDetails={renderDetails}/>}
+        </section> : <PeakRegistration key={playerId??'guest'} mountainId={mountain.id} playerId={playerId} ready={ready}
+          onComputerMatch={()=>{location.hash=peakComputerHref(mountain.id)}} renderDetails={renderDetails}/>}
       {(directoryStatus || sect) && renderDetails()}
     </div>
   </article>
