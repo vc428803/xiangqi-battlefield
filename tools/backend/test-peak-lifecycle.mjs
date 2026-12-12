@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import pg from 'pg'
 import {rolldown} from 'rolldown'
 import {peakRooms} from '../../server/peak-rooms.mjs'
@@ -20,6 +21,7 @@ async function as(n,q,args=[]){
   const r=await c.query(q,args);await c.query('commit');return r.rows[0]?.v
  }catch(e){await c.query('rollback');throw e}finally{c.release()}
 }
+
 try{
  await verifyStoneUpgrade(db,rules)
  const area=await field('select test_peak(17) v'),other=await field('select test_peak(18) v')
@@ -43,6 +45,15 @@ try{
  assert.equal(outcomes.filter(x=>x.status==='lost').length,80)
  assert.equal(outcomes.filter(x=>x.status==='selected').length,20)
  assert.ok(outcomes.every(x=>!x.awaitingWorker))
+ const prior=games[3]
+ await rooms.act(prior.red,{code:prior.id,version:0,request:'old-reward',intent:{kind:'RESIGN'}})
+ const priorReceipt=()=>readStones(db,prior.black,new URLSearchParams({mode:'peak',match:prior.id}))
+ const oldReward=await priorReceipt()
+ assert.ok(oldReward.amount>=1&&oldReward.amount<=5)
+ const playGate=readFileSync(new URL('../../supabase/migrations/202612130001_peak_rewards_require_play.sql',import.meta.url),'utf8')
+ await db.query(playGate)
+ await db.query(playGate)
+ assert.deepEqual(await priorReceipt(),oldReward)
  const m=games[0],code=m.id
  assert.equal((await rooms.snapshot(m.red,code)).mountainId,area)
  const action={code,version:0,request:'first',intent:{kind:'MOVE',pieceId:'red-SOLDIER-0',to:{column:0,row:5}}}
@@ -94,7 +105,7 @@ try{
   state=(await rooms.snapshot(normal[side],normal.id)).state
  }
  assert.ok(state.match.result);assert.equal(state.timeoutLoser,null)
- for(const [match,winner] of [[m,m.red],[captureGame,captureGame.red],[normal,null]]){
+ for(const [match,winner] of [[m,null],[captureGame,captureGame.red],[normal,null]]){
   const entries=(await db.query("select player,amount from dao_game.stone_rewards where mode='peak' and match_id=$1",[match.id])).rows
   assert.equal(entries.length,winner?1:0)
   if(winner){
@@ -103,7 +114,7 @@ try{
    assert.equal((await readStones(db,match.black,new URLSearchParams({mode:'peak',match:match.id}))).amount,null)
   }
  }
- console.log('Peak rewards: capture and timeout credited only the winner once; repetition draw awarded neither seat.')
+ console.log('Peak rewards: prior receipt preserved; capture credited only the winner once; one-sided timeout and draws earned no stones.')
  const result=(await db.query('select winner,end_reason,finished from dao_peak.matches where id=$1',[normal.id])).rows[0]
  assert.equal(result.finished,true);assert.equal(result.end_reason,state.match.result.criterion)
  assert.equal(result.winner,normal[state.match.result.winner.toLowerCase()]??null)

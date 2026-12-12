@@ -1,3 +1,6 @@
+import {requestAddress} from './request-source.mjs'
+export {peerAddress,requestAddress} from './request-source.mjs'
+
 // One instance per game host, shared by its HTTP handlers and both arenas.
 const hosts=new WeakMap()
 export function hostTraffic(authenticate){
@@ -8,8 +11,6 @@ export function hostTraffic(authenticate){
 export class TrafficBusy extends Error{
  constructor(status,retryAfter=1){super('Game service busy');this.status=status;this.retryAfter=retryAfter}
 }
-
-export function peerAddress(socket){return socket?.remoteAddress?.replace(/^::ffff:/,'')||'unknown'}
 
 // Optional local operator log. No player-specific labels or public metrics route.
 export function logTraffic(http,authenticate,pool){
@@ -79,7 +80,7 @@ export function createTraffic(clock=()=>performance.now()){
  }
  return {
   http(req,lane){return meter(()=>{
-   const key=peerAddress(req.socket)
+   const key=requestAddress(req)
    source[lane](key)
    // Do not let a single busy peer consume the shared rate budget with refused work.
    const release=slot('http',key,3)

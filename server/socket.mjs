@@ -36,10 +36,15 @@ function intentFrom(raw){
   !Number.isInteger(raw.to?.row)||raw.to.row<0||raw.to.row>9)throw Error('無效著法')
  return {kind:'MOVE',pieceId:raw.pieceId,to:{column:raw.to.column,row:raw.to.row}}
 }
-export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthenticating=16,formal=false}={}){
+export function attachArena(http,rooms,authenticate,{
+ maxClients=128,maxAuthenticating=16,maxPending=16,maxPendingPerSource=4,authTimeout=8000,
+ reconnectReserve=Math.min(4,Math.floor(maxClients/4)),formal=false,acceptsOrigin=acceptsGameOrigin,
+ sourceAddress=req=>peerAddress(req.socket),
+}={}){
  const traffic=hostTraffic(authenticate)
- const wss=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:false})
- let authenticating=0
+ const wss=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:false,closeTimeout:1000})
+ let authenticating=0,authenticated=0,pendingCount=0
+ const pendingBySource=new Map()
  const channels=new Map(), sessions=new Map()
  function send(ws,data){
   if(ws.readyState!==WebSocket.OPEN)return
@@ -86,9 +91,9 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
   if(![...peers].some(peer=>peer.player===ws.player))presence(ws,'player.disconnected')
   if(!peers.size)channels.delete(ws.room)
  }
- async function sync(ws,code,after,attach=false){
+ async function sync(ws,code,after,attach=false,initialRoom){
   if(!code){send(ws,{type:'snapshot',room:null});return}
-  const room=await rooms.snapshot(ws.player,code,ws.boardView)
+  const room=initialRoom??await rooms.snapshot(ws.player,code,ws.boardView)
   if(ws.readyState!==WebSocket.OPEN||(!attach&&ws.room!==code))return room
   if(ws.room!==code){
    clearTimeout(ws.readTimer);ws.readTimer=null;ws.cancelWait?.();ws.cancelWait=null;ws.after=null
@@ -141,9 +146,12 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
  function upgrade(req,socket,head){
   if(req.url!==(formal?'/peak/socket':'/pvp/socket'))return
   // Upgrade requests bypass Vite's regular HTTP host middleware.
-  if(!acceptsGameOrigin(req.headers,socket)){socket.destroy();return}
-  if(wss.clients.size>=maxClients){socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');return}
-  wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,peerAddress(socket)))
+  if(!acceptsOrigin(req.headers,socket)){socket.destroy();return}
+  const source=sourceAddress(req)
+  const capacity=(pendingBySource.get(source)??0)>=maxPendingPerSource?'429 Too Many Requests':
+   pendingCount>=maxPending?'503 Service Unavailable':null
+  if(capacity){socket.end('HTTP/1.1 '+capacity+'\r\nConnection: close\r\nRetry-After: 1\r\nContent-Length: 0\r\n\r\n');return}
+  wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,source))
  }
  async function enterLobby(ws,message){
   const code=await rooms.lobby(ws.player,message.type,message.type==='join'?message.code:undefined)
@@ -167,8 +175,18 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
   for(const ws of wss.clients){if(ws.alive===false){ws.terminate();continue}ws.alive=false;ws.ping()}
  },30_000)
  wss.on('connection',(ws,source)=>{
-  let pending=false, credits=24, last=performance.now()
-  let expires=setTimeout(()=>ws.close(1008),8000)
+  pendingCount++
+  pendingBySource.set(source,(pendingBySource.get(source)??0)+1)
+  let waitingForAuth=true,pending=false,credits=24,last=performance.now()
+  let expires=setTimeout(()=>ws.terminate(),authTimeout)
+  function releasePending(){
+   if(!waitingForAuth)return
+   waitingForAuth=false
+   pendingCount--
+   const remaining=pendingBySource.get(source)-1
+   if(remaining)pendingBySource.set(source,remaining)
+   else pendingBySource.delete(source)
+  }
   function replyError(error){
    const busy=error instanceof TrafficBusy||error instanceof AuthCapacityError
    if(pending||!ws.player){ws.close(busy?1013:1008);return}
@@ -190,23 +208,34 @@ export function attachArena(http,rooms,authenticate,{maxClients=128,maxAuthentic
     const user=await authenticate(message.token,'socket',source)
     if(!user||user.expires<=Date.now()){ws.close(1008);return}
     if(ws.readyState!==WebSocket.OPEN)return
-    const count=sessions.get(user.id)??0
-    if(count>=4){ws.close(1013);return}
+    if(authenticated>=maxClients||(sessions.get(user.id)??0)>=4){ws.close(1013);return}
     releaseRestore=traffic.restore(user.id)
-    sessions.set(user.id,count+1)
-    ws.player=user.id;ws.validUntil=user.expires;ws.boardView=message.view==='board-v1'
-    clearTimeout(expires);expires=setTimeout(()=>ws.close(4001),Math.min(user.expires-Date.now(),2147483647))
+    const code=formal?message.matchId:await rooms.restore(user.id)
+    if(ws.readyState!==WebSocket.OPEN)return
     await rooms.rememberPlayer?.(user.id,user.name)
     if(ws.readyState!==WebSocket.OPEN)return
-    await sync(ws,formal?message.matchId:await rooms.restore(ws.player),0,true)
+    const boardView=message.view==='board-v1'
+    // Repository membership and an active game are required to use the reserved capacity.
+    const room=code?await rooms.snapshot(user.id,code,boardView):null
+    if(ws.readyState!==WebSocket.OPEN)return
+    if(user.expires<=Date.now()){ws.close(1008);return}
+    const count=sessions.get(user.id)??0
+    if(count>=4||authenticated>=maxClients||
+    (room?.phase!=='playing'&&authenticated>=maxClients-reconnectReserve)){ws.close(1013);return}
+    authenticated++
+    sessions.set(user.id,count+1)
+    ws.player=user.id;ws.validUntil=user.expires;ws.boardView=boardView
+    releasePending()
+    clearTimeout(expires);expires=setTimeout(()=>ws.close(4001),Math.min(user.expires-Date.now(),2147483647))
+    await sync(ws,code,0,true,room)
     pending=false
    }catch(error){replyError(error)}
    finally{releaseRestore?.();authenticating--}
   }
   ws.on('pong',()=>{ws.alive=true})
   ws.on('error',()=>ws.terminate())
-  ws.on('close',()=>{clearTimeout(expires);clearTimeout(ws.readTimer);ws.cancelWait?.();leave(ws)
-   if(ws.player){const count=sessions.get(ws.player)-1;if(count)sessions.set(ws.player,count);else sessions.delete(ws.player)}})
+  ws.on('close',()=>{clearTimeout(expires);clearTimeout(ws.readTimer);ws.cancelWait?.();releasePending();leave(ws)
+   if(ws.player){authenticated--;const count=sessions.get(ws.player)-1;if(count)sessions.set(ws.player,count);else sessions.delete(ws.player)}})
   ws.on('message',async bytes=>{
    let release
    try{

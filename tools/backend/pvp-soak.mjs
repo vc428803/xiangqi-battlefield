@@ -26,8 +26,9 @@ async function host(dir){
  const db=openRooms(join(dir,'arena.sqlite'),rules,Date.now,
   (lock,write)=>{record(wait,lock);record(tx,write)})
  const server=createServer()
+ // The isolated restart fixture reconnects every synthetic player over loopback.
  const stop=attachArena(server,db,async token=>/^test-\d+$/.test(token)?{id:token,expires:Date.now()+3600000}:null,
-  {maxClients:5100,maxAuthenticating:128})
+  {maxClients:5100,maxAuthenticating:128,maxPending:5100,maxPendingPerSource:5100})
  server.listen(0,'127.0.0.1')
  await once(server,'listening')
  const baseline=process.cpuUsage(),at=performance.now(),rss=[]

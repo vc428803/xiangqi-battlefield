@@ -44,3 +44,11 @@ Phase 10.1A 兩個真實 Session 各自能讀回本人的 profile。對另一方
 遊戲 HTTP 入口先用連線來源及全主機容量限制工作，驗身後再以永久玩家 ID 限制查詢與寫入。私人與山峰 WebSocket 共用玩家工作額度。超量行動由伺服器拒絕，客戶端不會自動重送行棋或報名。靈石讀取維持唯讀，只有有效山峰終局交易可新增獎勵。[用量與驗收方式](PERFORMANCE_POLICY.md)
 
 瀏覽器直接存取的 Supabase Auth、公開宗門資料、個人身分與建角介面另受 Supabase 的授權、RLS 及供應商配額管理。主機端節流只涵蓋經過該程序的流量。對外開放前需依實際部署逐項核對 Data API grants、Auth 限額與帳戶用量；程序內累計計數無法推算供應商帳單或跨主機總用量。
+
+### 真人連線與山峰獎勵防護
+
+- WebSocket 建立後先進入待驗證容量，另有每來源上限及身分驗證期限。已登入的遊戲連線使用獨立容量，戰局恢復名額須通過伺服器的席位判定。
+- Render 代理來源只在伺服器設定 `DAO_TRUSTED_PROXY_IPS` 後採用。該值是經部署驗證的直接入口代理 IP，以逗號分隔。只從已知代理連入時才由右向左解析轉發鏈。設定留空或無法驗證鏈條時，HTTP 與 WebSocket 均以直接連線地址限流。驗證 HTTP 與 WebSocket 實際走同一個入口後再設定代理名單。[Render 入口說明](https://render.com/articles/how-render-handles-ddos-attacks)
+- 山峰對決的勝負仍由棋局引擎結算。靈石發放與寄宿續期另檢查伺服器的實際落子紀錄。吃掉掌門須雙方至少各有一手，超時或投降須雙方至少各有四手。既往紀錄及已發獎勵不補發、不回收。
+
+公開試玩分支的[主機移植修補](security/cloud-playtest-host-b825dd5.patch)以 `b825dd56fa1d3292b1ee942059b4f6c667943259` 為基準。移植時連同本次的 `server/request-source.mjs`、`server/traffic.mjs` 與 `server/socket.mjs`，保留原有世界、山峰、拍賣的權限和交接檢查。LINE 維持預設關閉。雲端資料庫遷移及開啟登入方式均須另行核准。
